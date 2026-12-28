@@ -748,7 +748,7 @@ func layoutMatrix2x2(ctx ExpandContext, v *Matrix2x2Values, ovr *Matrix2x2Overri
 	}
 	content := buildMatrix2x2QuadrantContent
 	if matrix2x2Tonal(ovr) {
-		lay.bars = layoutMatrix2x2Bars(ctx, v, ResolveSize(ovr.LabelSize, scaleSubheadPt))
+		lay.bars = layoutMatrix2x2Bars(ctx, v, ResolveSize(ovr.LabelSize, scaleSubheadPt), ovr.LabelSize != 0)
 		quadW, lay.availPt = lay.bars.quadW, lay.bars.availPt
 		content = matrix2x2TonalContent
 		if ovr.HeaderSize == 0 && ovr.BodySize == 0 {

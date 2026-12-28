@@ -41,11 +41,11 @@ func TestMatrix2x2TonalDefault(t *testing.T) {
 	if cols[1] != cols[4] || cols[2] != cols[6] || cols[3] != cols[5] || cols[4] <= 0 {
 		t.Errorf("columns = %v: want two equal quadrants either side of a gutter", cols)
 	}
-	if len(grid.Rows) != 8 {
-		t.Fatalf("rows = %d, want cap, y high, top, gutter, bottom, y low, gap, x bar", len(grid.Rows))
+	if len(grid.Rows) != 9 {
+		t.Fatalf("rows = %d, want cap, y high, top, gutter, bottom, corner, y low, gap, x bar", len(grid.Rows))
 	}
-	if grid.Rows[0].MaxHeight+grid.Rows[1].MaxHeight != grid.Rows[5].MaxHeight {
-		t.Errorf("fixed parts of the two quadrant rows differ (%.0f + %.0f vs %.0f): the quadrants would not be equal", grid.Rows[0].MaxHeight, grid.Rows[1].MaxHeight, grid.Rows[5].MaxHeight)
+	if low := grid.Rows[5].MaxHeight + grid.Rows[6].MaxHeight; grid.Rows[0].MaxHeight+grid.Rows[1].MaxHeight != low {
+		t.Errorf("fixed parts of the two quadrant rows differ (%.0f + %.0f vs %.0f): the quadrants would not be equal", grid.Rows[0].MaxHeight, grid.Rows[1].MaxHeight, low)
 	}
 
 	quads := tonalMatrixQuadrants(t, grid)
@@ -68,8 +68,8 @@ func TestMatrix2x2TonalDefault(t *testing.T) {
 	if strings.Contains(string(all), "Arrow") || strings.Contains(string(all), `"rotation"`) {
 		t.Error("the axis bars are rects, a homePlate and a triangle; no arrow preset, no rotated shape")
 	}
-	yCap, yHigh, yTitle, yLow := grid.Rows[0].Cells[0], grid.Rows[1].Cells[0], grid.Rows[2].Cells[0], grid.Rows[5].Cells[0]
-	xBar := grid.Rows[7].Cells
+	yCap, yHigh, yTitle, yLow := grid.Rows[0].Cells[0], grid.Rows[1].Cells[0], grid.Rows[2].Cells[0], grid.Rows[6].Cells[0]
+	xBar := grid.Rows[8].Cells
 	xLow, xTitle, xHigh := xBar[1], xBar[2], xBar[3]
 	bar := string(xTitle.Shape.Fill)
 	if strings.Contains(bar, "accent") {
@@ -137,8 +137,8 @@ func TestMatrix2x2TonalScale(t *testing.T) {
 	// A long y title wraps across a thicker bar instead of shrinking.
 	wide := openMatrixValues()
 	wide.YAxisLabel = "Strategic importance of the initiative to the group portfolio"
-	short := layoutMatrix2x2Bars(ctx, openMatrixValues(), scaleSubheadPt)
-	if bars := layoutMatrix2x2Bars(ctx, wide, scaleSubheadPt); bars.yThickPt <= short.yThickPt || bars.yThickPt > matrix2x2BarMaxPt {
+	short := layoutMatrix2x2Bars(ctx, openMatrixValues(), scaleSubheadPt, false)
+	if bars := layoutMatrix2x2Bars(ctx, wide, scaleSubheadPt, false); bars.yThickPt <= short.yThickPt || bars.yThickPt > matrix2x2BarMaxPt {
 		t.Errorf("y bar %.0fpt for a 60-character title, %.0fpt for a short one", bars.yThickPt, short.yThickPt)
 	}
 }
