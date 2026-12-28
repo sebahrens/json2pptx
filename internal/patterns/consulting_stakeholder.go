@@ -88,60 +88,12 @@ func drawStakeholderAt(c *consultingCanvas, v map[string]any, labelPt float64, n
 	if err := c.rule(left, top+plotH/2, plotW, 1, "dk1"); err != nil {
 		return err
 	}
-	// The influence title reads bottom to top beside the plot; only the text
-	// is turned, so its arrow points up.
-	yTitle := textBox{Paragraphs: []textPara{visualP(visualStr(v, "y_axis_label")+" →", stakeholderLabelPt, true)}, Align: "ctr", VerticalAlign: "ctr", Vert: "vert270"}
-	yTitle.Paragraphs[0].Align = "ctr"
-	if textW, err := textfit.MeasureStyledLineWidth(yTitle.Paragraphs[0].Content, c.ctx.Theme.BodyFont, stakeholderLabelPt, true); err != nil {
-		return err
-	} else if float64(textW)/types.EMUPerPoint+2*heatmapTextInsetPt > plotH {
-		return c.refuse("stakeholder y_axis_label is longer than the plot is tall")
-	}
-	var zero, side = 0.0, defaultShapeInsetTBPt / 2
-	yTitle.InsetLeft, yTitle.InsetRight, yTitle.InsetTop, yTitle.InsetBottom = &side, &side, &zero, &zero
-	if err := c.shape(0, top, stakeholderYStripPt, plotH, "rect", "none", yTitle.json()); err != nil {
+	if err := drawStakeholderAxisTitles(c, v, left, top, plotW, plotH); err != nil {
 		return err
 	}
-	xTitle := visualP(visualStr(v, "x_axis_label")+" →", stakeholderLabelPt, true)
-	xTitle.Align = "ctr"
-	// Its box hugs the words: a box as wide as the plot reads as a heading to
-	// the writer's type growth, which would set it larger than the y title.
-	xWidth, err := textfit.MeasureStyledLineWidth(xTitle.Content, c.ctx.Theme.BodyFont, stakeholderLabelPt, true)
+	nameBoxes, nameBand, err := drawStakeholderNames(c, names, left, top, plotW, plotH)
 	if err != nil {
 		return err
-	}
-	xw := min(float64(xWidth)/types.EMUPerPoint*1.15+2*defaultShapeInsetLRPt+1, plotW)
-	if err := c.textBand(left+(plotW-xw)/2, top+plotH, xw, stakeholderXRowPt, "ctr", xTitle); err != nil {
-		return err
-	}
-	// Quadrant names sit in the outer corners and are kept clear of markers
-	// and point labels.
-	var nameBoxes []stakeholderBox
-	nameBand := 0.0
-	for i, name := range names {
-		if strings.TrimSpace(name) == "" {
-			continue
-		}
-		measured, err := textfit.MeasureStyledLineWidth(name, c.ctx.Theme.BodyFont, stakeholderFloorPt, true)
-		if err != nil {
-			return err
-		}
-		width := min(float64(measured)/types.EMUPerPoint*1.1+2*defaultShapeInsetLRPt+1, plotW/2-1)
-		box := stakeholderBox{left, top, width, stakeholderNamePt}
-		align := "l"
-		if i == 1 || i == 2 { // right-hand quadrants
-			box.x, align = left+plotW-width, "r"
-		}
-		if i >= 2 { // bottom quadrants
-			box.y = top + plotH - stakeholderNamePt
-		}
-		para := visualP(name, stakeholderFloorPt, true)
-		para.Align = align
-		if err := c.textBand(box.x, box.y, box.w, box.h, align, para); err != nil {
-			return err
-		}
-		nameBoxes = append(nameBoxes, box)
-		nameBand = stakeholderNamePt
 	}
 	points := visualItems(v, "points")
 	// Marker centres use an inset domain inside the plot. Its midpoint and
@@ -200,6 +152,73 @@ func drawStakeholderAt(c *consultingCanvas, v map[string]any, labelPt float64, n
 		}
 	}
 	return drawStakeholderLegend(c, used, colors, left+plotW/2)
+}
+
+// drawStakeholderAxisTitles sets the influence title turned beside the plot
+// and the interest title under it.
+func drawStakeholderAxisTitles(c *consultingCanvas, v map[string]any, left, top, plotW, plotH float64) error {
+	// The influence title reads bottom to top beside the plot; only the text
+	// is turned, so its arrow points up.
+	yTitle := textBox{Paragraphs: []textPara{visualP(visualStr(v, "y_axis_label")+" →", stakeholderLabelPt, true)}, Align: "ctr", VerticalAlign: "ctr", Vert: "vert270"}
+	yTitle.Paragraphs[0].Align = "ctr"
+	if textW, err := textfit.MeasureStyledLineWidth(yTitle.Paragraphs[0].Content, c.ctx.Theme.BodyFont, stakeholderLabelPt, true); err != nil {
+		return err
+	} else if float64(textW)/types.EMUPerPoint+2*heatmapTextInsetPt > plotH {
+		return c.refuse("stakeholder y_axis_label is longer than the plot is tall")
+	}
+	var zero, side = 0.0, defaultShapeInsetTBPt / 2
+	yTitle.InsetLeft, yTitle.InsetRight, yTitle.InsetTop, yTitle.InsetBottom = &side, &side, &zero, &zero
+	if err := c.shape(0, top, stakeholderYStripPt, plotH, "rect", "none", yTitle.json()); err != nil {
+		return err
+	}
+	xTitle := visualP(visualStr(v, "x_axis_label")+" →", stakeholderLabelPt, true)
+	xTitle.Align = "ctr"
+	// Its box hugs the words: a box as wide as the plot reads as a heading to
+	// the writer's type growth, which would set it larger than the y title.
+	xWidth, err := textfit.MeasureStyledLineWidth(xTitle.Content, c.ctx.Theme.BodyFont, stakeholderLabelPt, true)
+	if err != nil {
+		return err
+	}
+	xw := min(float64(xWidth)/types.EMUPerPoint*1.15+2*defaultShapeInsetLRPt+1, plotW)
+	if err := c.textBand(left+(plotW-xw)/2, top+plotH, xw, stakeholderXRowPt, "ctr", xTitle); err != nil {
+		return err
+	}
+	return nil
+}
+
+// drawStakeholderNames sets the quadrant names and returns their boxes and the
+// band they take from the marker domain.
+func drawStakeholderNames(c *consultingCanvas, names []string, left, top, plotW, plotH float64) ([]stakeholderBox, float64, error) {
+	// Quadrant names sit in the outer corners and are kept clear of markers
+	// and point labels.
+	var nameBoxes []stakeholderBox
+	nameBand := 0.0
+	for i, name := range names {
+		if strings.TrimSpace(name) == "" {
+			continue
+		}
+		measured, err := textfit.MeasureStyledLineWidth(name, c.ctx.Theme.BodyFont, stakeholderFloorPt, true)
+		if err != nil {
+			return nil, 0, err
+		}
+		width := min(float64(measured)/types.EMUPerPoint*1.1+2*defaultShapeInsetLRPt+1, plotW/2-1)
+		box := stakeholderBox{left, top, width, stakeholderNamePt}
+		align := "l"
+		if i == 1 || i == 2 { // right-hand quadrants
+			box.x, align = left+plotW-width, "r"
+		}
+		if i >= 2 { // bottom quadrants
+			box.y = top + plotH - stakeholderNamePt
+		}
+		para := visualP(name, stakeholderFloorPt, true)
+		para.Align = align
+		if err := c.textBand(box.x, box.y, box.w, box.h, align, para); err != nil {
+			return nil, 0, err
+		}
+		nameBoxes = append(nameBoxes, box)
+		nameBand = stakeholderNamePt
+	}
+	return nameBoxes, nameBand, nil
 }
 
 // drawStakeholderLegend sets the stances in use as one compact group centred
