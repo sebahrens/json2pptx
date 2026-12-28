@@ -3,9 +3,12 @@ package patterns
 import (
 	"encoding/json"
 	"math"
+	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
+	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // Tonal matrix (go-slide-creator-ckpye): the default look of matrix-2x2.
@@ -50,9 +53,9 @@ const (
 	matrix2x2YEndMinPt   = 36.0
 	// matrix2x2BarMaxPt is the thickest an axis bar grows for a long title.
 	matrix2x2BarMaxPt = 84.0
-	// matrix2x2LengthSafety discounts the y bar's estimated length: its rows
-	// flex, and a bar measured to the last point would be written shrunk.
-	matrix2x2LengthSafety = 0.92
+	// matrix2x2ReserveFrac discounts the y bar's estimated length, so a title
+	// measured to the last point is not written shrunk.
+	matrix2x2ReserveFrac = 0.01
 )
 
 // matrix2x2TonalScales is the tonal matrix's default type ladder, header then
@@ -67,6 +70,7 @@ type matrix2x2Bars struct {
 	quadW    float64 // width of one quadrant
 	availPt  float64 // height the two quadrant rows share
 	matrixW  float64 // width of the quadrant field (both quadrants and the gutter)
+	titlePt  float64 // size of both axis titles
 }
 
 // matrix2x2BarText is one segment of an axis bar: text at the bar's small
@@ -94,11 +98,21 @@ func matrix2x2BarText(content string, size float64, bold bool, ink, align, vert 
 	return obj.json()
 }
 
+// matrix2x2TitleAirPt is the clear length the y title keeps from each end
+// label, and matrix2x2TitleSlack the width allowance for a renderer that sets
+// the bold face wider than it is measured.
+const (
+	matrix2x2TitleAirPt = 4.0
+	matrix2x2TitleSlack = 1.04
+)
+
 // layoutMatrix2x2Bars measures the axis bars: the x bar as thick as its
 // title and ends need at their shares of its length, the y bar's end labels
-// as long as their words need and the bar as thick as its title then needs
-// (a long y title wraps onto a second line across the bar).
-func layoutMatrix2x2Bars(ctx ExpandContext, v *Matrix2x2Values, labelSize float64) matrix2x2Bars {
+// as long as their words need, and the y title on one line between them: the
+// axis titles step down together from labelSize to the 12pt floor until it
+// fits (go-slide-creator-qjsw6). Only a title too long for one line at the
+// floor widens the bar and wraps. An authored label_size (fixedSize) is kept.
+func layoutMatrix2x2Bars(ctx ExpandContext, v *Matrix2x2Values, labelSize float64, fixedSize bool) matrix2x2Bars {
 	fonts := ctx.themeFonts()
 	areaW, areaH := sizingAreaPt(ctx)
 	gap := ctx.Gap(matrix2x2TonalGutterPt)
@@ -107,7 +121,7 @@ func layoutMatrix2x2Bars(ctx ExpandContext, v *Matrix2x2Values, labelSize float6
 	yLow, yHigh := axisEnds(v.YLow, v.YHigh)
 	oneLine := math.Ceil(labelSize*contentLineHeight + 2*matrix2x2BarInsetPt + 2)
 
-	b := matrix2x2Bars{yThickPt: oneLine}
+	b := matrix2x2Bars{yThickPt: oneLine, titlePt: labelSize}
 	measure := func() {
 		b.matrixW = areaW - b.yThickPt - gap
 		b.quadW = (b.matrixW - gap) / 2
@@ -116,7 +130,7 @@ func layoutMatrix2x2Bars(ctx ExpandContext, v *Matrix2x2Values, labelSize float6
 			text json.RawMessage
 			w    float64
 		}{
-			{matrix2x2BarText(v.XAxisLabel, labelSize, true, "lt1", "ctr", "", 0), b.matrixW * (1 - 2*matrix2x2XEndFrac)},
+			{matrix2x2BarText(v.XAxisLabel, b.titlePt, true, "lt1", "ctr", "", 0), b.matrixW * (1 - 2*matrix2x2XEndFrac)},
 			{matrix2x2BarText(xLow, endSize, false, "lt1", "l", "", 0), b.matrixW * matrix2x2XEndFrac},
 			{matrix2x2BarText(xHigh, endSize, false, "lt1", "r", "", defaultShapeInsetLRPt), b.matrixW*matrix2x2XEndFrac - pentagonTabPointPt/2},
 		} {
@@ -127,23 +141,70 @@ func layoutMatrix2x2Bars(ctx ExpandContext, v *Matrix2x2Values, labelSize float6
 	}
 	measure()
 
-	// The y bar: end labels first, at one line across the bar.
-	length := (b.availPt + gap - pentagonTabPointPt) * matrix2x2LengthSafety
-	b.yEndPt = matrix2x2YEndMinPt
-	maxEnd := math.Max(length*matrix2x2YEndMaxFrac, matrix2x2YEndMinPt)
-	for _, end := range []string{yLow, yHigh} {
-		text := matrix2x2BarText(end, endSize, false, "lt1", "ctr", "vert270", 0)
-		for b.yEndPt < maxEnd && !writtenFitsAt(fonts, text, b.yThickPt, b.yEndPt) {
-			b.yEndPt += 4
+	// The bar runs from the top of the matrix to the foot of the x bar, the
+	// corner included, with the same length taken by an end at each side.
+	length := areaH * (1 - matrix2x2ReserveFrac)
+	floor := labelSize
+	if !fixedSize {
+		floor = math.Min(labelSize, shapegrid.MinTextSizePt)
+	}
+	// The ends are set on one line across the bar; where the title then has no
+	// line of its own even at the floor, two-word ends stack in a bar two
+	// lines thick and give it the length.
+	ends := []string{yLow, yHigh}
+	oneLineFits := false
+	for _, lines := range []int{1, 2} {
+		thick, endPt := oneLine, 0.0
+		if lines == 2 {
+			thick = math.Ceil(2*endSize*contentLineHeight + 2*matrix2x2BarInsetPt + 4)
+		}
+		endPt = matrix2x2YEndPt(ctx, ends, endSize, thick, math.Max(areaH*matrix2x2YEndMaxFrac, matrix2x2YEndMinPt), lines)
+		titleLen := length - 2*(endPt+pentagonTabPointPt)
+		for size := labelSize; size >= floor && !oneLineFits; size-- {
+			w, err := textfit.MeasureStyledLineWidth(v.YAxisLabel, ctx.Theme.BodyFont, size, true)
+			if err == nil && float64(w)/types.EMUPerPoint*matrix2x2TitleSlack+2*(matrix2x2BarInsetPt+matrix2x2TitleAirPt) <= titleLen {
+				b.titlePt, b.yThickPt, b.yEndPt, oneLineFits = size, thick, endPt, true
+			}
+		}
+		if lines == 1 {
+			b.yEndPt = endPt // kept when the title has to wrap
+		}
+		if oneLineFits {
+			break
 		}
 	}
-	b.yEndPt = math.Min(math.Ceil(b.yEndPt), maxEnd)
-	title := matrix2x2BarText(v.YAxisLabel, labelSize, true, "lt1", "ctr", "vert270", 0)
-	for b.yThickPt < matrix2x2BarMaxPt && !writtenFitsAt(fonts, title, b.yThickPt, length-2*b.yEndPt) {
-		b.yThickPt += 2
+	titleLen := length - 2*(b.yEndPt+pentagonTabPointPt)
+	if !oneLineFits {
+		title := matrix2x2BarText(v.YAxisLabel, b.titlePt, true, "lt1", "ctr", "vert270", 0)
+		for b.yThickPt < matrix2x2BarMaxPt && !writtenFitsAt(fonts, title, b.yThickPt, titleLen) {
+			b.yThickPt += 2
+		}
 	}
 	measure()
 	return b
+}
+
+// matrix2x2YEndPt is the length of each end label of the y bar: its words,
+// set on the given number of lines across a bar thickPt wide, and the bar's
+// margins at each end of the line.
+func matrix2x2YEndPt(ctx ExpandContext, ends []string, size, thickPt, maxPt float64, lines int) float64 {
+	length := matrix2x2YEndMinPt
+	for _, end := range ends {
+		parts := []string{end}
+		if lines > 1 {
+			parts = strings.Fields(end)
+		}
+		for _, part := range parts {
+			if w, err := textfit.MeasureLineWidth(part, ctx.Theme.BodyFont, size); err == nil {
+				length = math.Max(length, float64(w)/types.EMUPerPoint*matrix2x2TitleSlack+2*matrix2x2BarInsetPt+2)
+			}
+		}
+		text := matrix2x2BarText(end, size, false, "lt1", "ctr", "vert270", 0)
+		for length < maxPt && !writtenFitsAt(ctx.themeFonts(), text, thickPt, length) {
+			length += 4
+		}
+	}
+	return math.Min(math.Ceil(length), maxPt)
 }
 
 // matrix2x2EndSize is the size of an axis end label under a title of size.
@@ -207,14 +268,14 @@ func expandMatrix2x2Tonal(ctx ExpandContext, vals *Matrix2x2Values, lay matrix2x
 	// y bar, top to bottom: the point, the high end, the title, the low end.
 	yCap := seg("triangle", nil)
 	yHighCell := seg("rect", matrix2x2BarText(yHigh, endSize, false, barInk, "ctr", "vert270", 0))
-	yTitle := seg("rect", matrix2x2BarText(vals.YAxisLabel, labelSize, true, barInk, "ctr", "vert270", 0))
+	yTitle := seg("rect", matrix2x2BarText(vals.YAxisLabel, bars.titlePt, true, barInk, "ctr", "vert270", 0))
 	yTitle.RowSpan = 3
 	yLowCell := seg("rect", matrix2x2BarText(yLow, endSize, false, barInk, "ctr", "vert270", 0))
 
 	// x bar, left to right: the low end, the title, the high end in the point.
 	xEndW := bars.matrixW * matrix2x2XEndFrac
 	xLowCell := seg("rect", matrix2x2BarText(xLow, endSize, false, barInk, "l", "", 0))
-	xTitle := seg("rect", matrix2x2BarText(vals.XAxisLabel, labelSize, true, barInk, "ctr", "", 0))
+	xTitle := seg("rect", matrix2x2BarText(vals.XAxisLabel, bars.titlePt, true, barInk, "ctr", "", 0))
 	xTitle.ColSpan = 3
 	xHighCell := seg("homePlate", matrix2x2BarText(xHigh, endSize, false, barInk, "r", "", defaultShapeInsetLRPt))
 	xHighCell.Shape.Adjustments = map[string]int64{"adj": pointAdj(pentagonTabPointPt, xEndW, bars.xThickPt)}
@@ -223,9 +284,17 @@ func expandMatrix2x2Tonal(ctx ExpandContext, vals *Matrix2x2Values, lay matrix2x
 		return jsonschema.GridRowInput{MinHeight: h, MaxHeight: h, Cells: cells}
 	}
 	spacer := func(span int) *jsonschema.GridCellInput { return &jsonschema.GridCellInput{ColSpan: span} }
-	// The low end is as long as the high end and its point together, so the
-	// two quadrant rows stay equal.
-	yLowPt := bars.yEndPt + pentagonTabPointPt
+	// Each end of the y bar takes the same length (the high end and its point,
+	// or the low end), so the two quadrant rows stay equal. The bar runs on
+	// past the matrix to the foot of the x bar: the corner is otherwise empty
+	// and the title needs the length. corner is the part of the low end beside
+	// the gap and the x bar.
+	yEndPt := bars.yEndPt + pentagonTabPointPt
+	corner := gap + bars.xThickPt
+	if yEndPt < corner+1 {
+		corner = 0
+	}
+	lowRest := yEndPt - corner
 	top := jsonschema.GridRowInput{Cells: []*jsonschema.GridCellInput{yTitle, spacer(1), spacer(1)}}
 	bottom := jsonschema.GridRowInput{Cells: []*jsonschema.GridCellInput{spacer(1), cells[2], spacer(1), cells[3]}}
 	// The quadrant rows share the height equally unless one pair's written
@@ -233,7 +302,7 @@ func expandMatrix2x2Tonal(ctx ExpandContext, vals *Matrix2x2Values, lay matrix2x
 	// part (the y bar's end) counts towards its need.
 	if lay.needs[0] > lay.availPt/2 || lay.needs[1] > lay.availPt/2 {
 		for i, row := range []*jsonschema.GridRowInput{&top, &bottom} {
-			rest := math.Ceil(math.Max(lay.needs[i]-yLowPt, 1))
+			rest := math.Ceil(math.Max(lay.needs[i]-yEndPt, 1))
 			row.MinHeight, row.Flex = rest, rest
 		}
 	}
@@ -243,9 +312,23 @@ func expandMatrix2x2Tonal(ctx ExpandContext, vals *Matrix2x2Values, lay matrix2x
 		top,
 		fixed(gap, spacer(1), spacer(5)),
 		bottom,
-		fixed(yLowPt, yLowCell, spacer(1), spacer(1)),
-		fixed(gap, spacer(7)),
-		fixed(bars.xThickPt, spacer(2), xLowCell, xTitle, xHighCell),
+	}
+	if corner > 0 {
+		// The title runs on beside the foot of the bottom quadrants for the
+		// length the corner gave the low end.
+		cells[2].RowSpan, cells[3].RowSpan = 3, 3
+		yTitle.RowSpan = 4
+		yLowCell.RowSpan = 3
+		rows = append(rows,
+			fixed(corner, spacer(1), spacer(1)),
+			fixed(lowRest, yLowCell, spacer(1), spacer(1)),
+			fixed(gap, spacer(6)),
+			fixed(bars.xThickPt, spacer(1), xLowCell, xTitle, xHighCell))
+	} else {
+		rows = append(rows,
+			fixed(lowRest, yLowCell, spacer(1), spacer(1)),
+			fixed(gap, spacer(7)),
+			fixed(bars.xThickPt, spacer(2), xLowCell, xTitle, xHighCell))
 	}
 
 	rest := bars.quadW - xEndW

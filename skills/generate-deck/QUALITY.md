@@ -51,10 +51,11 @@ Confirm the kind via `list_slide_kinds` or raw `recommend_visual`.
 | a sequence of steps | `process` |
 | a plan over time | `roadmap` (phases) or `timeline` (dated milestones) |
 | a positioning on two dimensions | `matrix_2x2` |
+| influence vs interest | `stakeholder_map` |
 | exact figures: financials, P&L, pricing, a segment split | `table` (`totals_row` styles the Total row, units in the header) |
 | the same groups across measures in different units (+8pp, 2.3x) | `panel_bars` |
-| where risks sit by likelihood × impact | `risk_heatmap` (a "medium" has its own cell) |
-| the risks and how they are mitigated | `table` (Risk · Likelihood · Impact · Mitigation · Owner), not a card per risk |
+| risks by likelihood × impact | `risk_heatmap` (a "medium" has its own cell) |
+| risks and their mitigation | `table` (Risk · Likelihood · Impact · Mitigation · Owner), not a card per risk |
 | a reporting or governance structure | `org` |
 | who is on the team | `team` |
 | what the deck covers | `agenda` (or `structure.auto_agenda`) |
