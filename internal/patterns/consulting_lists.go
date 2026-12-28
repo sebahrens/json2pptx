@@ -164,39 +164,94 @@ func drawConsultingProse(c *consultingCanvas, v map[string]any) error {
 // larger step than the written one.
 const listGrowFill = 0.9
 
+// proseColumn is one prose-2col column as drawn: its heading box (nil without
+// a heading) and its body box.
+type proseColumn struct{ head, body json.RawMessage }
+
+// proseColumns sets the columns at one type step with gapPt between two
+// paragraphs, and returns the heights the heading row and the body row need.
+func proseColumns(c *consultingCanvas, v map[string]any, headingPt, bodyPt, gapPt, width float64) (out []proseColumn, headH, bodyH float64) {
+	textW := width - 2*defaultShapeInsetLRPt
+	// The heading box and the body box meet: each gives up most of its margin
+	// on that edge.
+	need := func(raw json.RawMessage) float64 {
+		return shapeTextHeightPt(c.ctx.Theme.BodyFont, raw, textW) + defaultShapeInsetTBPt + proseHeadInsetPt
+	}
+	for _, raw := range visualItems(v, "columns") {
+		col := visualObj(raw)
+		var column proseColumn
+		if heading := visualStr(col, "heading"); heading != "" {
+			column.head = withTextInsetSides(textOf("l", "t", visualP(heading, headingPt, true)), proseHeadInsetPt, "inset_bottom")
+			headH = max(headH, need(column.head))
+		}
+		var lines []textPara
+		paras := visualStrings(col, "paragraphs")
+		for i, para := range paras {
+			line := visualP(para, bodyPt, false)
+			if i < len(paras)-1 {
+				line.SpaceAfter = gapPt
+			}
+			lines = append(lines, line)
+		}
+		column.body = textOf("l", "t", lines...)
+		if column.head != nil {
+			column.body = withTextInsetSides(column.body, proseHeadInsetPt, "inset_top")
+		}
+		// The estimate does not count space_after.
+		bodyH = max(bodyH, need(column.body)+gapPt*float64(max(len(paras)-1, 0)))
+		out = append(out, column)
+	}
+	return out, headH, bodyH
+}
+
+// drawProseAt draws the two columns at one type step inside h. The headings
+// share one row, so both bodies start on one line however many lines a heading
+// wraps to, and paragraphs stand apart (go-slide-creator-ddwvm). A column that
+// would not fit with its paragraph space takes half of it, then none, before
+// it is refused.
 func drawProseAt(c *consultingCanvas, v map[string]any, headingPt, bodyPt, h float64) error {
-	cols := visualItems(v, "columns")
 	gap := 20.0
 	width := (c.w - gap) / 2
-	raws := make([]json.RawMessage, len(cols))
-	tallest := 0.0
-	for i, raw := range cols {
-		col := visualObj(raw)
-		var lines []textPara
-		if heading := visualStr(col, "heading"); heading != "" {
-			lines = append(lines, visualP(heading, headingPt, true))
+	var (
+		cols         []proseColumn
+		headH, bodyH float64
+	)
+	space := math.Round(bodyPt * proseParaGapEm)
+	for _, gapPt := range []float64{space, math.Floor(space / 2), 0} {
+		cols, headH, bodyH = proseColumns(c, v, headingPt, bodyPt, gapPt, width)
+		if headH+bodyH <= h+.1 {
+			break
 		}
-		for _, para := range visualStrings(col, "paragraphs") {
-			lines = append(lines, visualP(para, bodyPt, false))
-		}
-		raws[i] = textOf("l", "t", lines...)
-		need := shapeTextHeightPt(c.ctx.Theme.BodyFont, raws[i], width-2*defaultShapeInsetLRPt) + 2*defaultShapeInsetTBPt
-		if need > h+.1 {
-			return c.refuse(fmt.Sprintf("text needs %.0fpt at its written readable size but only %.0fpt is allocated", need, h))
-		}
-		tallest = max(tallest, need)
 	}
-	tallest = math.Min(c.h, tallest*1.06+4) // slack: see drawSourcesAt
+	need := headH + bodyH
+	if need > h+.1 {
+		return c.refuse(fmt.Sprintf("text needs %.0fpt at its written readable size but only %.0fpt is allocated", need, h))
+	}
+	tallest := math.Min(c.h, need*1.06+4) // slack: see drawSourcesAt
 	// Both columns start on one line, set at the composition policy's optical
 	// centre of the frame instead of hung from its top.
 	y := shapegrid.ComposeOpticalTop * (c.h - tallest)
-	for i, raw := range raws {
-		if err := c.shape(float64(i)*(width+gap), y, width, tallest, "rect", "none", raw); err != nil {
+	for i, col := range cols {
+		x := float64(i) * (width + gap)
+		if col.head != nil {
+			if err := c.shape(x, y, width, headH, "rect", "none", col.head); err != nil {
+				return err
+			}
+		}
+		if err := c.shape(x, y+headH, width, tallest-headH, "rect", "none", col.body); err != nil {
 			return err
 		}
 	}
 	return nil
 }
+
+// proseHeadInsetPt is the margin on each side of the seam between a heading
+// and its paragraphs.
+const proseHeadInsetPt = 4.0
+
+// proseParaGapEm is the space between two prose paragraphs, in body sizes.
+const proseParaGapEm = 0.6
+
 func consultingBullets(items []string) []textPara {
 	var out []textPara
 	for _, item := range items {

@@ -466,8 +466,8 @@ func TestCardGrid(t *testing.T) {
 				if err := json.Unmarshal(body.Shape.Text, &bodyText); err != nil {
 					t.Fatalf("body text unmarshal: %v", err)
 				}
-				if len(headText.Paragraphs) != 1 || headText.VerticalAlign != "b" {
-					t.Fatalf("open default: card %d heading = %+v, want one bottom-anchored paragraph", n, headText)
+				if len(headText.Paragraphs) != 1 || headText.VerticalAlign != "t" {
+					t.Fatalf("open default: card %d heading = %+v, want one top-anchored paragraph", n, headText)
 				}
 				if hp := headText.Paragraphs[0]; hp.Content != fmt.Sprintf("Card %d", n) || !hp.Bold || hp.Color != "dk1" {
 					t.Errorf("open default: card %d heading paragraph = %+v, want bold dk1 %q", n, hp, fmt.Sprintf("Card %d", n))
@@ -1288,7 +1288,7 @@ func TestCardGrid_HeadersShareABodyBaseline(t *testing.T) {
 
 // TestCardGrid_OpenHeadingsShareARule is the same row on the open default: the
 // headings are their own grid row, fixed at the tallest heading's height and
-// bottom-anchored, so a one-line heading stands on the same rule as a wrapped
+// top-anchored, so a one-line heading starts where a wrapped
 // one and the bodies start level — with no filler paragraphs.
 func TestCardGrid_OpenHeadingsShareARule(t *testing.T) {
 	p, _ := Default().Get("card-grid")
@@ -1326,8 +1326,8 @@ func TestCardGrid_OpenHeadingsShareARule(t *testing.T) {
 		if para.Content != vals.Cells[i].Header || !para.Bold || para.Color != "dk1" {
 			t.Errorf("heading %d = %+v, want the bold dk1 authored header", i, para)
 		}
-		if obj.VerticalAlign != "b" {
-			t.Errorf("heading %d vertical_align = %q, want b (standing on its rule)", i, obj.VerticalAlign)
+		if obj.VerticalAlign != "t" {
+			t.Errorf("heading %d vertical_align = %q, want t (headings of a row start on one line)", i, obj.VerticalAlign)
 		}
 		lines := measuredLines(para.Content, ctx.Theme.BodyFont, para.Bold, para.Size, textW)
 		maxLines, minLines = max(maxLines, lines), min(minLines, lines)
