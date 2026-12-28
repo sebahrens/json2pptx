@@ -4181,6 +4181,12 @@ MCP tool surface, and Fix.Kind vocabulary. Agents compare `schema_version`
 
 ### Fixed
 
+- **2026-12-28 — Exhibit polish (behaviour, `go-slide-creator-c5bqa`, `-jvnku`, `-fsc6i`).**
+  `next_steps` sizes its index column to hold "03" on one line in the template's
+  heading face; `risk_heatmap` leaves a cell with no risk blank in every band (it
+  replaces the en dash of `go-slide-creator-jy4s9`); a `roadmap` band grown to
+  fill the slide keeps the same separator between every pair of phases.
+
 - **2026-12-13 — MCP input errors and result shapes (`go-slide-creator-a6r0q`, `-2r8du`, `-r2g5g`, `-1oq7q`, `-7gwi7`).**
   A spec sent as a string that starts with `{` or `[` and is neither valid JSON
   nor valid YAML is reported as `invalid JSON at line L, column C: ... (near "...")`

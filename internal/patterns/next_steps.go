@@ -69,8 +69,10 @@ const (
 	nextStepsHeaderAlpha   = 60.0
 	// nextStepsOwnerAlpha sets the owner a shade under the action text: a
 	// column of its own, so its smaller step is a role of its own too.
-	nextStepsOwnerAlpha   = 85.0
-	nextStepsNumberFont   = "+mj-lt"
+	nextStepsOwnerAlpha = 85.0
+	nextStepsNumberFont = "+mj-lt"
+	// nextStepsNumeralEm is the width allowed for a two-digit index, in ems.
+	nextStepsNumeralEm    = 1.5
 	nextStepsHeaderSizePt = tokens.TypeScaleSubheadPt
 )
 
@@ -623,7 +625,7 @@ func measureNextSteps(ctx ExpandContext, vals *NextStepsValues, ovr *NextStepsOv
 		owners, dates = append(owners, a.Owner), append(dates, a.Date)
 	}
 	numeral := math.Max(sc.number, math.Max(sc.card+8, 22)*boolFloat(len(decisions) > 0))
-	numberPct := math.Min(15, math.Max(5, math.Ceil((numeral*1.3+2*defaultShapeInsetLRPt)/areaW*100)))
+	numberPct := nextStepsNumberColPct(ctx, areaW, numeral, len(vals.Actions), sc.number, padPt)
 	actionPct := 100 - numberPct
 	lay.cols = []float64{numberPct}
 	lay.numberCol, lay.actionCol = 0, 1
@@ -736,6 +738,24 @@ func nextStepsMetaColPct(ctx ExpandContext, areaW, basePct, maxPct float64, labe
 		}
 	}
 	return math.Max(pct, wordPct)
+}
+
+// nextStepsNumberColPct is the share of the table the index column takes. A
+// two-digit index that wraps reads as two rows, and the column loses some of
+// its share to the gutters beside it, so it is sized for a wide serif figure
+// pair and then widened until the widest index sits on one line in the
+// template's own heading face (go-slide-creator-c5bqa: "03" broke on
+// atlas-multimaster). numeral is the largest numeral the column carries.
+func nextStepsNumberColPct(ctx ExpandContext, areaW, numeral float64, rows int, size, padPt float64) float64 {
+	const maxPct = 20.0
+	pct := math.Min(maxPct, math.Max(5, math.Ceil((numeral*nextStepsNumeralEm+2*defaultShapeInsetLRPt)/areaW*100)))
+	for i := 0; i < rows; i++ {
+		text := nextStepsNumberCell(i, size, "dk1", padPt).Shape.Text
+		for pct < maxPct && !labelHoldsLine(ctx.themeFonts(), text, areaW*pct/100-2*SubGridInsetPt) {
+			pct++
+		}
+	}
+	return pct
 }
 
 // The row cells below are shared by measureNextSteps and Expand, so a row is

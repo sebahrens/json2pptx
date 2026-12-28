@@ -6,10 +6,10 @@ import (
 )
 
 // go-slide-creator-jy4s9: on a saturated orange accent the strong band set its
-// items in dark type that read as low contrast, and a strong cell holding no
-// item was an unlabelled solid block. The band is deepened until light ink
-// reads at 4.5:1 and an empty strong cell carries a mark.
-func TestRiskHeatmap_StrongBandReadsAndEmptyCellIsMarked(t *testing.T) {
+// items in dark type that read as low contrast. The band is deepened until
+// light ink reads at 4.5:1. go-slide-creator-jvnku: a cell holding no item
+// carries its band colour and no glyph, in every band.
+func TestRiskHeatmap_StrongBandReadsAndEmptyCellsAreBlank(t *testing.T) {
 	ctx := ctxWithAccent1("#F26B38")
 	ctx.SlideWidth, ctx.SlideHeight = 12192000, 6858000
 	p := riskHeatmapPattern(t)
@@ -31,13 +31,16 @@ func TestRiskHeatmap_StrongBandReadsAndEmptyCellIsMarked(t *testing.T) {
 		t.Errorf("the strong band should be shaded, fill = %s", cyber.Shape.Fill)
 	}
 
-	// Likelihood high x impact medium holds no risk: a strong, empty cell.
-	empty := rhmGridCell(t, grid, 3, 3, 2)
-	if !strings.Contains(string(empty.Shape.Text), rhmEmptyCellMark) {
-		t.Errorf("an empty strong cell should carry the empty mark, text = %s", empty.Shape.Text)
+	for likelihood := 1; likelihood <= 3; likelihood++ {
+		for impact := 1; impact <= 3; impact++ {
+			cell := rhmGridCell(t, grid, 3, likelihood, impact)
+			if strings.Contains(string(cell.Shape.Text), "\u2013") {
+				t.Errorf("cell %dx%d carries a dash: %s", likelihood, impact, cell.Shape.Text)
+			}
+		}
 	}
-	// A low-band empty cell stays quiet.
-	if low := rhmGridCell(t, grid, 3, 1, 1); len(low.Shape.Text) != 0 {
-		t.Errorf("an empty low cell should stay blank, text = %s", low.Shape.Text)
+	// Likelihood high x impact medium holds no risk: a strong, empty cell.
+	if empty := rhmGridCell(t, grid, 3, 3, 2); len(empty.Shape.Text) != 0 || len(empty.Shape.Fill) == 0 {
+		t.Errorf("an empty strong cell should be a bare band fill, text = %s", empty.Shape.Text)
 	}
 }
