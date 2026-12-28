@@ -356,8 +356,10 @@ func panelLayoutPanels(spec *types.DiagramSpec) ([]nativePanelData, error) {
 }
 
 // fitNativeFrameworkAt sizes a framework to its measured text while retaining
-// the authored width and hanging the result from the region top. Dense
-// frameworks keep their original geometry. A sparse finding describes the
+// the authored width and hanging the result from the region top. SWOT and
+// PESTEL are the slide's exhibit: their cells share the whole region, and the
+// writer grows the type when the text leaves room for it
+// (go-slide-creator-2ul0b). Dense frameworks keep their original geometry. A sparse finding describes the
 // remaining lack of content, rather than suggesting a shape-grid-only repair
 // for a diagram.
 func fitNativeFrameworkAt(kind string, bounds types.BoundingBox, panels []nativePanelData, meta houseDiagramMeta, fontName string, site nativeDiagramSite) (types.BoundingBox, *patterns.FitFinding) {
@@ -378,6 +380,9 @@ func fitNativeFrameworkAt(kind string, bounds types.BoundingBox, panels []native
 		f.Fix = &patterns.FixSuggestion{Kind: "add_detail_or_resize", Params: map[string]any{
 			"diagram_type": kind, "content_height": size.ink, "bounds_height": bounds.Height,
 		}}
+	}
+	if kind == "swot" || kind == "pestel" {
+		return bounds, f
 	}
 	return fitBoundsToFramework(bounds, size), f
 }

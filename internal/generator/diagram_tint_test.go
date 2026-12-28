@@ -81,7 +81,7 @@ func TestNativeDiagramBuildersEmitAccentTints(t *testing.T) {
 			return generateVCSupportBarXML(panels[0], 0, 0, 2000000, 500000, 1, taxonomyTint{scheme: "accent4", lumMod: 40000, lumOff: 60000}, pptx.ShapeTextInsetEMU, "")
 		}},
 		{"SWOT", func() string {
-			return generateSWOTHeaderXML("Strengths", 0, 0, 2000000, 500000, 1, taxonomyTint{scheme: "accent4", lumMod: 20000, lumOff: 80000})
+			return generateSWOTHeaderXML("Strengths", 0, 0, 2000000, 500000, 1, taxonomyTint{scheme: "accent4", lumMod: 20000, lumOff: 80000}, swotHeaderFontSize)
 		}},
 		{"PESTEL", func() string {
 			return nativeCardShapeXML("PESTEL "+"Political", pptx.RectEmu{X: 0, Y: 0, CX: 2000000, CY: 500000}, 1, &taxonomyTint{scheme: "accent4", lumMod: 20000, lumOff: 80000}, pestelHeaderText("Political", taxonomyTint{scheme: "accent4", lumMod: 20000, lumOff: 80000}, pptx.ShapeTextInsetEMU, ""))
@@ -112,9 +112,9 @@ func TestAuthoredTaxonomyPanelsUseReadableTextAndBullets(t *testing.T) {
 		body   func(string) string
 	}{
 		{"SWOT", func(c string) string {
-			return generateSWOTHeaderXML("Title", 0, 0, 2000000, 400000, 1, taxonomyTint{scheme: c})
+			return generateSWOTHeaderXML("Title", 0, 0, 2000000, 400000, 1, taxonomyTint{scheme: c}, swotHeaderFontSize)
 		}, func(c string) string {
-			return generateSWOTBodyXML("- Detail", 0, 0, 2000000, 1000000, 2, taxonomyTint{scheme: c})
+			return generateSWOTBodyXML("- Detail", 0, 0, 2000000, 1000000, 2, taxonomyTint{scheme: c}, swotBodyFontSize)
 		}},
 		{"PESTEL", func(c string) string {
 			return nativeCardShapeXML("PESTEL "+"Title", pptx.RectEmu{X: 0, Y: 0, CX: 2000000, CY: 400000}, 1, &taxonomyTint{scheme: c}, pestelHeaderText("Title", taxonomyTint{scheme: c}, pptx.ShapeTextInsetEMU, ""))

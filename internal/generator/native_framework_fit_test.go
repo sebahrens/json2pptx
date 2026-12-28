@@ -23,7 +23,11 @@ func TestNativeFrameworkSparseContentShrinksAndReports(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.kind, func(t *testing.T) {
 			got, f := fitNativeFrameworkAt(tc.kind, bounds, tc.panels, tc.meta, "", nativeDiagramSite{slideIndex: 1, path: "/slides/1/content/3"})
-			if got.Height >= bounds.Height || got.Height <= 0 {
+			// go-slide-creator-2ul0b: SWOT and PESTEL fill the region; the
+			// other frameworks are content-sized.
+			if fills := tc.kind == "swot" || tc.kind == "pestel"; fills && got != bounds {
+				t.Fatalf("diagram does not fill its region: %+v, want %+v", got, bounds)
+			} else if !fills && (got.Height >= bounds.Height || got.Height <= 0) {
 				t.Fatalf("diagram not content-sized: height=%d, original=%d", got.Height, bounds.Height)
 			}
 			// go-slide-creator-e17xy: hung from the placeholder top (the body
@@ -130,6 +134,28 @@ func TestNativeFrameworkPESTELTwoBulletsPreserveBodyFont(t *testing.T) {
 		textH := panelTextHeightEMU(panelBodyParagraphTexts(p.body, pestelBodyFontSize), "", width, pestelBodyFontSize, panelBulletSpaceAfter)
 		if bodyH < textH+2*pestelBodyInset {
 			t.Errorf("%s body allows %d EMU, needs %d at authored 11pt", p.title, bodyH, textH+2*pestelBodyInset)
+		}
+	}
+}
+
+// go-slide-creator-2ul0b: a grid with room sets its text one step up; one
+// without keeps the 14/12pt pair.
+func TestFrameworkGridsGrowTypeOnlyWithRoom(t *testing.T) {
+	bounds := types.BoundingBox{Width: 10881360, Height: 4800000}
+	for _, tc := range []struct {
+		bullets    int
+		head, body int
+	}{{2, 1600, 1400}, {9, 1400, 1200}} {
+		body := strings.TrimSpace(strings.Repeat("- A substantial point about operational priorities\n", tc.bullets))
+		var panels []nativePanelData
+		for _, title := range []string{"Political", "Economic", "Social", "Technology", "Environment", "Legal"} {
+			panels = append(panels, nativePanelData{title: title, body: body})
+		}
+		if head, got := swotTypeSizes(panels[:4], (bounds.Width-swotGap)/2, (bounds.Height-swotGap)/2); head != tc.head || got != tc.body {
+			t.Errorf("swot with %d bullets: sizes %d/%d, want %d/%d", tc.bullets, head, got, tc.head, tc.body)
+		}
+		if l := layoutPESTEL(panels, bounds, ""); l.headerSize != tc.head || l.bodySize != tc.body {
+			t.Errorf("pestel with %d bullets: sizes %d/%d, want %d/%d", tc.bullets, l.headerSize, l.bodySize, tc.head, tc.body)
 		}
 	}
 }

@@ -49,6 +49,12 @@ const (
 	// (go-slide-creator-6ne1m).
 	pestelBodyFontSize int = tokens.TypeScaleBodyHPt
 
+	// pestelRoomyHeaderFontSize and pestelRoomyBodyFontSize are the pair a
+	// grid takes when every segment holds its bullets at them in one column
+	// without shrinking (go-slide-creator-2ul0b).
+	pestelRoomyHeaderFontSize = 1600
+	pestelRoomyBodyFontSize   = tokens.TypeScaleSubheadHPt
+
 	// pestelMaxColumns is the most columns a segment sets its bullets in.
 	pestelMaxColumns = 2
 
@@ -190,6 +196,7 @@ type pestelLayout struct {
 	pad                    int64
 	columns                []int
 	fits                   bool
+	headerSize, bodySize   int
 }
 
 // pestelBulletSpaceAfterAt is the space after a bullet at a top / bottom
@@ -207,6 +214,10 @@ func pestelBulletSpaceAfterAt(pad int64) int {
 
 // pestelHeaderText is the text body of a segment header.
 func pestelHeaderText(title string, tint taxonomyTint, pad int64, fontName string) pptx.TextBody {
+	return pestelHeaderTextAt(title, tint, pad, fontName, pestelHeaderFontSize)
+}
+
+func pestelHeaderTextAt(title string, tint taxonomyTint, pad int64, fontName string, fontSize int) pptx.TextBody {
 	insets := nativeCardHeaderInsets()
 	insets[1] = pad
 	anchor := "ctr"
@@ -226,7 +237,7 @@ func pestelHeaderText(title string, tint taxonomyTint, pad int64, fontName strin
 			Runs: []pptx.Run{{
 				Text:     title,
 				Lang:     "en-US",
-				FontSize: pestelHeaderFontSize,
+				FontSize: fontSize,
 				Bold:     true,
 				Dirty:    true,
 				Color:    tint.titleFill(),
@@ -239,10 +250,14 @@ func pestelHeaderText(title string, tint taxonomyTint, pad int64, fontName strin
 // pestelColumnText is the text body of bullet column j of n in a segment body
 // bodyW wide.
 func pestelColumnText(body string, j, n int, bodyW, pad int64, tint taxonomyTint, fontName string) pptx.TextBody {
+	return pestelColumnTextAt(body, j, n, bodyW, pad, tint, fontName, pestelBodyFontSize)
+}
+
+func pestelColumnTextAt(body string, j, n int, bodyW, pad int64, tint taxonomyTint, fontName string, fontSize int) pptx.TextBody {
 	var paras []pptx.Paragraph
 	if body != "" {
 		paras = pptx.ParseBulletText(body, pptx.BulletTextOptions{
-			FontSize:    pestelBodyFontSize,
+			FontSize:    fontSize,
 			Lang:        "en-US",
 			Dirty:       true,
 			BulletColor: pptx.SchemeFill(panelBulletSchemeColor),
@@ -305,28 +320,47 @@ func layoutPESTEL(panels []nativePanelData, bounds types.BoundingBox, fontName s
 	l.cellH = (bounds.Height - int64(l.numRows-1)*pestelGap) / int64(l.numRows)
 	l.columns = make([]int, len(panels))
 
-	fitsIn := func(body string, cols int, bodyH, pad int64) bool {
+	fitsIn := func(body string, cols int, bodyH, pad int64, size int) bool {
 		split := pestelBodyColumns(body, cols)
 		for j, col := range split {
 			w := nativeColumnRect(pptx.RectEmu{CX: l.cellW}, j, len(split)).CX
-			if nativeTextNeedAtMarginEMU(pestelColumnText(col, j, len(split), l.cellW, pad, taxonomyTint{}, fontName), w, bodyH+1) > bodyH {
+			if nativeTextNeedAtMarginEMU(pestelColumnTextAt(col, j, len(split), l.cellW, pad, taxonomyTint{}, fontName, size), w, bodyH+1) > bodyH {
 				return false
 			}
 		}
 		return true
 	}
+	headerNeed := func(pad int64, size int) int64 {
+		var need int64
+		for _, p := range panels {
+			need = max(need, nativeHeaderNeedEMU(pestelHeaderTextAt(p.title, taxonomyTint{}, pad, fontName, size), l.cellW, l.cellH))
+		}
+		return need
+	}
+	// The roomy pair, when every segment holds it in one column at the full
+	// margin; otherwise the 14/12pt pair, stepping columns and margins.
+	l.pad, l.headerSize, l.bodySize = nativeVerticalPadSteps[0], pestelRoomyHeaderFontSize, pestelRoomyBodyFontSize
+	l.headerCY = headerNeed(l.pad, l.headerSize)
+	l.fits = l.headerCY < l.cellH/2
+	for i, p := range panels {
+		l.columns[i] = 1
+		if p.body != "" && !fitsIn(p.body, 1, l.cellH-l.headerCY, l.pad, l.bodySize) {
+			l.fits = false
+		}
+	}
+	if l.fits {
+		return l
+	}
+	l.headerSize, l.bodySize = pestelHeaderFontSize, pestelBodyFontSize
 	for _, pad := range nativeVerticalPadSteps {
 		l.pad = pad
-		l.headerCY = 0
-		for _, p := range panels {
-			l.headerCY = max(l.headerCY, nativeHeaderNeedEMU(pestelHeaderText(p.title, taxonomyTint{}, pad, fontName), l.cellW, l.cellH))
-		}
+		l.headerCY = headerNeed(pad, l.headerSize)
 		bodyH := l.cellH - l.headerCY
 		l.fits = l.headerCY < l.cellH/2
 		for i, p := range panels {
 			l.columns[i] = 0
 			for c := 1; c <= pestelMaxColumns && l.columns[i] == 0; c++ {
-				if p.body == "" || fitsIn(p.body, c, bodyH, pad) {
+				if p.body == "" || fitsIn(p.body, c, bodyH, pad, l.bodySize) {
 					l.columns[i] = c
 				}
 			}
@@ -411,7 +445,7 @@ func generatePESTELGroupXML(panels []nativePanelData, bounds types.BoundingBox, 
 		// Header shape: the card fill under a bold left-aligned title
 		children = append(children, []byte(nativeCardShapeXML(
 			"PESTEL "+panel.title, pptx.RectEmu{X: cellX, Y: cellY, CX: l.cellW, CY: l.headerCY}, headerID, &sc,
-			pestelHeaderText(panel.title, sc, l.pad, fontName))))
+			pestelHeaderTextAt(panel.title, sc, l.pad, fontName, l.headerSize))))
 
 		// Body shape: the same fill, top-aligned bullets in its first column
 		cols := pestelBodyColumns(panel.body, l.columns[i])
@@ -421,11 +455,11 @@ func generatePESTELGroupXML(panels []nativePanelData, bounds types.BoundingBox, 
 		}
 		body := pptx.RectEmu{X: cellX, Y: cellY + l.headerCY, CX: l.cellW, CY: bodyCY}
 		children = append(children, []byte(nativeCardShapeXML(
-			"PESTEL Body", body, bodyID, &sc, pestelColumnText(first, 0, len(cols), l.cellW, l.pad, sc, fontName))))
+			"PESTEL Body", body, bodyID, &sc, pestelColumnTextAt(first, 0, len(cols), l.cellW, l.pad, sc, fontName, l.bodySize))))
 		for j := 1; j < len(cols); j++ {
 			extra = append(extra, extraColumn{
 				rect: nativeColumnRect(body, j, len(cols)),
-				text: pestelColumnText(cols[j], j, len(cols), l.cellW, l.pad, sc, fontName),
+				text: pestelColumnTextAt(cols[j], j, len(cols), l.cellW, l.pad, sc, fontName, l.bodySize),
 			})
 		}
 	}

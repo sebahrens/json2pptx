@@ -47,6 +47,12 @@ const (
 	// 1200 = 12pt
 	swotBodyFontSize int = 1200
 
+	// swotRoomyHeaderFontSize and swotRoomyBodyFontSize are the pair a grid
+	// takes when every quadrant holds its text at them without shrinking
+	// (go-slide-creator-2ul0b).
+	swotRoomyHeaderFontSize = 1600
+	swotRoomyBodyFontSize   = 1400
+
 	// swotHeaderHeightRatio is the fraction of quadrant height used for the header area.
 	swotHeaderHeightRatio = 0.18
 
@@ -136,7 +142,8 @@ func generateSWOTGroupXML(panels []nativePanelData, bounds types.BoundingBox, sh
 
 	// Header height within each quadrant: the default band, or the measured
 	// title when it needs more.
-	headerCY := swotHeaderHeight(panels, quadW, quadH)
+	headerSize, bodySize := swotTypeSizes(panels, quadW, quadH)
+	headerCY := swotHeaderHeight(panels, quadW, quadH, headerSize)
 	bodyCY := quadH - headerCY
 
 	// Quadrant positions: [top-left, top-right, bottom-left, bottom-right]
@@ -160,14 +167,14 @@ func generateSWOTGroupXML(panels []nativePanelData, bounds types.BoundingBox, sh
 		// Header shape: the card fill under a bold left-aligned title
 		headerXML := generateSWOTHeaderXML(
 			panel.title, pos.x, pos.y, quadW, headerCY,
-			headerID, qc,
+			headerID, qc, headerSize,
 		)
 		children = append(children, []byte(headerXML))
 
 		// Body shape: the same fill, top-aligned bulleted text
 		bodyXML := generateSWOTBodyXML(
 			panel.body, pos.x, pos.y+headerCY, quadW, bodyCY,
-			bodyID, qc,
+			bodyID, qc, bodySize,
 		)
 		children = append(children, []byte(bodyXML))
 	}
@@ -182,8 +189,8 @@ func generateSWOTGroupXML(panels []nativePanelData, bounds types.BoundingBox, sh
 }
 
 // generateSWOTHeaderXML produces the header shape of a SWOT quadrant.
-func generateSWOTHeaderXML(title string, x, y, cx, cy int64, shapeID uint32, tint taxonomyTint) string {
-	text := swotHeaderText(title, tint)
+func generateSWOTHeaderXML(title string, x, y, cx, cy int64, shapeID uint32, tint taxonomyTint, fontSize int) string {
+	text := swotHeaderTextAt(title, tint, fontSize)
 	return nativeShapeXML("generateSWOTHeaderXML failed", pptx.ShapeOptions{
 		ID:       shapeID,
 		Name:     "SWOT " + title,
@@ -198,13 +205,34 @@ func generateSWOTHeaderXML(title string, x, y, cx, cy int64, shapeID uint32, tin
 // swotHeaderText is a quadrant header's text body: the uniform margin on its
 // visible edges and the seam inset against its own body below.
 func swotHeaderText(title string, tint taxonomyTint) pptx.TextBody {
-	return nativeHeaderText(title, swotHeaderFontSize, nativeCardHeaderInsets(), tint)
+	return swotHeaderTextAt(title, tint, swotHeaderFontSize)
+}
+
+func swotHeaderTextAt(title string, tint taxonomyTint, fontSize int) pptx.TextBody {
+	return nativeHeaderText(title, fontSize, nativeCardHeaderInsets(), tint)
+}
+
+// swotTypeSizes is the header and body size of a grid of quadW x quadH
+// quadrants: the roomy pair when every quadrant holds it, else the 14/12pt
+// pair.
+func swotTypeSizes(panels []nativePanelData, quadW, quadH int64) (header, body int) {
+	headerCY := swotHeaderHeight(panels, quadW, quadH, swotRoomyHeaderFontSize)
+	for _, p := range panels {
+		if nativeTextNeedEMU(swotBodyTextAt(p.body, "", swotRoomyBodyFontSize), quadW, 4*quadH) > quadH-headerCY {
+			return swotHeaderFontSize, swotBodyFontSize
+		}
+	}
+	return swotRoomyHeaderFontSize, swotRoomyBodyFontSize
 }
 
 // swotBodyText is a quadrant body's text body, shared by the writer and the
 // fit measurement (swotGridHeight).
 func swotBodyText(body, schemeColor string) pptx.TextBody {
-	paras := panelBulletsParagraphs(body, swotBodyFontSize)
+	return swotBodyTextAt(body, schemeColor, swotBodyFontSize)
+}
+
+func swotBodyTextAt(body, schemeColor string, fontSize int) pptx.TextBody {
+	paras := panelBulletsParagraphs(body, fontSize)
 
 	// Bullets take the text ink on a theme-linked tint: an accent bullet on a
 	// tint of the same accent is the faintest mark in the quadrant. An
@@ -234,10 +262,10 @@ func swotBodyText(body, schemeColor string) pptx.TextBody {
 // ratio of the quadrant, or the tallest measured title when that needs more.
 // The title is measured as a normAutofit body so the need is the height at
 // which it would not shrink; the header itself is written noAutofit.
-func swotHeaderHeight(panels []nativePanelData, quadW, quadH int64) int64 {
+func swotHeaderHeight(panels []nativePanelData, quadW, quadH int64, fontSize int) int64 {
 	headerCY := int64(float64(quadH) * swotHeaderHeightRatio)
 	for _, p := range panels {
-		probe := swotHeaderText(p.title, taxonomyTint{})
+		probe := swotHeaderTextAt(p.title, taxonomyTint{}, fontSize)
 		probe.AutoFit = "normAutofit"
 		headerCY = max(headerCY, nativeTextNeedEMU(probe, quadW, quadH))
 	}
@@ -270,8 +298,8 @@ func swotGridHeight(panels []nativePanelData, bounds types.BoundingBox) nativeFr
 }
 
 // generateSWOTBodyXML produces the body shape of a SWOT quadrant.
-func generateSWOTBodyXML(body string, x, y, cx, cy int64, shapeID uint32, tint taxonomyTint) string {
-	text := swotBodyText(body, tint.scheme)
+func generateSWOTBodyXML(body string, x, y, cx, cy int64, shapeID uint32, tint taxonomyTint, fontSize int) string {
+	text := swotBodyTextAt(body, tint.scheme, fontSize)
 	return nativeShapeXML("generateSWOTBodyXML failed", pptx.ShapeOptions{
 		ID:       shapeID,
 		Name:     "SWOT Body",
