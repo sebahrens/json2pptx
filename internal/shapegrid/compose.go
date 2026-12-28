@@ -122,6 +122,10 @@ const (
 	// composeZoomNestedAirMax is the row growth of a block whose type cannot
 	// step at all.
 	composeZoomNestedAirMax = 2.2
+	// composeBandedAirFill is the share of the area a grid of ruled items in
+	// two or more bands (bandedRuledGrid) grows to for air alone: off the
+	// floating and underused findings, and no further.
+	composeBandedAirFill = 0.62
 	// composeZoomLabelWords: under a zoom step a one-line paragraph of up to
 	// this many words stays on its line (the one-step policy holds
 	// ComposeLabelMaxWords): a sublabel or caption stepped past its box wraps
@@ -413,6 +417,12 @@ func zoomScaled(grid, chosen *Grid, plan *composePlan, fill float64) (*Grid, *co
 		// their own sizes): the only way to use the frame is taller cards.
 		air = composeZoomNestedAirMax
 	}
+	// Rows of items over their rules, set apart by spacer rows, grow for air
+	// alone only as far as composeBandedAirFill: taller rows pull the one
+	// block apart into islands (go-slide-creator-ddwvm).
+	if bandedRuledGrid(grid) {
+		air = math.Min(air, composeBandedAirFill/fill)
+	}
 	k = math.Min(k, air)
 	if k <= math.Max(plan.rowScale, 1) {
 		return chosen, plan
@@ -424,6 +434,27 @@ func zoomScaled(grid, chosen *Grid, plan *composePlan, fill float64) (*Grid, *co
 		return chosen, plan
 	}
 	return scaledGrid(grid, k), &composePlan{place: true, sizes: plan.sizes, rowScale: k, figureScale: plan.figureScale}
+}
+
+// bandedRuledGrid reports whether grid stacks bands of ruled items: a
+// hairline rule row, and a spacer row of empty cells between two content rows.
+func bandedRuledGrid(grid *Grid) bool {
+	rule, spacer := false, false
+	for i, row := range grid.Rows {
+		if row.MaxHeight > 0 && row.MaxHeight < composeHairlinePt {
+			rule = true
+			continue
+		}
+		if i == 0 || i == len(grid.Rows)-1 {
+			continue
+		}
+		empty := true
+		for _, c := range row.Cells {
+			empty = empty && !c.hasContent()
+		}
+		spacer = spacer || empty
+	}
+	return rule && spacer
 }
 
 // zoomStep maps each word size the grid renders to the size it takes after

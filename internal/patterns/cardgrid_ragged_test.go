@@ -184,8 +184,8 @@ func TestCardGridRaggedLastRow(t *testing.T) {
 					switch role {
 					case 0:
 						headings++
-						if string(c.Shape.Fill) != `"none"` || !strings.Contains(string(c.Shape.Text), `"vertical_align":"b"`) {
-							t.Errorf("row %d: heading cell fill %s text %s, want unfilled and bottom-anchored", r, c.Shape.Fill, c.Shape.Text)
+						if string(c.Shape.Fill) != `"none"` || !strings.Contains(string(c.Shape.Text), `"vertical_align":"t"`) {
+							t.Errorf("row %d: heading cell fill %s text %s, want unfilled and top-anchored", r, c.Shape.Fill, c.Shape.Text)
 						}
 					case 1:
 						rules++
@@ -225,7 +225,7 @@ func TestCardGridRaggedLastRow(t *testing.T) {
 }
 
 // A short row of open cards shares the baseline without filler lines: the
-// headings are their own bottom-anchored row, sized to the row's tallest
+// headings are their own top-anchored row, sized to the row's tallest
 // heading, so the one-line heading stands on the same rule as the wrapped one.
 func TestCardGridRaggedOpenRowSharesHeadingBaseline(t *testing.T) {
 	cells := raggedCards(5)
@@ -252,8 +252,8 @@ func TestCardGridRaggedOpenRowSharesHeadingBaseline(t *testing.T) {
 		if n := strings.Count(text, `"size"`); n != 1 {
 			t.Errorf("an open heading is one paragraph with no filler lines, got %d in %s", n, text)
 		}
-		if !strings.Contains(text, `"vertical_align":"b"`) {
-			t.Errorf("an open heading is bottom-anchored on its rule, got %s", text)
+		if !strings.Contains(text, `"vertical_align":"t"`) {
+			t.Errorf("an open heading is top-anchored over its rule, got %s", text)
 		}
 	}
 	if headings != 2 {

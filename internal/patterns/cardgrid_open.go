@@ -18,8 +18,9 @@ import (
 // rules competing on one slide). The open card is the vocabulary the
 // open patterns share: a bold heading standing on ONE neutral rule, the
 // body beneath it, and whitespace gutters instead of a box per item. A card
-// is three grid rows (heading, rule, body), so the headings of a row share a
-// baseline however many lines one of them wraps to.
+// is three grid rows (heading, rule, body), so the headings of a row start on
+// one line and stand on one rule however many lines one of them wraps to
+// (go-slide-creator-ddwvm).
 const (
 	cardGridStyleOpen   = "open"
 	cardGridStyleFilled = "filled"
@@ -121,8 +122,13 @@ func (c *cardGrid) expandOpen(ctx ExpandContext, vals *CardGridValues, ovr *Card
 		}
 		// A step is never taken at the price of a word broken across two
 		// lines (go-slide-creator-jc65y).
+		// Two or more bands of small type read as islands with air between
+		// them, so they take a step with a line near its column edge too:
+		// expandOpenAt measures those rows with the wrap slack
+		// (go-slide-creator-ddwvm).
 		if need <= limit && cardGridWordsFit(ctx, vals, columns, sc[0], sc[1]) &&
-			(isSparseStepPt(sc[1]) || !c.openLinesTight(ctx, vals, columns, sc[0], sc[1])) {
+			(isSparseStepPt(sc[1]) || gridRows > 1 && ctx.growsType() && need <= areaH*cardGridOpenSparseMaxFill ||
+				!c.openLinesTight(ctx, vals, columns, sc[0], sc[1])) {
 			break
 		}
 	}
@@ -211,7 +217,7 @@ func (c *cardGrid) expandOpenAt(ctx ExpandContext, vals *CardGridValues, ovr *Ca
 	// A sparse step is not refused for a line that sits near the column edge:
 	// its rows are measured with the wrap slack instead, so a renderer whose
 	// face runs wider wraps into room the row already has.
-	if isSparseStepPt(bodySize) {
+	if isSparseStepPt(bodySize) || gridRows > 1 && ctx.growsType() && c.openLinesTight(ctx, vals, columns, headerSize, bodySize) {
 		cardW *= 1 - cardGridOpenWrapSlack
 	}
 	textW := cardW - 2*defaultShapeInsetLRPt
@@ -230,7 +236,7 @@ func (c *cardGrid) expandOpenAt(ctx ExpandContext, vals *CardGridValues, ovr *Ca
 			accent := ctx.ResolveCellAccent(baseAccent, idx, ovr.CellAccentMode)
 			head := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect", Fill: none, Line: noLine,
-				Text: cardGridOpenText(cell.Header, headerSize, true, "dk1", "b", cardGridOpenHeadTopPt, cardGridOpenHeadBottomPt),
+				Text: cardGridOpenText(cell.Header, headerSize, true, "dk1", "t", cardGridOpenHeadTopPt, cardGridOpenHeadBottomPt),
 			}}
 			if cell.Icon != nil {
 				head.Shape.Icon = cell.Icon.Resolve(accentInkOnLight(ctx, accent, 3.0), "top")
@@ -244,8 +250,9 @@ func (c *cardGrid) expandOpenAt(ctx ExpandContext, vals *CardGridValues, ovr *Ca
 			if co, ok := cellOverrides[idx].(*CellOverride); ok {
 				applyCellTextOverride(head, co)
 				applyCellTextOverride(body, co)
-				// The heading stays on its rule whatever anchor the body takes.
-				head.Shape.Text = withVerticalAlign(head.Shape.Text, "b")
+				// The headings of a row start on one line whatever anchor the
+				// body takes.
+				head.Shape.Text = withVerticalAlign(head.Shape.Text, "t")
 				if co.AccentBar {
 					rule.Shape.Fill = accentFillJSON(accent)
 					rule.BleedTop = cardGridOpenEmphasisRulePt - cardGridOpenRulePt
