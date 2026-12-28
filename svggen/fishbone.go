@@ -26,6 +26,8 @@ const (
 	// fishboneBranchAngle is the lean of a category bone from the vertical,
 	// in degrees. A bone never leans further than its column allows.
 	fishboneBranchAngle = 30
+	// fishboneRoomyAngle is the lean on a canvas with room to spare.
+	fishboneRoomyAngle = 35
 	// fishboneSpineWidth is the stroke width of the main spine.
 	fishboneSpineWidth = 4
 	// fishboneMaxVisibleCategories is the number of categories rendered
@@ -83,6 +85,7 @@ const (
 	fishboneTabPadX         = 0.75 // head padding left and right
 	fishboneTabPadY         = 0.4  // head padding above and below
 	fishboneTickLen         = 0.9  // the small bone a cause hangs from
+	fishboneRoomyTickLen    = 1.4
 	fishboneLabelGap        = 0.35 // tick end to cause text
 	fishboneMinLabelChars   = 4.0  // narrowest cause column worth drawing
 	fishboneMaxCauseLines   = 3
@@ -91,6 +94,10 @@ const (
 	fishboneEffectMaxFrac   = 0.30
 	fishboneEdgePad         = 0.25 // canvas edge to the drawing
 	fishboneLoneJoinFrac    = 0.62 // where a single column's bones meet the spine
+	fishboneHeadMinFrac     = 0.5  // narrowest head tab, share of its column
+	fishboneFontStepPt      = 1.0  // step of the type size search
+	fishboneMaxCausePt      = 16.0 // largest cause text
+	fishboneCauseHeightDiv  = 22.0 // cause size = canvas height / this
 )
 
 // fishboneBone is the resolved geometry of one category: its head on the top
@@ -115,7 +122,12 @@ type fishboneBone struct {
 	// countOnly is set when the column is too narrow for any cause label:
 	// the head then carries the count.
 	countOnly bool
+	// cut lists the causes shortened to fit their rows.
+	cut []fishboneCut
 }
+
+// fishboneCut is one cause label that lost words to its row.
+type fishboneCut struct{ original, truncated string }
 
 // fishboneCauseRow is one cause label: lines right-aligned at labelRight and
 // centred on y, with its tick running from tickX to the bone at boneX.
@@ -144,6 +156,12 @@ type fishboneFit struct {
 	head     float64 // category head text: the subhead step
 	lineH    float64
 	headLine float64
+	// roomy is set above the type floor: longer ticks, wider heads, a longer
+	// bone and a taller effect. A canvas that needs the floor keeps the
+	// compact geometry, which leaves the text the most room.
+	roomy bool
+	// headShrunk is set when the heads fell back to the cause size.
+	headShrunk bool
 }
 
 // Draw renders the fishbone diagram.
@@ -156,15 +174,15 @@ func (fc *FishboneChart) Draw(data FishboneData) error {
 	style := b.StyleGuide()
 	typ := style.Typography
 
-	font := math.Max(typ.SizeSmall, b.MinFontSize())
-	// The placement floor puts causes on the slide's body step; category
-	// heads stand one step above them (go-slide-creator-8pwsh).
-	head := font * ChartSubtitlePt / ChartBodyPt
-	fit := fishboneFit{font: font, head: head, lineH: font * fishboneLineFactor, headLine: head * fishboneLineFactor}
+	// The placement floor puts causes on the slide's body step; a tall canvas
+	// sets them larger, so a full-slide fishbone does not read as a sketch
+	// (go-slide-creator-6kv5c).
+	floor := math.Max(typ.SizeSmall, b.MinFontSize())
+	font := math.Max(floor, math.Min(fishboneMaxCausePt, fc.config.Height/fishboneCauseHeightDiv))
 
 	// The drawing runs to the edges of its canvas: the page margin is the
 	// placeholder's, and a second one inside it left the fish adrift.
-	edge := font * fishboneEdgePad
+	edge := floor * fishboneEdgePad
 	plot := Rect{X: edge, Y: edge, W: math.Max(0, fc.config.Width-2*edge), H: math.Max(0, fc.config.Height-2*edge)}
 	headerHeight := 0.0
 	if fc.config.ShowTitle && data.Title != "" {
@@ -180,8 +198,34 @@ func (fc *FishboneChart) Draw(data FishboneData) error {
 	}
 	spineY := plot.Y + plot.H/2
 
-	// The effect: a solid accent pentagon whose point closes the fish.
-	effect := fc.layoutEffect(data.Effect, plot, spineY, fit)
+	visible := data.Categories
+	overflow := 0
+	if len(visible) > fishboneMaxVisibleCategories {
+		overflow = len(visible) - fishboneMaxVisibleCategories
+		visible = visible[:fishboneMaxVisibleCategories]
+	}
+
+	// The largest type at which every head and cause is set in full; the
+	// floor takes whatever still fits.
+	var (
+		fit    fishboneFit
+		effect fishboneEffect
+		bones  []fishboneBone
+	)
+	for {
+		// Category heads stand one step above the causes
+		// (go-slide-creator-8pwsh).
+		head := font * ChartSubtitlePt / ChartBodyPt
+		fit = fishboneFit{font: font, head: head, lineH: font * fishboneLineFactor, headLine: head * fishboneLineFactor, roomy: font > floor}
+		// The effect: a solid accent pentagon whose point closes the fish.
+		effect = fc.layoutEffect(data.Effect, plot, spineY, fit)
+		var headShrunk bool
+		bones, headShrunk = fc.layoutBones(visible, plot, spineY, effect.rect.X, fit)
+		if font <= floor || (!effect.cut && !headShrunk && fishboneComplete(bones)) {
+			break
+		}
+		font = math.Max(floor, font-fishboneFontStepPt)
+	}
 
 	spineWidth := math.Max(fishboneSpineWidth, font*0.22)
 	neutral := NeutralInk(style.Palette, tonalRuleShare)
@@ -192,17 +236,10 @@ func (fc *FishboneChart) Draw(data FishboneData) error {
 	b.Pop()
 	fc.drawEffect(effect)
 
-	visible := data.Categories
-	overflow := 0
-	if len(visible) > fishboneMaxVisibleCategories {
-		overflow = len(visible) - fishboneMaxVisibleCategories
-		visible = visible[:fishboneMaxVisibleCategories]
-	}
-
-	bones := fc.layoutBones(visible, plot, spineY, effect.rect.X, fit)
 	for _, bn := range bones {
 		fc.drawBone(bn, visible[bn.catIndex], spineY, neutral, fit)
 	}
+	fc.reportCutCauses(bones, fit)
 	fc.reportHiddenCauses(bones, visible)
 
 	if overflow > 0 {
@@ -240,6 +277,8 @@ type fishboneEffect struct {
 	point float64 // depth of its point
 	lines []string
 	font  float64
+	// cut is set when the text lost a line or part of a word.
+	cut bool
 }
 
 // layoutEffect sizes the effect pentagon to its text: as narrow as the words
@@ -258,6 +297,11 @@ func (fc *FishboneChart) layoutEffect(text string, plot Rect, spineY float64, fi
 	b.SetFontSize(font)
 	b.SetFontWeight(style.Typography.WeightBold)
 
+	minH := 2.6
+	if fit.roomy {
+		minH = 4
+	}
+
 	var out fishboneEffect
 	for w := minW; ; w += plot.W * 0.02 {
 		w = math.Min(w, maxW)
@@ -268,7 +312,7 @@ func (fc *FishboneChart) layoutEffect(text string, plot Rect, spineY float64, fi
 		point := font
 		for range 2 {
 			lines = fishboneWrap(b, text, w-point-2*pad)
-			h = math.Max(float64(len(lines))*lineH+2*pad, 2.6*font)
+			h = math.Max(float64(len(lines))*lineH+2*pad, minH*font)
 			point = math.Min(h*0.35, w*0.3)
 		}
 		out = fishboneEffect{
@@ -288,12 +332,14 @@ func (fc *FishboneChart) layoutEffect(text string, plot Rect, spineY float64, fi
 	if maxLines := int((plot.H*0.8 - 2*pad) / lineH); len(out.lines) > maxLines && maxLines >= 1 {
 		out.lines = out.lines[:maxLines]
 		out.lines[maxLines-1] += "…"
+		out.cut = true
 		out.rect.H = float64(maxLines)*lineH + 2*pad
 		out.rect.Y = spineY - out.rect.H/2
 	}
 	for i, line := range out.lines {
 		if lw, _ := b.MeasureText(line); lw > textW {
 			out.lines[i] = b.TruncateToWidth(line, textW)
+			out.cut = true
 		}
 	}
 	return out
@@ -333,10 +379,10 @@ func (fc *FishboneChart) drawEffect(e fishboneEffect) {
 
 // layoutBones places the categories in columns of two (one bone above the
 // spine, one below, meeting it at one point) and fits each bone's causes.
-func (fc *FishboneChart) layoutBones(cats []FishboneCategory, plot Rect, spineY, effectX float64, fit fishboneFit) []fishboneBone {
+func (fc *FishboneChart) layoutBones(cats []FishboneCategory, plot Rect, spineY, effectX float64, fit fishboneFit) ([]fishboneBone, bool) {
 	n := len(cats)
 	if n == 0 {
-		return nil
+		return nil, false
 	}
 	b := fc.builder
 	cols := (n + 1) / 2
@@ -349,7 +395,10 @@ func (fc *FishboneChart) layoutBones(cats []FishboneCategory, plot Rect, spineY,
 	// The last bone meets the spine a little before the effect.
 	usable := effectX - fit.font - plot.X
 	slotW := usable / float64(cols)
-	angle := fishboneBranchAngle * math.Pi / 180
+	angle, headMin := fishboneBranchAngle*math.Pi/180, 0.0
+	if fit.roomy {
+		angle, headMin = fishboneRoomyAngle*math.Pi/180, slotW*fishboneHeadMinFrac
+	}
 	padX := fit.font * fishboneTabPadX
 
 	// A canvas too narrow for every name at the head size sets all the heads
@@ -362,7 +411,7 @@ func (fc *FishboneChart) layoutBones(cats []FishboneCategory, plot Rect, spineY,
 		lines := fishboneWrap(b, cat.Name, maxTextW)
 		for _, line := range lines {
 			if lw, _ := b.MeasureText(line); lw > maxTextW || len(lines) > 2 {
-				fit.head, fit.headLine = fit.font, fit.lineH
+				fit.head, fit.headLine, fit.headShrunk = fit.font, fit.lineH, true
 			}
 		}
 	}
@@ -404,7 +453,8 @@ func (fc *FishboneChart) layoutBones(cats []FishboneCategory, plot Rect, spineY,
 			textW = math.Max(textW, lw)
 		}
 		b.Pop()
-		tabW := textW + 2*padX
+		// A head wide enough to hold its end of the bone, not a small label.
+		tabW := math.Max(textW+2*padX, headMin)
 		tabH := float64(max(len(lines), 1))*fit.headLine + 2*fit.font*fishboneTabPadY
 
 		// The bone leans back from the join by its angle, but never out of
@@ -431,7 +481,34 @@ func (fc *FishboneChart) layoutBones(cats []FishboneCategory, plot Rect, spineY,
 		fc.fitCauses(&bn, cat.Causes, spineY, fit)
 		bones[i] = bn
 	}
-	return bones
+	return bones, fit.headShrunk
+}
+
+// fishboneComplete reports whether every cause of every bone is set in full.
+func fishboneComplete(bones []fishboneBone) bool {
+	for _, bn := range bones {
+		if bn.hidden > 0 || bn.countOnly || len(bn.cut) > 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// reportCutCauses emits a finding for every cause shortened to fit its row.
+func (fc *FishboneChart) reportCutCauses(bones []fishboneBone, fit fishboneFit) {
+	for _, bn := range bones {
+		for _, c := range bn.cut {
+			fc.builder.AddFinding(Finding{
+				Field:    "categories",
+				Code:     FindingLabelTruncated,
+				Severity: "info",
+				Message:  fmt.Sprintf("fishbone: cause %q is cut to fit its bone — shorten it or use fewer categories", c.original),
+				Fix: &FixSuggestion{Kind: FixKindTruncateOrSplit, Params: map[string]any{
+					"original": c.original, "truncated": c.truncated, "font_size": fit.font,
+				}},
+			})
+		}
+	}
 }
 
 // fitCauses places a bone's causes in equal rows between its head and the
@@ -454,6 +531,9 @@ func (fc *FishboneChart) fitCauses(bn *fishboneBone, causes []string, spineY flo
 	capacity := int(region / fit.lineH)
 
 	tick := fit.font * fishboneTickLen
+	if fit.roomy {
+		tick = fit.font * fishboneRoomyTickLen
+	}
 	labelGap := fit.font * fishboneLabelGap
 	// The narrowest row is the one nearest the head.
 	narrowest := math.Min(bn.headX, bn.joinX) - tick - labelGap - bn.slotLeft
@@ -502,16 +582,8 @@ func (fc *FishboneChart) fitCauses(bn *fishboneBone, causes []string, spineY flo
 				lines[li] = b.TruncateToWidth(line, width)
 			}
 		}
-		if !row.overflow && strings.Join(lines, " ") != strings.Join(strings.Fields(text), " ") {
-			b.AddFinding(Finding{
-				Field:    "categories",
-				Code:     FindingLabelTruncated,
-				Severity: "info",
-				Message:  fmt.Sprintf("fishbone: cause %q is cut to fit its bone — shorten it or use fewer categories", text),
-				Fix: &FixSuggestion{Kind: FixKindTruncateOrSplit, Params: map[string]any{
-					"original": text, "truncated": strings.Join(lines, " "), "font_size": fit.font,
-				}},
-			})
+		if joined := strings.Join(lines, " "); !row.overflow && joined != strings.Join(strings.Fields(text), " ") {
+			bn.cut = append(bn.cut, fishboneCut{original: text, truncated: joined})
 		}
 		row.lines = lines
 		bn.causes = append(bn.causes, row)
@@ -525,9 +597,10 @@ func (fc *FishboneChart) drawBone(bn fishboneBone, cat FishboneCategory, spineY 
 
 	b.Push()
 	b.SetStrokeColor(neutral)
-	b.SetStrokeWidth(fc.config.BranchWidth)
+	branch := math.Max(fc.config.BranchWidth, fit.font*0.17)
+	b.SetStrokeWidth(branch)
 	b.DrawLine(bn.joinX, spineY, bn.headX, bn.headY)
-	b.SetStrokeWidth(math.Max(1, fc.config.BranchWidth/2))
+	b.SetStrokeWidth(math.Max(1, branch/2))
 	for _, row := range bn.causes {
 		if !row.overflow {
 			b.DrawLine(row.boneX, row.y, row.tickX, row.y)

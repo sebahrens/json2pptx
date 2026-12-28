@@ -98,6 +98,12 @@ type VennChart struct {
 	tonal bool
 	// itemInk is the ink of the overlap whose items are being drawn.
 	itemInk Color
+	// said names the overlaps that carry a label or items; only those are
+	// drawn in the accent.
+	said map[string]bool
+	// labelPt and itemPt are the type sizes of the last Draw, scaled with the
+	// circle radius.
+	labelPt, itemPt float64
 }
 
 // NewVennChart creates a new Venn chart renderer.
@@ -175,14 +181,17 @@ func (vc *VennChart) Draw(data VennData) error {
 	// Compute circle layouts
 	var layouts []circleLayout
 	if numCircles == 2 {
+		vc.scaleType(vc.layout2Circles(plotArea, colors)[0].radius)
 		vc.adaptOverlap2(data, plotArea, colors)
 		layouts = vc.layout2Circles(plotArea, colors)
 	} else {
+		vc.scaleType(vc.layout3Circles(plotArea, colors)[0].radius)
 		vc.adaptOverlap3(data, plotArea, colors)
 		layouts = vc.layout3Circles(plotArea, colors)
 	}
 
 	vc.layouts = layouts
+	vc.said = vennSaidRegions(data)
 
 	if vc.tonal {
 		vc.drawTonalRegions(layouts)
@@ -291,6 +300,9 @@ func (vc *VennChart) layout3Circles(area Rect, colors []Color) []circleLayout {
 // vennEdgePad is the space between the canvas edge and the circles.
 const vennEdgePad = 4.0
 
+// vennQuietShare is the neutral ink share of an overlap with nothing to say.
+const vennQuietShare = 0.20
+
 // vennPairKeep is the tint of a pairwise overlap in a three-circle diagram:
 // the accent's "Lighter 50%" swatch, between the circles' Lighter 80% and the
 // solid centre.
@@ -321,10 +333,33 @@ func (vc *VennChart) regionInk(key string, numCircles int, legacy Color) Color {
 	switch {
 	case key == "":
 		return diagramInkOn(style, vc.circleFill())
-	case len(key) == numCircles:
-		return diagramInkOn(style, vc.coreFill())
 	default:
-		return diagramInkOn(style, vc.pairFill())
+		return diagramInkOn(style, vc.overlapFill(key, numCircles))
+	}
+}
+
+// vennSaidRegions returns the keys of the intersections that say something.
+func vennSaidRegions(data VennData) map[string]bool {
+	said := map[string]bool{}
+	for key, region := range data.Intersections {
+		if strings.TrimSpace(region.Label) != "" || len(region.Items) > 0 {
+			said[key] = true
+		}
+	}
+	return said
+}
+
+// overlapFill is the fill of the overlap key: the accent when the overlap has
+// a label or items, else a neutral tint, so an empty shape is not the loudest
+// thing on the slide (go-slide-creator-rjdn1).
+func (vc *VennChart) overlapFill(key string, numCircles int) Color {
+	switch {
+	case !vc.said[key]:
+		return NeutralInk(vc.builder.StyleGuide().Palette, vennQuietShare)
+	case len(key) == numCircles:
+		return vc.coreFill()
+	default:
+		return vc.pairFill()
 	}
 }
 
@@ -346,11 +381,6 @@ func (vc *VennChart) drawTonalRegions(layouts []circleLayout) {
 		b.DrawCircle(cl.cx, cl.cy, cl.radius)
 	}
 
-	pair := vc.pairFill()
-	if n == 2 {
-		pair = vc.coreFill()
-	}
-	b.SetFillColor(pair)
 	for i := 0; i < n; i++ {
 		for j := i + 1; j < n; j++ {
 			p1, p2, ok := circleIntersections(layouts[i], layouts[j])
@@ -358,6 +388,7 @@ func (vc *VennChart) drawTonalRegions(layouts []circleLayout) {
 				continue
 			}
 			r := layouts[i].radius
+			b.SetFillColor(vc.overlapFill(string([]byte{byte('a' + i), byte('a' + j)}), n))
 			b.BeginPath().MoveTo(p1.X, p1.Y).
 				ArcTo(r, r, 0, false, true, p2.X, p2.Y).
 				ArcTo(r, r, 0, false, true, p1.X, p1.Y).
@@ -392,7 +423,7 @@ func (vc *VennChart) drawTonalRegions(layouts []circleLayout) {
 			cross := (v[1].X-v[0].X)*(v[2].Y-v[0].Y) - (v[1].Y-v[0].Y)*(v[2].X-v[0].X)
 			sweep := cross > 0
 			r := layouts[0].radius
-			b.SetFillColor(vc.coreFill())
+			b.SetFillColor(vc.overlapFill("abc", n))
 			b.BeginPath().MoveTo(v[0].X, v[0].Y).
 				ArcTo(r, r, 0, false, sweep, v[1].X, v[1].Y).
 				ArcTo(r, r, 0, false, sweep, v[2].X, v[2].Y).
@@ -448,23 +479,35 @@ func (vc *VennChart) drawCircleStroke(cl circleLayout) {
 	b.Pop()
 }
 
-// vennFontSizes returns style-guide-based font sizes for Venn labels and items.
-// Uses SizeSmall for bold labels and SizeCaption for item text.
-const vennLoScale = 1.0
-
 // vennLinePitch is the line pitch of venn text, as a multiple of its size.
 const vennLinePitch = 1.25
 
 // vennLabelStep is the size of a region label relative to item text.
 const vennLabelStep = 14.0 / 12.0
 
-func vennFontSizes(style *StyleGuide) (labelSize, itemSize float64) {
-	// Bold circle and intersection labels stand one type step above the
-	// items (14pt over 12pt on a slide).
-	labelSize = style.Typography.SizeSmall * vennLabelStep
-	itemSize = style.Typography.SizeCaption // item text
-	return
+// Venn type grows with the circle: these shares of the radius, up to the
+// largest sizes, above the style guide's floors.
+const (
+	vennLabelPerRadius = 0.125
+	vennItemPerRadius  = 0.10
+	vennMaxLabelPt     = 22.0
+	vennMaxItemPt      = 16.0
+)
+
+// scaleType sets the label and item sizes for circles of radius r: the style
+// guide's subhead and body steps at least, larger in larger circles
+// (go-slide-creator-rjdn1).
+func (vc *VennChart) scaleType(r float64) {
+	typ := vc.builder.StyleGuide().Typography
+	vc.labelPt = math.Max(typ.SizeSmall*vennLabelStep, math.Min(vennMaxLabelPt, r*vennLabelPerRadius))
+	vc.itemPt = math.Max(typ.SizeCaption, math.Min(vennMaxItemPt, r*vennItemPerRadius))
 }
+
+func (vc *VennChart) fontSizes() (labelSize, itemSize float64) { return vc.labelPt, vc.itemPt }
+
+// vennBlockHalfFrac is how far above and below a circle's centre the label and
+// items of a two-circle diagram may run, as a share of the radius.
+const vennBlockHalfFrac = 0.55
 
 // drawLabels2 draws labels in the exclusive regions of a 2-circle diagram.
 func (vc *VennChart) drawLabels2(data VennData, layouts []circleLayout) {
@@ -474,49 +517,29 @@ func (vc *VennChart) drawLabels2(data VennData, layouts []circleLayout) {
 	r := layouts[0].radius
 	overlap := vc.config.OverlapRatio
 
-	// Inner edge of each circle's exclusive crescent (closest to the overlap).
-	// Left circle's inner edge: cx + r*(1 - 2*overlap) — right circle mirrored.
-	// Place label at the center of the exclusive crescent, biased outward.
-	crescentInnerX0 := layouts[0].cx + r*(1.0-2*overlap)
-	crescentOuterX0 := layouts[0].cx - r
-	aLabelX := (crescentInnerX0 + crescentOuterX0) / 2
-
-	crescentInnerX1 := layouts[1].cx - r*(1.0-2*overlap)
-	crescentOuterX1 := layouts[1].cx + r
-	bLabelX := (crescentInnerX1 + crescentOuterX1) / 2
-
-	// Position labels in the upper portion of the circle.
-	aLabelY := layouts[0].cy - r*0.40
-	bLabelY := layouts[1].cy - r*0.40
+	// Each set's label and items stand centred in its exclusive crescent: the
+	// part of the circle outside the other one is centred r*overlap off the
+	// circle's centre.
+	aLabelX := layouts[0].cx - r*overlap
+	bLabelX := layouts[1].cx + r*overlap
 
 	// Width of the exclusive crescent region.
-	exclusiveWidth := r * (1.0 - overlap) * 0.95
+	exclusiveWidth := r * (1.0 - overlap) * 1.25
 
 	// Use style-guide font sizes.
-	labelSize, itemSize := vennFontSizes(style)
+	labelSize, itemSize := vc.fontSizes()
 
-	// Vertical budget: allow items to extend below center line so all items fit.
-	// The exclusive crescent extends vertically; items are aligned outward so
-	// they won't collide with intersection labels (which are centered).
-	maxItemsBottom := layouts[0].cy + r*0.25
-
-	// Align text outward: left circle uses right-align (text extends left),
-	// right circle uses left-align (text extends right). This prevents
-	// exclusive text from bleeding into the intersection zone.
-	alignments := []struct {
-		hAlign    HorizontalAlign
-		textAlign TextAlign
-	}{
-		{HorizontalAlignRight, TextAlignRight},
-		{HorizontalAlignLeft, TextAlignLeft},
-	}
+	// The block is centred on the circle and may use it from 0.55r above the
+	// centre to 0.55r below.
+	blockTop := layouts[0].cy - r*vennBlockHalfFrac
+	maxItemsBottom := layouts[0].cy + r*vennBlockHalfFrac
 
 	positions := []struct {
-		x, y  float64
+		x     float64
 		color Color
 	}{
-		{aLabelX, aLabelY, layouts[0].color},
-		{bLabelX, bLabelY, layouts[1].color},
+		{aLabelX, layouts[0].color},
+		{bLabelX, layouts[1].color},
 	}
 
 	origFloor := b.MinFontSize()
@@ -525,7 +548,6 @@ func (vc *VennChart) drawLabels2(data VennData, layouts []circleLayout) {
 			break
 		}
 		circle := data.Circles[i]
-		align := alignments[i]
 
 		// Draw circle label (bold), clamped to fit loScaled width, wrapped at full width.
 		// Use 6pt floor so long single-word labels (e.g. "Engineering") can shrink
@@ -534,7 +556,7 @@ func (vc *VennChart) drawLabels2(data VennData, layouts []circleLayout) {
 		labelFit := LabelFitStrategy{PreferredSize: labelSize, MinSize: vennLabelMin, MinCharWidth: 4.0}
 		origMin := b.MinFontSize()
 		b.SetMinFontSize(vennLabelMin)
-		labelResult := labelFit.Fit(b, circle.Label, exclusiveWidth*vennLoScale, 0)
+		labelResult := labelFit.Fit(b, circle.Label, exclusiveWidth, 0)
 		b.SetMinFontSize(origMin)
 
 		// Shrink font further so every individual word fits within
@@ -561,26 +583,42 @@ func (vc *VennChart) drawLabels2(data VennData, layouts []circleLayout) {
 			}
 		}
 		block := b.WrapText(circle.Label, wrapWidth)
+		b.Pop()
+
+		// Centre label and items together on the circle.
+		gap := labelSize * 0.4
+		itemsMaxH := maxItemsBottom - blockTop - block.TotalHeight - gap
+		fittedSize := vc.fitVennItemsFontSize(circle.Items, exclusiveWidth, itemSize, itemsMaxH, style)
+		total := block.TotalHeight
+		if len(circle.Items) > 0 {
+			total += gap + math.Min(itemsMaxH, vc.vennItemsHeight(circle.Items, exclusiveWidth, fittedSize))
+		}
+		top := math.Max(blockTop, layouts[i].cy-total/2)
+
+		b.Push()
+		b.SetFontSize(labelFontSize)
+		b.SetFontWeight(style.Typography.WeightBold)
+		b.SetTextColor(vc.regionInk("", len(layouts), pos.color.Darken(0.3)))
 		if len(block.Lines) > 0 {
-			labelY := pos.y - block.TotalHeight/2
-			b.DrawTextBlock(block, pos.x, labelY+block.LineHeight, align.hAlign)
+			b.DrawTextBlock(block, pos.x, top+block.LineHeight, HorizontalAlignCenter)
 		}
 		b.Pop()
 
-		// Draw items below label, auto-shrinking font to fit all items.
-		itemsStartY := pos.y + block.TotalHeight/2 + labelSize*0.4
-		itemsMaxH := maxItemsBottom - itemsStartY
-		fittedSize := vc.fitVennItemsFontSize(circle.Items, exclusiveWidth, itemSize, itemsMaxH, style)
-		vc.drawVennItemsAligned(vennItemList{items: circle.Items, x: pos.x, startY: itemsStartY, maxWidth: exclusiveWidth, fontSize: fittedSize, maxHeight: itemsMaxH, align: align.textAlign, style: style, circleLabel: circle.Label})
+		itemsStartY := top + block.TotalHeight + gap
+		vc.drawVennItemsBudgeted(vennItemList{items: circle.Items, x: pos.x, startY: itemsStartY, maxWidth: exclusiveWidth, fontSize: fittedSize, maxHeight: maxItemsBottom - itemsStartY, style: style, circleLabel: circle.Label})
 	}
 }
+
+// vennAnchor3Frac is how far a three-circle set's text block is centred off
+// its circle's centre, away from the other two, as a share of the radius.
+const vennAnchor3Frac = 0.42
 
 // drawLabels3 draws labels in the exclusive regions of a 3-circle diagram.
 func (vc *VennChart) drawLabels3(data VennData, layouts []circleLayout) {
 	b := vc.builder
 	style := b.StyleGuide()
 
-	labelSize, itemSize := vennFontSizes(style)
+	labelSize, itemSize := vc.fontSizes()
 
 	// Exclusive region positions: push labels away from center
 	centerX := (layouts[0].cx + layouts[1].cx + layouts[2].cx) / 3
@@ -592,33 +630,34 @@ func (vc *VennChart) drawLabels3(data VennData, layouts []circleLayout) {
 		}
 		circle := data.Circles[i]
 
-		// Push label position outward from center — use 0.60 to keep
-		// exclusive labels well clear of intersection text.
+		// Push the label and items block outward from the centre, clear of
+		// the intersection text and still inside its own circle.
 		dx := cl.cx - centerX
 		dy := cl.cy - centerY
 		dist := math.Sqrt(dx*dx + dy*dy)
 		if dist == 0 {
 			dist = 1
 		}
-		labelX := cl.cx + dx/dist*cl.radius*0.60
-		labelY := cl.cy + dy/dist*cl.radius*0.60
+		labelX := cl.cx + dx/dist*cl.radius*vennAnchor3Frac
+		labelY := cl.cy + dy/dist*cl.radius*vennAnchor3Frac
 
 		exclusiveW := cl.radius * 0.80
+		labelW := cl.radius * 0.95
 		// Clamp font to fit within loScaled width, then wrap at full geometric width.
 		// Lower min floor for narrow 3-circle exclusive regions.
-		vennLabelMin3 := math.Max(b.MinFontSize(), math.Max(6, math.Min(8, exclusiveW*0.10)))
+		vennLabelMin3 := math.Max(b.MinFontSize(), math.Max(6, math.Min(8, labelW*0.10)))
 		labelFit3 := LabelFitStrategy{PreferredSize: labelSize, MinSize: vennLabelMin3, MinCharWidth: 4.0}
 		origMin3 := b.MinFontSize()
 		b.SetMinFontSize(vennLabelMin3)
-		labelResult3 := labelFit3.Fit(b, circle.Label, exclusiveW*vennLoScale, 0)
+		labelResult3 := labelFit3.Fit(b, circle.Label, labelW, 0)
 		b.SetMinFontSize(origMin3)
 
 		// Shrink font further so every individual word fits within
-		// exclusiveW, preventing mid-word hyphenation like "Engineeri-ng".
+		// labelW, preventing mid-word hyphenation like "Engineeri-ng".
 		labelWords3 := splitIntoWords(circle.Label)
 		labelFontSize3 := labelResult3.FontSize
 		for _, w := range labelWords3 {
-			if fs := b.ClampFontSize(w, exclusiveW, labelFontSize3, vennLabelMin3); fs < labelFontSize3 {
+			if fs := b.ClampFontSize(w, labelW, labelFontSize3, vennLabelMin3); fs < labelFontSize3 {
 				labelFontSize3 = fs
 			}
 		}
@@ -630,22 +669,35 @@ func (vc *VennChart) drawLabels3(data VennData, layouts []circleLayout) {
 
 		// Widen wrap boundary if widest word still overflows at min font,
 		// so WrapText never resorts to character-level breaking.
-		wrapWidth3 := exclusiveW
+		wrapWidth3 := labelW
 		for _, w := range labelWords3 {
 			if ww, _ := b.MeasureText(w); ww > wrapWidth3 {
 				wrapWidth3 = ww
 			}
 		}
 		block := b.WrapText(circle.Label, wrapWidth3)
+		b.Pop()
+
+		// Centre label and items together on the anchor.
+		gap := labelSize * 0.4
+		itemsMaxH := cl.radius * vennItemsHeightFrac
+		fittedSize := vc.fitVennItemsFontSize(circle.Items, exclusiveW, itemSize, itemsMaxH, style)
+		total := block.TotalHeight
+		if len(circle.Items) > 0 {
+			total += gap + math.Min(itemsMaxH, vc.vennItemsHeight(circle.Items, exclusiveW, fittedSize))
+		}
+		top := labelY - total/2
+
+		b.Push()
+		b.SetFontSize(labelFontSize3)
+		b.SetFontWeight(style.Typography.WeightBold)
+		b.SetTextColor(vc.regionInk("", len(layouts), cl.color.Darken(0.3)))
 		if len(block.Lines) > 0 {
-			bY := labelY - block.TotalHeight/2
-			b.DrawTextBlock(block, labelX, bY+block.LineHeight, HorizontalAlignCenter)
+			b.DrawTextBlock(block, labelX, top+block.LineHeight, HorizontalAlignCenter)
 		}
 		b.Pop()
 
-		itemsStartY := labelY + block.TotalHeight/2 + labelSize*0.4
-		itemsMaxH := cl.radius * vennItemsHeightFrac
-		fittedSize := vc.fitVennItemsFontSize(circle.Items, exclusiveW, itemSize, itemsMaxH, style)
+		itemsStartY := top + block.TotalHeight + gap
 		vc.drawVennItemsBudgeted(vennItemList{items: circle.Items, x: labelX, startY: itemsStartY, maxWidth: exclusiveW, fontSize: fittedSize, maxHeight: itemsMaxH, style: style, circleLabel: circle.Label})
 	}
 }
@@ -681,7 +733,7 @@ func (vc *VennChart) layoutIntersection2(region VennRegion, layouts []circleLayo
 		iy: (layouts[0].cy + layouts[1].cy) / 2,
 	}
 	floor := vc.vennCaptionFloor(r)
-	labelSize, itemSize := vennFontSizes(style)
+	labelSize, itemSize := vc.fontSizes()
 	lens := vennRegionShape{in: layouts[:2], pad: vc.vennCaptionPad(floor)}
 	l.fit = vc.fitCaptionInRegion(region.Label, lens, l.ix, l.iy, labelSize, floor, style.Typography.WeightBold)
 
@@ -746,7 +798,7 @@ func (vc *VennChart) adaptOverlap2(data VennData, area Rect, colors []Color) {
 func (vc *VennChart) overlapFittingIntersection(region VennRegion, area Rect, colors []Color) (float64, bool) {
 	base := vc.config.OverlapRatio
 	defer func() { vc.config.OverlapRatio = base }()
-	labelSize, _ := vennFontSizes(vc.builder.StyleGuide())
+	labelSize, _ := vc.fontSizes()
 	type score struct {
 		items bool
 		font  float64
@@ -839,7 +891,7 @@ func (vc *VennChart) placeCaptions3(data VennData, layouts []circleLayout) []ven
 	}
 	style := vc.builder.StyleGuide()
 	r := layouts[0].radius
-	labelSize, _ := vennFontSizes(style)
+	labelSize, _ := vc.fontSizes()
 	centerX := (layouts[0].cx + layouts[1].cx + layouts[2].cx) / 3
 	centerY := (layouts[0].cy + layouts[1].cy + layouts[2].cy) / 3
 	floor := vc.vennCaptionFloor(r)
@@ -923,7 +975,7 @@ func (vc *VennChart) adaptOverlap3(data VennData, area Rect, colors []Color) {
 	if labelled == 0 {
 		return
 	}
-	labelSize, _ := vennFontSizes(vc.builder.StyleGuide())
+	labelSize, _ := vc.fontSizes()
 	base := vc.config.OverlapRatio
 	bestOv, bestFit, bestFont := base, -1, -1.0
 	for i := 0; ; i++ {
@@ -953,7 +1005,7 @@ const vennMaxAdaptiveOverlap3 = 0.50
 func (vc *VennChart) drawIntersections3(data VennData, layouts []circleLayout) {
 	style := vc.builder.StyleGuide()
 	r := layouts[0].radius
-	labelSize, itemSize := vennFontSizes(style)
+	labelSize, itemSize := vc.fontSizes()
 
 	defer func() { vc.itemInk = Color{} }()
 	for _, p := range vc.placeCaptions3(data, layouts) {
@@ -1345,11 +1397,26 @@ func (d *VennDiagram) DataSchema() *DataSchema {
 			"bc":  vennRegionSchema,
 			"abc": vennRegionSchema,
 		}, nil),
+		"overlap":        vennRegionSchema,
 		"circle_opacity": NumberDataSchema("Circle fill opacity; selects translucent, outlined circles in one accent each instead of the tonal default"),
 		"stroke_width":   NumberDataSchema("Width of the line between circles"),
 		"overlap_ratio":  NumberDataSchema("Fixed overlap ratio"),
 		"footnote":       StringDataSchema("Footnote text"),
 	}, nil)
+}
+
+// parseVennRegion reads an intersection: {label, items} or a plain label.
+func parseVennRegion(raw any) (VennRegion, bool) {
+	switch v := raw.(type) {
+	case map[string]any:
+		region := VennRegion{}
+		opt(v, "label", &region.Label)
+		region.Items = parseStringList(v["items"])
+		return region, true
+	case string:
+		return VennRegion{Label: v}, true
+	}
+	return VennRegion{}, false
 }
 
 // parseVennData parses the request data into VennData.
@@ -1387,16 +1454,19 @@ func parseVennData(req *RequestEnvelope) (VennData, error) {
 	if intersRaw, ok := req.Data["intersections"].(map[string]any); ok {
 		data.Intersections = make(map[string]VennRegion)
 		for key, vRaw := range intersRaw {
-			switch v := vRaw.(type) {
-			case map[string]any:
-				region := VennRegion{}
-				opt(v, "label", &region.Label)
-				region.Items = parseStringList(v["items"])
+			if region, ok := parseVennRegion(vRaw); ok {
 				data.Intersections[key] = region
-			case string:
-				data.Intersections[key] = VennRegion{Label: v}
 			}
 		}
+	}
+
+	// "overlap" names the area all the sets share, whatever their count.
+	if region, ok := parseVennRegion(req.Data["overlap"]); ok {
+		key := "abc"[:min(len(data.Circles), vennMaxCircles)]
+		if data.Intersections == nil {
+			data.Intersections = make(map[string]VennRegion)
+		}
+		data.Intersections[key] = region
 	}
 
 	// Parse footnote

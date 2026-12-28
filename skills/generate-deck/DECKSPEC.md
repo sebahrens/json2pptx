@@ -112,7 +112,7 @@ Additional native kinds: `plain_list` (3–8 `items` `{lead, support?}` support 
 `layer_flow` 2–5 `layers` `{label, rows:[{name?, text}] | text}`, `lead` `{label, items}`;
 `share_bars` 3–8 `bars` `{label, value, callout?}` (length = value). Hosts:
 `venn`, `fishbone`, `pestel`, `nine_box_talent`, `heatmap`, `value_chain`,
-`pyramid`. They refuse text below the readable floor; `sources` allows 10pt. `heatmap`: `direction`, `highlight_rows`, `decimals`.
+`pyramid`. `venn` `overlap {label}`. Small text is refused (`sources`: 10pt). `heatmap`: `direction`, `highlight_rows`, `decimals`.
 `image_hero`: only `headline` is drawn (`title` to notes), no deck `source`.
 
 ## Several visuals on one slide

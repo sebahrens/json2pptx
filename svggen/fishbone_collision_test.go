@@ -58,7 +58,8 @@ func fishboneTestBones(t *testing.T, width, height float64, cats []FishboneCateg
 	plot := Rect{X: edge, Y: edge, W: width - 2*edge, H: height - 2*edge}
 	spineY := plot.Y + plot.H/2
 	effect := fc.layoutEffect("Low productivity", plot, spineY, fit)
-	return fc.layoutBones(cats, plot, spineY, effect.rect.X, fit), plot
+	bones, _ := fc.layoutBones(cats, plot, spineY, effect.rect.X, fit)
+	return bones, plot
 }
 
 // A bone runs from the spine to the edge of its category head that faces the
