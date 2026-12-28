@@ -1678,7 +1678,7 @@ func applyPlacementTypography(builder *SVGBuilder, style StyleSpec, width, heigh
 	if scale <= 0 || style.MinReadablePt <= 0 || builder.style == nil || builder.style.Typography == nil {
 		return
 	}
-	floorUser := style.MinReadablePt / scale
+	floorUser := math.Ceil(style.MinReadablePt/scale - 1e-6)
 	if floorUser > builder.MinFontSize() {
 		builder.SetMinFontSize(floorUser)
 	}
@@ -1700,6 +1700,7 @@ func applyPlacementTypography(builder *SVGBuilder, style StyleSpec, width, heigh
 	typ.SizeBody *= factor
 	typ.SizeSmall *= factor
 	typ.SizeCaption *= factor
+	typ.wholeSizes()
 }
 
 func reportPlacementReadability(builder *SVGBuilder, style StyleSpec, width, height float64) {

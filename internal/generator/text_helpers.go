@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -301,7 +302,7 @@ func maxFontForWordFit(text string, widthEMU int64) int {
 	// Apply 10% additional margin for kerning, ligatures, and font variation
 	maxFontPt *= 0.90
 
-	maxFontHPt := int(maxFontPt * 100)
+	maxFontHPt := tokens.WholeHPt(int(maxFontPt * 100))
 	if maxFontHPt < 1200 {
 		maxFontHPt = 1200 // 12pt floor
 	}
@@ -327,7 +328,7 @@ func maxFontForSingleLineFit(text string, widthEMU int64) int {
 		return 0
 	}
 	const avgCharRatio = 0.55
-	return int(usablePt / (float64(chars) * avgCharRatio) * 0.90 * 100)
+	return tokens.WholeHPt(int(usablePt / (float64(chars) * avgCharRatio) * 0.90 * 100))
 }
 
 // maxTitleLines is the maximum number of wrapped lines allowed for title placeholders.
@@ -487,7 +488,7 @@ func minSectionTitleFontForHeight(heightEMU int64) int {
 	heightPt := float64(heightEMU) / types.EMUPerPoint
 	// Target: 2 lines × 1.2 line-spacing fills 50% of height → font = height×0.5/(2×1.2)
 	fontPt := heightPt * 0.5 / 2.4
-	fontHPt := int(fontPt * 100)
+	fontHPt := tokens.WholeHPt(int(fontPt * 100))
 	if fontHPt < 3200 {
 		fontHPt = 3200 // 32pt hard floor
 	}

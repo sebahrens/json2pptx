@@ -7,6 +7,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/svggen"
 )
@@ -62,7 +63,7 @@ func columnScaledFontSize(size, numCols int, compactTypography bool) int {
 	if compactTypography {
 		base = defaultFontSize
 	}
-	scaled := int(float64(base) * 4.0 / float64(numCols))
+	scaled := tokens.WholeHPt(int(float64(base) * 4.0 / float64(numCols)))
 	if scaled < minFontSizeForTable {
 		scaled = minFontSizeForTable
 	}
@@ -116,9 +117,9 @@ func headerFontSize(config TableRenderConfig, bodySize int) int {
 
 func uncappedHeaderFontSize(config TableRenderConfig, bodySize int) int {
 	if !config.compactTypography {
-		return int(float64(bodySize) * 1.1)
+		return tokens.WholeHPt(int(float64(bodySize) * 1.1))
 	}
-	h := bodySize * engineDefaultHeaderFontSize / engineDefaultRowFontSize
+	h := tokens.WholeHPt(bodySize * engineDefaultHeaderFontSize / engineDefaultRowFontSize)
 	if h < minFontSizeForTable {
 		h = minFontSizeForTable
 	}

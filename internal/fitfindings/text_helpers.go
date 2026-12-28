@@ -10,6 +10,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/slideinfer"
+	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -80,7 +81,7 @@ func ExtractContentParagraphs(c *deckinput.ContentInput) []string {
 
 func AuthoredOrTemplateFontSizeHPt(content *deckinput.ContentInput, templateHPt int) int {
 	if content.FontSize != nil && *content.FontSize > 0 {
-		return int(*content.FontSize * 100)
+		return tokens.WholeHPt(int(*content.FontSize * 100))
 	}
 	return templateHPt
 }

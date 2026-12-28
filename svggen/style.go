@@ -487,6 +487,14 @@ const (
 	ReferenceHeight = 600.0
 )
 
+// wholeSizes rounds every role down to a whole point, so layout arithmetic
+// uses the sizes the text is drawn at.
+func (t *Typography) wholeSizes() {
+	for _, size := range []*float64{&t.SizeTitle, &t.SizeSubtitle, &t.SizeHeading, &t.SizeBody, &t.SizeSmall, &t.SizeCaption} {
+		*size = wholeFontSize(*size)
+	}
+}
+
 // ScaleForDimensions returns a copy of the typography with font sizes scaled
 // for the given output dimensions. The scaling is based on the geometric mean
 // of width and height ratios relative to the reference dimensions (800x600).
@@ -556,6 +564,7 @@ func (t *Typography) ScaleForDimensions(width, height float64) *Typography {
 	cp.SizeBody = clampF(cp.SizeBody, minBody, maxBody)
 	cp.SizeSmall = clampF(cp.SizeSmall, minSmall, maxSmall)
 	cp.SizeCaption = clampF(cp.SizeCaption, minCaption, maxCaption)
+	cp.wholeSizes()
 
 	return cp
 }

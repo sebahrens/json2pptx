@@ -16,6 +16,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -302,7 +303,7 @@ func sparseBodyParams(ph *types.PlaceholderInfo, item *deckinput.ContentInput, p
 	size := ph.FontSize
 	explicit := item.FontSize != nil && *item.FontSize > 0
 	if explicit {
-		size = int(*item.FontSize * 100)
+		size = tokens.WholeHPt(int(*item.FontSize * 100))
 	}
 	if size <= 0 {
 		size = 1800

@@ -1031,6 +1031,9 @@ func (p *matrixLabelPlacer) inPlotY(c Rect) bool {
 }
 
 func (p *matrixLabelPlacer) collides(c Rect) bool {
+	// A sub-point graze is not a collision: rejecting a full-width place for
+	// one would truncate the label in a narrower one.
+	c = Rect{X: c.X + 0.25, Y: c.Y + 0.25, W: c.W - 0.5, H: c.H - 0.5}
 	for _, o := range p.placed {
 		if c.Intersects(o) {
 			return true

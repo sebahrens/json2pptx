@@ -594,9 +594,19 @@ func (b *SVGBuilder) SetFontFamily(name string) *SVGBuilder {
 	return b
 }
 
-// SetFontSize sets the font size in points.
+// wholeFontSize rounds a text size down to a whole point: embedded text uses
+// whole-point sizes only, like the native text beside it
+// (go-slide-creator-s1w7q).
+func wholeFontSize(size float64) float64 {
+	if size <= 0 {
+		return size
+	}
+	return math.Max(math.Floor(size+1e-6), 1)
+}
+
+// SetFontSize sets the font size in points, rounded down to a whole point.
 func (b *SVGBuilder) SetFontSize(size float64) *SVGBuilder {
-	b.fontSize = size
+	b.fontSize = wholeFontSize(size)
 	return b
 }
 
@@ -610,9 +620,10 @@ func (b *SVGBuilder) MinDrawnFontSize() float64 { return b.minDrawnFontSize }
 
 // SetMinFontSize sets the absolute minimum font size floor (in points).
 // ClampFontSize and ClampFontSizeForRect will never return a value below this.
-// Set to 0 to use DefaultMinFontSize.
+// Set to 0 to use DefaultMinFontSize. A fractional floor is raised to the next
+// whole point, so rounding sizes down never crosses it.
 func (b *SVGBuilder) SetMinFontSize(size float64) *SVGBuilder {
-	b.minFontSizeFloor = size
+	b.minFontSizeFloor = math.Ceil(size - 1e-6)
 	return b
 }
 
@@ -1187,6 +1198,7 @@ func (b *SVGBuilder) MeasureText(text string) (width, height float64) {
 // text is never rendered smaller than the readability floor. Callers should use
 // TruncateToWidth when the returned size equals the floor and text still overflows.
 func (b *SVGBuilder) ClampFontSize(text string, maxWidth, presetSize, minSize float64) float64 {
+	presetSize = wholeFontSize(presetSize)
 	if text == "" || maxWidth <= 0 {
 		return presetSize
 	}
@@ -1220,7 +1232,7 @@ func (b *SVGBuilder) ClampFontSize(text string, maxWidth, presetSize, minSize fl
 			hi = mid
 		}
 	}
-	return lo
+	return wholeFontSize(lo)
 }
 
 // ClampFontSizeForRect returns the largest font size at which wrapped text fits
@@ -1228,6 +1240,7 @@ func (b *SVGBuilder) ClampFontSize(text string, maxWidth, presetSize, minSize fl
 // at minSize. Uses WrapText for multi-line measurement.
 // The effective floor is the larger of minSize and the builder's MinFontSize().
 func (b *SVGBuilder) ClampFontSizeForRect(text string, maxWidth, maxHeight, presetSize, minSize float64) float64 {
+	presetSize = wholeFontSize(presetSize)
 	if text == "" || maxWidth <= 0 || maxHeight <= 0 {
 		return presetSize
 	}
@@ -1261,7 +1274,7 @@ func (b *SVGBuilder) ClampFontSizeForRect(text string, maxWidth, maxHeight, pres
 			hi = mid
 		}
 	}
-	return lo
+	return wholeFontSize(lo)
 }
 
 // TruncateToWidth truncates text so it fits within maxWidth at the current

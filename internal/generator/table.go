@@ -292,7 +292,7 @@ func scaleTableFontForRows(config *TableRenderConfig, minimumFontSize, numRows i
 	}
 	preFontSize := config.DefaultSize
 	rowScale := float64(maxVisibleRows) / float64(numRows)
-	scaled := int(float64(config.DefaultSize) * rowScale)
+	scaled := tokens.WholeHPt(int(float64(config.DefaultSize) * rowScale))
 	// The engine default never shrinks below its 12pt: a table that
 	// needs less is split, not made unreadable (the legacy 18pt
 	// style keeps its 10pt floor).

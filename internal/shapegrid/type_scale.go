@@ -420,7 +420,7 @@ func writeScaledText(raw json.RawMessage, paras []scaleParagraph, scale float64)
 }
 
 func scaledSize(fontPt, scale float64) float64 {
-	return math.Floor(fontPt*scale*100+1e-8) / 100
+	return tokens.WholePt(fontPt * scale)
 }
 
 // snapShapeTextToScale settles every sized paragraph of a resolved shape onto

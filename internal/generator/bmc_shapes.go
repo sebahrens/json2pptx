@@ -410,8 +410,8 @@ func generateBMCGroupXML(panels []nativePanelData, bounds types.BoundingBox, sha
 }
 
 // bmcPeerSizeStep is the step the shared body size comes down in (hundredths
-// of a point): half a point.
-const bmcPeerSizeStep = 50
+// of a point): one point, so every size written is whole.
+const bmcPeerSizeStep = 100
 
 // bmcBodyFits reports whether tb, with every run at size, is written into
 // rect with no autofit shrink, measured as the writer measures it (after the
@@ -437,7 +437,7 @@ func bmcBodyFits(tb *pptx.TextBody, rect pptx.RectEmu, size int) bool {
 
 // bmcPeerSize is the one body size (hundredths of a point) the peer bodies
 // are set at: the authored size when every body fits its box at it, else the
-// largest half-point step below it at which they all do. It never goes under
+// largest whole-point step below it at which they all do. It never goes under
 // one point; a canvas that dense is refused by the readability check.
 func bmcPeerSize(texts []*pptx.TextBody, rects []pptx.RectEmu) int {
 	fits := func(size int) bool {

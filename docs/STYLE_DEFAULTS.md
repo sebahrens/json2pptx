@@ -2,6 +2,10 @@
 
 Deck-level defaults let you set table styling and shape grid cell styling once at the top of a deck JSON file, instead of repeating it on every slide. Defaults are shallow-applied to every matching block before validation or conversion — so they work with all entry points (CLI `generate`, MCP `generate_presentation`, `validate`, and `dry_run`).
 
+## Font sizes are whole points
+
+Generated decks carry whole-point font sizes only, in native text and in embedded chart and diagram SVGs. Every computed size (title fit, table and shape shrink, type scale, frame scale) is rounded **down** to a whole point before it is measured or written, so text that fit still fits; an authored fractional size (`13.5`) is written as the whole point below it (`13`). A fractional readability floor is rounded so that no written size falls under the floor that applies to it. A stored `normAutofit fontScale`, where one is still written, is applied by the renderer and is not a written size.
+
 ## Supported Kinds (V1)
 
 | Kind | JSON key | Applies to |

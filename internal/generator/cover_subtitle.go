@@ -4,6 +4,7 @@ import (
 	"strconv"
 
 	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/tokens"
 )
 
 // coverSubtitleMinHPt is the least a cover or closing subtitle is set at, in
@@ -47,7 +48,7 @@ func (ctx *singlePassContext) stepCoverSubtitle(slide *slideXML, spec SlideSpec,
 	}
 	sph := sub.NonVisualProperties.NvPr.Placeholder
 	have := styles.Level(sph.Type, sph.Index, 1).SizeHundredthsPt
-	want := max(framedHPt(coverSubtitleMinHPt, ctx.slideFrameScale()), titleSz/2)
+	want := max(framedHPt(coverSubtitleMinHPt, ctx.slideFrameScale()), tokens.WholeHPt(titleSz/2))
 	font := ctx.themeForLayout(spec.LayoutID).bodyFont
 	text := shapePlainText(sub)
 	boxH := sub.ShapeProperties.Transform.Extent.CY

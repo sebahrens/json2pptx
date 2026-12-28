@@ -1218,7 +1218,7 @@ func TestGenerateTableXML_EngineDefault_ColumnScaling(t *testing.T) {
 	}{
 		{4, 1200, 1200, false},
 		{6, 1200, 1200, false}, // cap 1200 == 12pt: unchanged
-		{7, 1028, 1028, true},  // 1800*4/7 = 1028; header matches the body
+		{7, 1000, 1000, true},  // 1800*4/7 = 1028 -> whole point 1000; header matches the body
 		{10, 1000, 1000, true}, // floor
 	}
 	for _, tc := range tests {
@@ -1264,11 +1264,11 @@ func TestGenerateTableXML_WideTable_FontScaling(t *testing.T) {
 		defaultSize  int
 		expectHeader int // expected header font size (default * scale * 1.1)
 	}{
-		{"3 columns - no scaling", 3, 1800, 1980}, // 1800 * 1.1
-		{"4 columns - no scaling", 4, 1800, 1980}, // 1800 * 1.1
-		{"5 columns - scaled", 5, 1800, 1584},     // 1800 * 4/5 = 1440 * 1.1 = 1584
-		{"6 columns - scaled", 6, 1800, 1320},     // 1800 * 4/6 = 1200 * 1.1 = 1320
-		{"7 columns - scaled", 7, 1800, 1130},     // 1800 * 4/7 = int(1028.57) = 1028, * 1.1 = int(1130.8) = 1130
+		{"3 columns - no scaling", 3, 1800, 1900}, // 1800 * 1.1 = 1980 -> 1900
+		{"4 columns - no scaling", 4, 1800, 1900}, // 1800 * 1.1 = 1980 -> 1900
+		{"5 columns - scaled", 5, 1800, 1500},     // 1800 * 4/5 -> 1400 * 1.1 = 1540 -> 1500
+		{"6 columns - scaled", 6, 1800, 1300},     // 1800 * 4/6 = 1200 * 1.1 = 1320 -> 1300
+		{"7 columns - scaled", 7, 1800, 1100},     // 1800 * 4/7 -> 1000 * 1.1 = 1100
 		{"10 columns - floor", 10, 1800, 1100},    // 1800 * 4/10 = 720, but floor 1000 * 1.1 = 1100
 		{"15 columns - floor", 15, 1800, 1100},    // floor at 1000, * 1.1 = 1100
 	}

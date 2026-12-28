@@ -51,7 +51,7 @@ func ScaleXMLLengths(xml []byte, k float64) []byte {
 		out = append(out, xml[loc[0]:loc[1]]...)
 		last = loc[1]
 	}
-	return append(out, scaleSegment(xml[last:], attrs, vals)...)
+	return FloorFontSizes(append(out, scaleSegment(xml[last:], attrs, vals)...))
 }
 
 func scaleSegment(seg []byte, attrs, vals func([]byte) []byte) []byte {

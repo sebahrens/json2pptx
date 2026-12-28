@@ -13,6 +13,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/slidepath"
 	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -124,7 +125,7 @@ func AuthoredTitlePlaceholder(ph *types.PlaceholderInfo, content *deckinput.Cont
 		return ph
 	}
 	withSize := *ph
-	withSize.FontSize = int(*content.FontSize * 100)
+	withSize.FontSize = tokens.WholeHPt(int(*content.FontSize * 100))
 	withSize.AuthoredSize = true
 	return &withSize
 }
