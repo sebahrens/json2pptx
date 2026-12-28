@@ -105,6 +105,8 @@ type fishboneBone struct {
 	// tab is the category head; tabLines its label, already wrapped.
 	tab      Rect
 	tabLines []string
+	// headFont and headLine are the head's type size and line pitch.
+	headFont, headLine float64
 	// slotLeft is the left limit of the bone's cause labels.
 	slotLeft float64
 	// causes are the rows drawn; hidden counts the causes that did not fit.
@@ -138,8 +140,10 @@ func (bn fishboneBone) boneXAt(y, spineY float64) float64 {
 
 // fishboneFit is the type size and line pitch shared by every bone.
 type fishboneFit struct {
-	font  float64 // cause and head text
-	lineH float64
+	font     float64 // cause text: the body step
+	head     float64 // category head text: the subhead step
+	lineH    float64
+	headLine float64
 }
 
 // Draw renders the fishbone diagram.
@@ -153,7 +157,10 @@ func (fc *FishboneChart) Draw(data FishboneData) error {
 	typ := style.Typography
 
 	font := math.Max(typ.SizeSmall, b.MinFontSize())
-	fit := fishboneFit{font: font, lineH: font * fishboneLineFactor}
+	// The placement floor puts causes on the slide's body step; category
+	// heads stand one step above them (go-slide-creator-8pwsh).
+	head := font * ChartSubtitlePt / ChartBodyPt
+	fit := fishboneFit{font: font, head: head, lineH: font * fishboneLineFactor, headLine: head * fishboneLineFactor}
 
 	// The drawing runs to the edges of its canvas: the page margin is the
 	// placeholder's, and a second one inside it left the fish adrift.
@@ -333,22 +340,44 @@ func (fc *FishboneChart) layoutBones(cats []FishboneCategory, plot Rect, spineY,
 	}
 	b := fc.builder
 	cols := (n + 1) / 2
+	perCol := 2
+	if n == 2 {
+		// Two bones sharing one column left half the spine bare: each takes
+		// its own, one above and one below (go-slide-creator-8pwsh).
+		cols, perCol = 2, 1
+	}
 	// The last bone meets the spine a little before the effect.
 	usable := effectX - fit.font - plot.X
 	slotW := usable / float64(cols)
 	angle := fishboneBranchAngle * math.Pi / 180
 	padX := fit.font * fishboneTabPadX
 
+	// A canvas too narrow for every name at the head size sets all the heads
+	// at the cause size rather than cutting one.
+	b.Push()
+	b.SetFontSize(fit.head)
+	b.SetFontWeight(b.StyleGuide().Typography.WeightBold)
+	for _, cat := range cats {
+		maxTextW := slotW*0.92 - 2*padX
+		lines := fishboneWrap(b, cat.Name, maxTextW)
+		for _, line := range lines {
+			if lw, _ := b.MeasureText(line); lw > maxTextW || len(lines) > 2 {
+				fit.head, fit.headLine = fit.font, fit.lineH
+			}
+		}
+	}
+	b.Pop()
+
 	bones := make([]fishboneBone, n)
 	for i, cat := range cats {
-		col := i / 2
-		bn := fishboneBone{catIndex: i, isTop: i%2 == 0}
+		col := i / perCol
+		bn := fishboneBone{catIndex: i, isTop: i%2 == 0, headFont: fit.head, headLine: fit.headLine}
 		slotX := plot.X + float64(col)*slotW
 		bn.slotLeft = slotX
 		bn.joinX = slotX + slotW
-		if cols == 1 {
-			// One or two categories: the bones sit over the middle of the
-			// spine, not against the effect.
+		if cols == 1 || perCol == 1 {
+			// One or two categories: the bones sit over the middle of their
+			// columns, not against the effect.
 			bn.joinX = slotX + slotW*fishboneLoneJoinFrac
 		}
 		if col > 0 {
@@ -358,7 +387,7 @@ func (fc *FishboneChart) layoutBones(cats []FishboneCategory, plot Rect, spineY,
 
 		// Head: the category name, bold, on a small filled tab at the edge.
 		b.Push()
-		b.SetFontSize(fit.font)
+		b.SetFontSize(fit.head)
 		b.SetFontWeight(b.StyleGuide().Typography.WeightBold)
 		maxTextW := slotW*0.92 - 2*padX
 		lines := fishboneWrap(b, cat.Name, maxTextW)
@@ -376,7 +405,7 @@ func (fc *FishboneChart) layoutBones(cats []FishboneCategory, plot Rect, spineY,
 		}
 		b.Pop()
 		tabW := textW + 2*padX
-		tabH := float64(max(len(lines), 1))*fit.lineH + 2*fit.font*fishboneTabPadY
+		tabH := float64(max(len(lines), 1))*fit.headLine + 2*fit.font*fishboneTabPadY
 
 		// The bone leans back from the join by its angle, but never out of
 		// its column.
@@ -514,13 +543,13 @@ func (fc *FishboneChart) drawBone(bn fishboneBone, cat FishboneCategory, spineY 
 	b.Pop()
 
 	b.Push()
-	b.SetFontSize(fit.font)
+	b.SetFontSize(bn.headFont)
 	b.SetFontWeight(style.Typography.WeightBold)
 	b.SetFillColor(diagramInkOn(style, fill))
 	b.SetTextColor(diagramInkOn(style, fill))
-	top := bn.tab.Y + bn.tab.H/2 - float64(len(bn.tabLines))*fit.lineH/2
+	top := bn.tab.Y + bn.tab.H/2 - float64(len(bn.tabLines))*bn.headLine/2
 	for i, line := range bn.tabLines {
-		b.DrawText(line, bn.tab.X+bn.tab.W/2, top+(float64(i)+0.5)*fit.lineH, TextAlignCenter, TextBaselineMiddle)
+		b.DrawText(line, bn.tab.X+bn.tab.W/2, top+(float64(i)+0.5)*bn.headLine, TextAlignCenter, TextBaselineMiddle)
 	}
 	b.Pop()
 

@@ -204,21 +204,63 @@ func consultingBullets(items []string) []textPara {
 	}
 	return out
 }
+
+// ipoMinBoxShare is the least of the frame's height an ipo-flow box takes, and
+// ipoBoxPadPt the air above and below its tallest text.
+const (
+	ipoMinBoxShare = 0.45
+	ipoBoxPadPt    = 16.0
+)
+
+// drawConsultingIPO draws three boxes as tall as the tallest one's text (never
+// under ipoMinBoxShare of the frame), centred on the frame's optical line:
+// boxes stretched to the frame around two short bullets were mostly empty fill
+// (go-slide-creator-j9uzo). Sparse boxes take the largest type step whose text
+// still sits inside the minimum box.
 func drawConsultingIPO(c *consultingCanvas, v map[string]any) error {
 	gap := 24.0
 	width := (c.w - 2*gap) / 3
-	for i, raw := range visualItems(v, "boxes") {
-		box := visualObj(raw)
+	boxes := visualItems(v, "boxes")
+	texts := func(step growStep) ([][]textPara, float64) {
+		var all [][]textPara
+		tallest := 0.0
+		for _, raw := range boxes {
+			box := visualObj(raw)
+			lines := []textPara{visualP(visualStr(box, "heading"), step.lead, true)}
+			for _, item := range visualStrings(box, "bullets") {
+				lines = append(lines, visualP("• "+item, step.body, false))
+			}
+			all = append(all, lines)
+			need := shapeTextHeightPt(c.ctx.Theme.BodyFont, textOf("l", "t", lines...), width-2*defaultShapeInsetLRPt) + 2*defaultShapeInsetTBPt
+			tallest = max(tallest, need)
+		}
+		return all, tallest
+	}
+	minBox := ipoMinBoxShare * c.h
+	lines, tallest := texts(growStep{scaleSubheadPt, scaleBodyPt})
+	for _, step := range c.ctx.growSteps() {
+		if grown, need := texts(step); need*1.06+2*ipoBoxPadPt <= minBox {
+			lines, tallest = grown, need
+			break
+		}
+	}
+	if tallest > c.h+.1 {
+		return c.refuse(fmt.Sprintf("text needs %.0fpt at its written readable size but only %.0fpt is allocated", tallest, c.h))
+	}
+	textH := math.Min(c.h, tallest*1.06+4) // slack: see drawSourcesAt
+	boxH := math.Min(c.h, math.Max(minBox, textH+2*ipoBoxPadPt))
+	y := shapegrid.ComposeOpticalTop * (c.h - boxH)
+	for i := range boxes {
 		x := float64(i) * (width + gap)
-		if err := c.shape(x, 0, width, c.h, "rect", "lt2", nil); err != nil {
+		if err := c.shape(x, y, width, boxH, "rect", "lt2", nil); err != nil {
 			return err
 		}
-		lines := append([]textPara{visualP(visualStr(box, "heading"), 14, true)}, consultingBullets(visualStrings(box, "bullets"))...)
-		if err := c.text(x, 0, width, c.h, lines); err != nil {
+		// Top-anchored in one shared block, so the three headings align.
+		if err := c.textAnchored(x, y+(boxH-textH)/2, width, textH, "t", "l", lines[i]); err != nil {
 			return err
 		}
 		if i < 2 {
-			if err := c.shape(x+width+3, c.h/2-7, gap-6, 14, "rightArrow", c.ctx.DefaultAccent(), nil); err != nil {
+			if err := c.shape(x+width+3, y+boxH/2-7, gap-6, 14, "rightArrow", c.ctx.DefaultAccent(), nil); err != nil {
 				return err
 			}
 		}

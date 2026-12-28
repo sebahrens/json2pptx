@@ -53,7 +53,7 @@ func fishboneTestBones(t *testing.T, width, height float64, cats []FishboneCateg
 	assumeSlidePlacement(b, &RequestEnvelope{})
 	fc := NewFishboneChart(b, DefaultFishboneConfig(width, height))
 	font := b.StyleGuide().Typography.SizeSmall
-	fit := fishboneFit{font: font, lineH: font * fishboneLineFactor}
+	fit := fishboneFit{font: font, head: font, lineH: font * fishboneLineFactor, headLine: font * fishboneLineFactor}
 	edge := font * fishboneEdgePad
 	plot := Rect{X: edge, Y: edge, W: width - 2*edge, H: height - 2*edge}
 	spineY := plot.Y + plot.H/2
@@ -473,5 +473,19 @@ func TestFishboneCauseLabelsClearTheBone(t *testing.T) {
 	// them, which is what keeps them off the bone.
 	if !strings.Contains(svg, `text-anchor="end"`) {
 		t.Error("expected end-anchored cause labels hanging off the tick")
+	}
+}
+
+// go-slide-creator-8pwsh: two categories take a column each, so the bones
+// spread along the spine instead of meeting it at one point left of centre.
+func TestFishboneTwoCategoriesSpreadAlongTheSpine(t *testing.T) {
+	bones, plot := fishboneTestBones(t, 1140, 540, []FishboneCategory{
+		{Name: "People", Causes: []string{"Capacity"}}, {Name: "Process", Causes: []string{"Handoffs"}},
+	})
+	if !bones[0].isTop || bones[1].isTop {
+		t.Fatalf("want one bone above and one below the spine: %+v", bones)
+	}
+	if first, second := (bones[0].joinX-plot.X)/plot.W, (bones[1].joinX-plot.X)/plot.W; first > 0.4 || second < 0.6 {
+		t.Errorf("bones join the spine at %.0f%% and %.0f%%, want them spread either side of the middle", first*100, second*100)
 	}
 }
