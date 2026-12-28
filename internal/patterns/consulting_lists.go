@@ -7,6 +7,8 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
+	"github.com/sebahrens/json2pptx/internal/textfit"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 func init() {
@@ -205,42 +207,97 @@ func consultingBullets(items []string) []textPara {
 	return out
 }
 
-// ipoMinBoxShare is the least of the frame's height an ipo-flow box takes, and
-// ipoBoxPadPt the air above and below its tallest text.
+// ipo-flow and three-horizons are sparse exhibits in large boxes, so their type
+// grows with the room the box has, up to the 28pt display step, and each box is
+// then sized to that text (go-slide-creator-i9qb1). The sparse steps (20 and
+// 24pt) are marked "figure" so the render keeps the measured size.
+
+// stageStepPt is one size step of a stage box: heading, the line under it
+// (three-horizons' timeframe) and the list items.
+type stageStepPt struct{ head, sub, item float64 }
+
+// writtenStageStep is the step the two patterns are written at, the floor of the ladder.
+var writtenStageStep = stageStepPt{scaleSubheadPt, scaleBodyPt, scaleBodyPt}
+
+// stageSteps is the ladder for the deck's type scale, largest first. Compact
+// keeps the written sizes.
+func (c ExpandContext) stageSteps() []stageStepPt {
+	if !c.growsType() {
+		return []stageStepPt{writtenStageStep}
+	}
+	return []stageStepPt{
+		{scaleDisplayPt, sparseBodyMidPt, sparseBodyTopPt},
+		{sparseHeadPt, scaleLeadPt, sparseBodyMidPt},
+		{sparseBodyMidPt, scaleSubheadPt, scaleLeadPt},
+		{scaleLeadPt, scaleSubheadPt, scaleSubheadPt},
+		writtenStageStep,
+	}
+}
+
+func stageP(text string, size float64, bold bool) textPara {
+	p := visualP(text, size, bold)
+	p.Figure = isSparseStepPt(size)
+	return p
+}
+
+// stageBoxHeightPt is the height a top-anchored stage text needs in a box of
+// width.
+func (c *consultingCanvas) stageBoxHeightPt(width float64, lines []textPara) float64 {
+	return shapeTextHeightPt(c.ctx.Theme.BodyFont, textOf("l", "t", lines...), width-2*defaultShapeInsetLRPt) + 2*defaultShapeInsetTBPt
+}
+
+// wordsFit reports whether every word of lines stays whole in a box of width:
+// a grown size must never break a word.
+func (c *consultingCanvas) wordsFit(width float64, lines []textPara) bool {
+	room := (width - 2*defaultShapeInsetLRPt) * float64(types.EMUPerPoint)
+	for _, line := range lines {
+		for _, word := range strings.Fields(line.Content) {
+			m, err := textfit.MeasureStyledLineWidth(word, c.ctx.Theme.BodyFont, line.Size, line.Bold)
+			if err == nil && float64(m)*1.08 > room {
+				return false
+			}
+		}
+	}
+	return true
+}
+
 const (
-	ipoMinBoxShare = 0.62
-	ipoBoxPadPt    = 16.0
+	// ipoMinBoxShare is the least of the frame's height an ipo-flow box takes
+	// (above EXHIBIT_FLOATING's 46%), ipoGrowShare the most a grown step's text
+	// and padding may take, and ipoTextFill the share of a box its text covers
+	// when the frame has the room to set the box around it.
+	ipoMinBoxShare = 0.58
+	ipoGrowShare   = 0.85
+	ipoTextFill    = 0.68
+	ipoBoxPadPt    = 12.0
 )
 
-// drawConsultingIPO draws three boxes as tall as the tallest one's text (never
-// under ipoMinBoxShare of the frame), centred on the frame's optical line:
-// boxes stretched to the frame around two short bullets were mostly empty fill
-// (go-slide-creator-j9uzo). Sparse boxes take the largest type step whose text
-// still sits inside the minimum box.
+// drawConsultingIPO draws three boxes around the tallest one's text, centred on
+// the frame's optical line: boxes stretched to the frame around two short
+// bullets were mostly empty fill (go-slide-creator-j9uzo).
 func drawConsultingIPO(c *consultingCanvas, v map[string]any) error {
 	gap := 24.0
 	width := (c.w - 2*gap) / 3
 	boxes := visualItems(v, "boxes")
-	texts := func(step growStep) ([][]textPara, float64) {
-		var all [][]textPara
-		tallest := 0.0
+	var (
+		lines   [][]textPara
+		tallest float64
+	)
+	steps := c.ctx.stageSteps()
+	for i, step := range steps {
+		lines, tallest = lines[:0], 0
+		whole := true
 		for _, raw := range boxes {
 			box := visualObj(raw)
-			lines := []textPara{visualP(visualStr(box, "heading"), step.lead, true)}
+			text := []textPara{stageP(visualStr(box, "heading"), step.head, true)}
 			for _, item := range visualStrings(box, "bullets") {
-				lines = append(lines, visualP("• "+item, step.body, false))
+				text = append(text, stageP("• "+item, step.item, false))
 			}
-			all = append(all, lines)
-			need := shapeTextHeightPt(c.ctx.Theme.BodyFont, textOf("l", "t", lines...), width-2*defaultShapeInsetLRPt) + 2*defaultShapeInsetTBPt
-			tallest = max(tallest, need)
+			lines = append(lines, text)
+			tallest = max(tallest, c.stageBoxHeightPt(width, text))
+			whole = whole && c.wordsFit(width, text)
 		}
-		return all, tallest
-	}
-	minBox := ipoMinBoxShare * c.h
-	lines, tallest := texts(growStep{scaleSubheadPt, scaleBodyPt})
-	for _, step := range c.ctx.growSteps() {
-		if grown, need := texts(step); need*1.06+2*ipoBoxPadPt <= minBox {
-			lines, tallest = grown, need
+		if i == len(steps)-1 || (whole && tallest*1.06+2*ipoBoxPadPt <= ipoGrowShare*c.h) {
 			break
 		}
 	}
@@ -248,7 +305,7 @@ func drawConsultingIPO(c *consultingCanvas, v map[string]any) error {
 		return c.refuse(fmt.Sprintf("text needs %.0fpt at its written readable size but only %.0fpt is allocated", tallest, c.h))
 	}
 	textH := math.Min(c.h, tallest*1.06+4) // slack: see drawSourcesAt
-	boxH := math.Min(c.h, math.Max(minBox, textH+2*ipoBoxPadPt))
+	boxH := math.Min(c.h, max(ipoMinBoxShare*c.h, textH/ipoTextFill, textH+2*ipoBoxPadPt))
 	y := shapegrid.ComposeOpticalTop * (c.h - boxH)
 	for i := range boxes {
 		x := float64(i) * (width + gap)
@@ -268,48 +325,56 @@ func drawConsultingIPO(c *consultingCanvas, v map[string]any) error {
 	return nil
 }
 
-// Three horizons: the rising staircase is sized to its text, not to the frame,
-// so a one-line horizon is not a tall empty slab (go-slide-creator-ls5qd).
+// Three horizons: a rising staircase that takes most of the frame, its type as
+// large as the shortest step holds (go-slide-creator-ls5qd, -i9qb1). Title and
+// initiatives hang from the top of each step; the timeframes stand on the
+// shared base as a time axis, so a taller step is not empty below its text.
 const (
-	// horizonRiseFrac is each step's rise over the one before it.
+	// horizonRiseFrac is each step's rise over the one before it: small enough
+	// that the tallest step is not mostly empty under its text.
 	horizonRiseFrac = 0.10
-	// horizonMinTopFrac is the least height of the tallest step: the staircase
-	// stays above EXHIBIT_FLOATING's 46% of the frame.
-	horizonMinTopFrac = 0.62
-	horizonTextTopPt  = 8.0
-	horizonPadPt      = 16.0
+	// horizonTopFrac is the height of the tallest step.
+	horizonTopFrac   = 0.84
+	horizonTextTopPt = 8.0
 )
-
-// horizonSteps are the title / timeframe / item type steps, largest first.
-var horizonSteps = [][3]float64{
-	{scaleLeadPt, scaleSubheadPt, sizeHeaderPt},
-	{scaleSubheadPt, scaleBodyPt, scaleBodyPt},
-}
 
 func drawConsultingHorizons(c *consultingCanvas, v map[string]any) error {
 	width := c.w / 3
 	horizons := visualItems(v, "horizons")
 	rise := c.h * horizonRiseFrac
 	var (
-		texts [][]textPara
-		need  []float64
-		top   float64
+		texts, times [][]textPara
+		need         []float64
+		top, timeH   float64
 	)
-	for _, st := range horizonSteps {
-		texts, need, top = texts[:0], need[:0], c.h*horizonMinTopFrac
-		for i, raw := range horizons {
+	steps := c.ctx.stageSteps()
+	for i, st := range steps {
+		texts, times, need, top, timeH = texts[:0], times[:0], need[:0], c.h*horizonTopFrac, 0
+		// Initiatives stay under the title: 20pt is their ceiling.
+		itemPt := math.Min(st.item, sparseBodyMidPt)
+		fits := true
+		for _, raw := range horizons {
 			h := visualObj(raw)
-			lines := []textPara{visualP(visualStr(h, "title"), st[0], true), visualP(visualStr(h, "timeframe"), st[1], true)}
-			for _, p := range consultingBullets(visualStrings(h, "items")) {
-				p.Size = st[2]
-				lines = append(lines, p)
+			lines := []textPara{stageP(visualStr(h, "title"), st.head, true)}
+			for _, item := range visualStrings(h, "items") {
+				lines = append(lines, stageP("• "+item, itemPt, false))
 			}
-			n := c.measureTight(width-8, lines) + horizonTextTopPt + horizonPadPt
-			texts, need = append(texts, lines), append(need, n)
-			// The tallest step must leave this one room for its text.
-			top = max(top, n+float64(len(horizons)-1-i)*rise)
+			when := []textPara{stageP(visualStr(h, "timeframe"), st.sub, true)}
+			texts, times = append(texts, lines), append(times, when)
+			timeH = max(timeH, c.stageBoxHeightPt(width-8, when))
+			fits = fits && c.wordsFit(width-8, lines) && c.wordsFit(width-8, when)
 		}
-		if top <= c.h*0.8 {
+		for j, lines := range texts {
+			// Measured as textAnchored measures it, with the slack of
+			// drawSourcesAt, the accent rule above and the timeframe below.
+			n := c.stageBoxHeightPt(width-8, lines)*1.04 + horizonTextTopPt + timeH
+			need = append(need, n)
+			above := float64(len(horizons)-1-j) * rise
+			fits = fits && n <= c.h*horizonTopFrac-above
+			// The tallest step must leave this one room for its text.
+			top = max(top, n+above)
+		}
+		if fits || i == len(steps)-1 {
 			break
 		}
 	}
@@ -329,7 +394,10 @@ func drawConsultingHorizons(c *consultingCanvas, v map[string]any) error {
 		if err := c.rule(x, y, width-8, 4, c.ctx.DefaultAccent()); err != nil {
 			return err
 		}
-		if err := c.textAnchored(x, y+horizonTextTopPt, width-8, stepH-horizonTextTopPt, "t", "l", texts[i]); err != nil {
+		if err := c.textAnchored(x, y+horizonTextTopPt, width-8, stepH-horizonTextTopPt-timeH, "t", "l", texts[i]); err != nil {
+			return err
+		}
+		if err := c.textAnchored(x, y+stepH-timeH, width-8, timeH, "b", "l", times[i]); err != nil {
 			return err
 		}
 	}
