@@ -267,21 +267,69 @@ func drawConsultingIPO(c *consultingCanvas, v map[string]any) error {
 	}
 	return nil
 }
+
+// Three horizons: the rising staircase is sized to its text, not to the frame,
+// so a one-line horizon is not a tall empty slab (go-slide-creator-ls5qd).
+const (
+	// horizonRiseFrac is each step's rise over the one before it.
+	horizonRiseFrac = 0.10
+	// horizonMinTopFrac is the least height of the tallest step: the staircase
+	// stays above EXHIBIT_FLOATING's 46% of the frame.
+	horizonMinTopFrac = 0.62
+	horizonTextTopPt  = 8.0
+	horizonPadPt      = 16.0
+)
+
+// horizonSteps are the title / timeframe / item type steps, largest first.
+var horizonSteps = [][3]float64{
+	{scaleLeadPt, scaleSubheadPt, sizeHeaderPt},
+	{scaleSubheadPt, scaleBodyPt, scaleBodyPt},
+}
+
 func drawConsultingHorizons(c *consultingCanvas, v map[string]any) error {
 	width := c.w / 3
-	for i, raw := range visualItems(v, "horizons") {
-		h := visualObj(raw)
+	horizons := visualItems(v, "horizons")
+	rise := c.h * horizonRiseFrac
+	var (
+		texts [][]textPara
+		need  []float64
+		top   float64
+	)
+	for _, st := range horizonSteps {
+		texts, need, top = texts[:0], need[:0], c.h*horizonMinTopFrac
+		for i, raw := range horizons {
+			h := visualObj(raw)
+			lines := []textPara{visualP(visualStr(h, "title"), st[0], true), visualP(visualStr(h, "timeframe"), st[1], true)}
+			for _, p := range consultingBullets(visualStrings(h, "items")) {
+				p.Size = st[2]
+				lines = append(lines, p)
+			}
+			n := c.measureTight(width-8, lines) + horizonTextTopPt + horizonPadPt
+			texts, need = append(texts, lines), append(need, n)
+			// The tallest step must leave this one room for its text.
+			top = max(top, n+float64(len(horizons)-1-i)*rise)
+		}
+		if top <= c.h*0.8 {
+			break
+		}
+	}
+	top = min(top, c.h)
+	bottom := c.h - (c.h-top)/2
+	for i := range texts {
 		x := float64(i) * width
-		y := float64(2-i) * c.h * .10
-		if err := c.shape(x, y, width-8, c.h-y, "rect", "lt2", nil); err != nil {
+		stepH := top - float64(len(texts)-1-i)*rise
+		y := bottom - stepH
+		if need[i] > stepH+.1 {
+			// A step too short for its text takes the whole frame below it.
+			stepH = c.h - y
+		}
+		if err := c.shape(x, y, width-8, stepH, "rect", "lt2", nil); err != nil {
 			return err
 		}
 		if err := c.rule(x, y, width-8, 4, c.ctx.DefaultAccent()); err != nil {
 			return err
 		}
-		lines := []textPara{visualP(visualStr(h, "title"), 14, true), visualP(visualStr(h, "timeframe"), 12, true)}
-		lines = append(lines, consultingBullets(visualStrings(h, "items"))...)
-		if err := c.text(x, y+5, width-8, c.h-y-5, lines); err != nil {
+		if err := c.textAnchored(x, y+horizonTextTopPt, width-8, stepH-horizonTextTopPt, "t", "l", texts[i]); err != nil {
 			return err
 		}
 	}
