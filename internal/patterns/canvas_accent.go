@@ -61,11 +61,25 @@ func (c ExpandContext) onCanvasAccent(accent string) string {
 		return accent
 	}
 	for _, name := range canvasPool {
-		if c.readsOnCanvas(fillTone{Color: name}) {
+		// A default colour never steps onto a semantic one: a figure in the
+		// template's "negative" accent reads as bad news, one in "positive" as
+		// a gain nobody claimed (go-slide-creator-ujjgn).
+		if !c.isSemanticAccent(name) && c.readsOnCanvas(fillTone{Color: name}) {
 			return name
 		}
 	}
 	return accent
+}
+
+// isSemanticAccent reports a colour the template declares as its negative or
+// positive accent.
+func (c ExpandContext) isSemanticAccent(name string) bool {
+	for _, role := range []string{"negative", "positive"} {
+		if (c.Metadata != nil && c.Metadata.SemanticAccents[role] == name) || c.Theme.SemanticAccents[role] == name {
+			return true
+		}
+	}
+	return false
 }
 
 // onCanvas is onCanvasAccent for a tone with modifiers: a tone that already

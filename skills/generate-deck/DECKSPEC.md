@@ -93,7 +93,7 @@ numbers do not say:
 | content kinds | `subtitle` (≤140): lead line in the layout's subtitle box, else under the title, taking body height. `==phrase==`: accent run. |
 | `stat` | One value; `unit` at 40% size. |
 | `agenda` | 2–10 sections; `current` (1-based integer or section title) bolds one, dims the rest. |
-| `quote` | One named speaker is a pull quote; 2–8 a cluster (two columns; 4: 2 × 2); no names: bullets. |
+| `quote` | One named speaker is a pull quote; 2–8 a cluster (two columns; 4: 2 × 2); no names: bullets. On a template quote layout the quotation is set in curly quotes at display size with a smaller attribution line under it. |
 | `bridge` | 3–10 columns; a total >0.5% off the running sum is `SEMANTIC_BRIDGE_TOTAL_MISMATCH`. |
 | `pillars` | 3–12 titles, `body` optional (6–12 cards; house ≤6). A house needs `objective`+`foundation` (a string or 1–3 levels of a band or 2–5 cells), takes `beam`; else panels. |
 | `org` | ≤16 nodes, 5 levels, ≤8 reports each; labels ≤80 (≤40 at 8 leaves); more: bullets. |
@@ -113,6 +113,8 @@ Additional native kinds: `plain_list` (3–8 `items` `{lead, support?}` support 
 `share_bars` 3–8 `bars` `{label, value, callout?}` (length = value). Hosts:
 `venn`, `fishbone`, `pestel`, `nine_box_talent`, `heatmap`, `value_chain`,
 `pyramid`. They refuse text that cannot fit at the readable floor; `sources` permits 10pt appendix copy. `heatmap`: `direction`, `highlight_rows`, `decimals`.
+`image_hero` draws one line of display type, its `headline` (`title` goes to the
+notes); `meta.source` is not put on the photo, a slide `source` is.
 
 ## Several visuals on one slide
 

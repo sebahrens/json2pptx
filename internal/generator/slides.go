@@ -336,7 +336,10 @@ type ContentItem struct {
 	ColumnHeader bool
 	// Plain writes a bullets / body_and_bullets list without template glyphs
 	// or hanging indent (the author's plain: true, go-slide-creator-woreu).
-	Plain      bool
+	Plain bool
+	// PullQuote sets the last paragraph of a text item (a quotation's
+	// attribution line) smaller and secondary.
+	PullQuote  bool
 	linkMarker string // Temporary run relationship marker, resolved during slide writing
 	// subtitleFrom is the 1-based index of the first paragraph of a subtitle
 	// folded into this title (foldSubtitleIntoTitle); 0 for none.

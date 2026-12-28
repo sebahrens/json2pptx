@@ -809,6 +809,9 @@ func bindSlide(binder kindBinder, in Input, l KindLayout, fields []slotField) (*
 		alignBoundField(&slide.Content[len(slide.Content)-1], binder, l, f)
 		if box, ok := l.Boxes[f.Slot]; ok {
 			sizeBoundField(slide, &figures, binder, f, box)
+			if f.Slot == "quote" && l.Implicit {
+				styleBoundQuote(&slide.Content[len(slide.Content)-1], f, box)
+			}
 		}
 	}
 	figures.apply(slide)
@@ -1066,6 +1069,9 @@ func (f *slotFolder) foldQuote() {
 	if !f.l.Implicit {
 		return // an author's hinted layout keeps the near-miss warning
 	}
+	if q := f.at("quote"); q >= 0 {
+		f.fields[q].Text = typographicQuotes(f.fields[q].Text)
+	}
 	// A layout with no attribution line carries it under the quote.
 	if r := f.at("role"); r >= 0 && !f.l.hasSlot("role") && f.at("attribution") >= 0 {
 		a := f.at("attribution")
@@ -1074,7 +1080,7 @@ func (f *slotFolder) foldQuote() {
 		f.folded = append(f.folded, "role")
 	}
 	if a := f.at("attribution"); a >= 0 && !f.l.hasSlot("attribution") && f.at("quote") >= 0 {
-		f.fields[a].Text = "\u2014 " + f.fields[a].Text
+		f.fields[a].Text = attributionLead + f.fields[a].Text
 		f.appendTo(a, f.at("quote"))
 		f.folded = append(f.folded, "attribution")
 	}

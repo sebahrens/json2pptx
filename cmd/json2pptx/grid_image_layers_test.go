@@ -65,24 +65,23 @@ func TestImageHeroURLIsResolvedBeforeNativeExpansion(t *testing.T) {
 	}
 }
 
-// The slide title of an image_hero is drawn in the scrim above the headline,
-// and a title that only repeats the headline is not drawn twice
-// (go-slide-creator-vgwnb).
-func TestImageHeroDrawsItsTitle(t *testing.T) {
-	ctx := patterns.ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}
-	for _, tc := range []struct {
-		title string
-		want  int
-	}{{"Annual Report Hero Title", 1}, {"a platform for growth", 0}} {
-		p := &PatternInput{Name: "image-hero", Values: json.RawMessage(`{"image":{"path":"hero.png"},"headline":"A platform for growth","title":"` + tc.title + `"}`)}
-		grid, _, err := expandPattern(p, ctx, patterns.Default())
-		if err != nil {
-			t.Fatal(err)
-		}
-		raw, _ := json.Marshal(grid)
-		if got := strings.Count(string(raw), tc.title); got != tc.want && tc.want == 1 || tc.want == 0 && strings.Count(strings.ToLower(string(raw)), "a platform for growth") != 1 {
-			t.Errorf("title %q drawn %d times in %s", tc.title, got, raw)
-		}
+// image_hero draws one headline: a title beside it is not a second visible
+// line and is kept in the speaker notes (go-slide-creator-tlb1y).
+func TestImageHeroDrawsOneHeadline(t *testing.T) {
+	input := &PresentationInput{Slides: []SlideInput{{Pattern: &PatternInput{Name: "image-hero", Values: json.RawMessage(`{"image":{"path":"hero.png"},"headline":"A platform for growth","title":"Annual Report Hero Title"}`)}}}}
+	applyDefaults(input)
+	applyDefaults(input)
+	s := input.Slides[0]
+	if s.SpeakerNotes != "Title: Annual Report Hero Title" {
+		t.Errorf("notes = %q", s.SpeakerNotes)
+	}
+	grid, _, err := expandPattern(s.Pattern, patterns.ExpandContext{SlideWidth: 12192000, SlideHeight: 6858000}, patterns.Default())
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, _ := json.Marshal(grid)
+	if strings.Contains(string(raw), "Annual Report Hero Title") || !strings.Contains(string(raw), "A platform for growth") {
+		t.Errorf("want the headline alone, got %s", raw)
 	}
 }
 
@@ -107,7 +106,7 @@ func TestRawImageHeroRoutesAttributionAndConclusionInsideScrim(t *testing.T) {
 	}
 	input := &PresentationInput{Source: "Deck research", Slides: []SlideInput{{Pattern: &PatternInput{Name: "image-hero", Values: json.RawMessage(`{"image":{"path":"hero.png"},"headline":"A platform for growth"}`)}}}}
 	applyDefaults(input)
-	if !strings.Contains(string(input.Slides[0].Pattern.Values), "Deck research") {
-		t.Fatal("deck attribution missing from scrim")
+	if strings.Contains(string(input.Slides[0].Pattern.Values), "Deck research") {
+		t.Fatal("deck default source stamped on the photo")
 	}
 }

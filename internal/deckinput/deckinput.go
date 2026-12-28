@@ -464,6 +464,10 @@ type ContentInput struct {
 	// slot list marked plain: true). Never read from JSON.
 	PlainList bool `json:"-"`
 
+	// PullQuote marks a text item whose last paragraph is a quotation's
+	// attribution line, set smaller and secondary. Never read from JSON.
+	PullQuote bool `json:"-"`
+
 	// VerticalAlign anchors a text-based item's text in its placeholder: "top",
 	// "center" or "bottom". Unset keeps the template's own anchor; it is the
 	// edit SPARSE_PLACEHOLDER offers for a short list in a tall body.
