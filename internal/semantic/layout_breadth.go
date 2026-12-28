@@ -29,6 +29,11 @@ const (
 	// layoutBreadthMinUnused is the fewest unused content-bearing layouts the
 	// template must offer for the finding to be worth raising.
 	layoutBreadthMinUnused = 3
+	// LayoutBreadthMinUnusedShipped is that floor for a template shipped with
+	// the binary: a plain seven-layout template has a few unused pages that are
+	// variations of one another, so only a designer template with a real family
+	// of unused content pages is reported (go-slide-creator-53a7v).
+	LayoutBreadthMinUnusedShipped = 8
 	// layoutBreadthNamedSlides is how many slides the finding names.
 	layoutBreadthNamedSlides = 3
 )
@@ -43,6 +48,17 @@ const layoutBreadthDefault = "(default)"
 // template, so it runs where the layouts are known; input holds the slides'
 // layout ids after the kind and named-layout binders ran.
 func NoteNarrowLayoutBreadth(result *CompileResult, input *deckinput.PresentationInput, analysis *types.TemplateAnalysis) {
+	noteNarrowLayoutBreadth(result, input, analysis, layoutBreadthMinUnused)
+}
+
+// NoteShippedLayoutBreadth is NoteNarrowLayoutBreadth for a shipped template:
+// it is raised only when at least LayoutBreadthMinUnusedShipped content-bearing
+// layouts of the primary master are unused.
+func NoteShippedLayoutBreadth(result *CompileResult, input *deckinput.PresentationInput, analysis *types.TemplateAnalysis) {
+	noteNarrowLayoutBreadth(result, input, analysis, LayoutBreadthMinUnusedShipped)
+}
+
+func noteNarrowLayoutBreadth(result *CompileResult, input *deckinput.PresentationInput, analysis *types.TemplateAnalysis, minUnused int) {
 	if result == nil || result.IR == nil || input == nil || analysis == nil || len(input.Slides) != len(result.IR.Slides) {
 		return
 	}
@@ -67,7 +83,7 @@ func NoteNarrowLayoutBreadth(result *CompileResult, input *deckinput.Presentatio
 		return
 	}
 	unused := unusedContentLayouts(analysis, used)
-	if len(unused) < layoutBreadthMinUnused {
+	if len(unused) < minUnused {
 		return
 	}
 	named := proposeLayouts(result, input, body, analysis, used)
