@@ -48,7 +48,7 @@ set `meta.required_layouts` and resolve `layout_coverage.missing`
 Without hints, `image_case` (no callouts), `prose_2col` and similar kinds bind to a
 template's picture and two-content pages when the text fills and fits them (≤80 words a column)
 (`image_case` metrics become text lines; the eyebrow leads the heading).
-Drawn slides keep one title position (an agenda may take the side-title page).
+Drawn slides keep one title position (agendas may use the side-title page).
 
 ### A template you bring: steer the layouts once
 

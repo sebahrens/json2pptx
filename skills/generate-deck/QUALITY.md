@@ -45,17 +45,17 @@ Confirm the kind via `list_slide_kinds` or raw `recommend_visual`.
 | a ranking or a comparison of values | `chart_insight` (bar) |
 | one headline figure | `stat` |
 | several figures of equal weight | `kpi_snapshot` |
-| two states or options side by side | `comparison` |
+| two states or options | `comparison` |
 | options scored against criteria | `option_matrix` |
 | a recommendation among options | `decision` |
 | a sequence of steps | `process` |
 | a plan over time | `roadmap` (phases) or `timeline` (dated milestones) |
-| a positioning on two dimensions | `matrix_2x2` |
+| a position on two axes | `matrix_2x2` |
 | influence vs interest | `stakeholder_map` |
 | exact figures: financials, P&L, pricing, a segment split | `table` (`totals_row` styles the Total row, units in the header) |
 | the same groups across measures in different units (+8pp, 2.3x) | `panel_bars` |
-| risks by likelihood × impact | `risk_heatmap` (a "medium" has its own cell) |
-| risks and their mitigation | `table` (Risk · Likelihood · Impact · Mitigation · Owner), not a card per risk |
+| risks by likelihood × impact | `risk_heatmap` ("medium" gets its own cell) |
+| risks and mitigation | `table` (Risk · Likelihood · Impact · Mitigation · Owner), not one card each |
 | a reporting or governance structure | `org` |
 | who is on the team | `team` |
 | what the deck covers | `agenda` (or `structure.auto_agenda`) |
