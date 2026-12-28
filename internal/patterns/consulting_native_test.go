@@ -406,3 +406,18 @@ func TestConsultingStakeholderVerticalDomainKeepsMidpoint(t *testing.T) {
 		t.Fatalf("expected measured undersized-domain refusal, got %v", err)
 	}
 }
+
+// The copy-ready prose_2col example stays within the 80 words a column under
+// which it writes onto a template's two-content page (go-slide-creator-4z16h).
+func TestProse2ColExemplarWithinBodyWordBudget(t *testing.T) {
+	for i, c := range prose2colExemplar()["columns"].([]any) {
+		col := c.(map[string]any)
+		text := col["heading"].(string)
+		for _, p := range col["paragraphs"].([]any) {
+			text += " " + p.(string)
+		}
+		if n := len(strings.Fields(text)); n > 80 {
+			t.Errorf("column %d has %d words, want at most 80", i, n)
+		}
+	}
+}

@@ -207,11 +207,17 @@ func BindDefaultNativeLayoutsFit(result *CompileResult, input *deckinput.Present
 		return 0
 	}
 	home := defaultNativeHome(looks)
+	rail := agendaRailPage(analysis, home)
 	moved, exhibits, texts := 0, 0, 0
 	plainLooks := len(looks) - pages
 	for i := range result.IR.Slides {
 		si, sl := &result.IR.Slides[i], &input.Slides[i]
 		if !defaultNativeCandidate(si, sl, analysis, synthID) {
+			continue
+		}
+		if si.Kind == KindAgenda && rail != nil && (fits == nil || fits(i, rail)) {
+			sl.LayoutID = rail.ID
+			moved++
 			continue
 		}
 		pick := looks[0]
@@ -244,6 +250,33 @@ func BindDefaultNativeLayoutsFit(result *CompileResult, input *deckinput.Present
 	// No finding: the move is a default the agent did not choose and cannot act
 	// on, so naming it only adds noise (go-slide-creator-qslw4).
 	return moved
+}
+
+// agendaRailPage is the template's own side-title content page (the title in a
+// column left of the text box) that a drawn agenda sits on: the designer's
+// contents page, the numbered sections beside the heading
+// (go-slide-creator-4z16h). It is a navigation page, so it does not keep the
+// content slides' title frame. nil when the template has none, or when the
+// deck's own frame (home) already sets its title in a column that narrow.
+func agendaRailPage(analysis *types.TemplateAnalysis, home *types.LayoutMetadata) *types.LayoutMetadata {
+	narrow := func(lm *types.LayoutMetadata) bool {
+		w := pageTitleBox(lm).Width
+		return w > 0 && w*3 <= analysis.SlideWidth
+	}
+	if narrow(home) {
+		return nil
+	}
+	onPrimary := layout.PrimaryMasterTest(analysis.Layouts)
+	for _, lm := range rankedCanvases(analysis, nativeCanvasCandidates(analysis, groundIsPlainLight)) {
+		s := shapeOf(lm)
+		if !onPrimary(*lm) || !narrow(lm) || len(s.bodies) != 1 || s.badges+s.image+s.chart+s.table+s.other > 0 {
+			continue
+		}
+		if title, body := pageTitleBox(lm), s.bodies[0].Bounds; title.X+title.Width <= body.X && body.Width*2 >= analysis.SlideWidth {
+			return lm
+		}
+	}
+	return nil
 }
 
 // defaultNativeSetup gathers what BindDefaultNativeLayoutsFit rotates over;

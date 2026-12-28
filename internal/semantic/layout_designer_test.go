@@ -80,3 +80,29 @@ func TestShippedLayoutBreadthFloor(t *testing.T) {
 		}
 	}
 }
+
+// A designer template's side-title page is its contents page: a drawn agenda
+// sits there; a template without one keeps the agenda on its canvas
+// (go-slide-creator-4z16h).
+func TestAgendaRailPage(t *testing.T) {
+	for name, want := range map[string]string{
+		"atlas-multimaster": "Content Side Title",
+		"studio-rail":       "Content Tall Rail",
+		"harbor-artwork":    "",
+		"midnight-blue":     "",
+		"warm-coral":        "",
+	} {
+		a := shippedAnalysis(t, name)
+		_, looks, _, ok := defaultNativeLooks(a)
+		if !ok || len(looks) == 0 {
+			t.Fatalf("%s: no canvas", name)
+		}
+		got := ""
+		if lm := agendaRailPage(a, defaultNativeHome(looks)); lm != nil {
+			got = lm.Name
+		}
+		if got != want {
+			t.Errorf("%s: agenda page = %q, want %q", name, got, want)
+		}
+	}
+}
