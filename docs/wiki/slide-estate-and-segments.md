@@ -506,7 +506,8 @@ With SVG strategy `native`, the package carries the original SVG plus a real
 rendered PNG fallback. Non-native strategies use PNG for these grid images.
 Rendering the SVG requires `rsvg-convert` or `resvg`; a failed fallback render
 fails generation instead of leaving an invisible picture. PNG sources need
-neither converter. Full details are in the
+neither converter, and nor do charts and diagrams: without one their PNG is
+drawn by the built-in rasteriser, with a warning. Full details are in the
 [input specification](https://github.com/sebahrens/json2pptx/blob/main/docs/INPUT_FORMAT.md#full-slide-svg-or-png-images).
 
 **draw.io and other exporters.** An SVG that embeds icons as nested

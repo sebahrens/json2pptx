@@ -103,9 +103,9 @@ behind it (`…/pattern/values/2/small`); `repair_slide` takes it as
 
 `validate_input`, `generate -dry-run`, `generate_presentation` and CLI
 `generate` give one verdict: what one refuses all refuse, same code and
-path, before a file is written. `INVALID_SLIDE` names the field
+path, before writing. `INVALID_SLIDE` names the field
 (`/slides/N/overlays/K`, `…/content/M/link`, `…/source_link`); a chart or
-diagram that cannot render is `diagram_render_failed`.
+diagram that cannot render is `diagram_render_failed` (not a missing rasteriser).
 
 A generation refusal for unreadable or lost text (`TEXT_BELOW_READABLE_MIN`
 et al.) names the slide (1-based), its pattern or diagram and the authored
