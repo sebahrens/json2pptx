@@ -92,9 +92,22 @@ func TestFitFindingNamesTheCutThatClearsIt(t *testing.T) {
 				"decisions": []any{"Approve the €1.2M pod budget for FY27"}},
 		},
 	}
-	counted := findingAt(t, deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": list, "template": "warm-coral"})), "BODY_TOO_LONG", "/slides/1")
-	if counted.PatchVerified || !strings.Contains(counted.Message, "the limit here is the number of actions: 5 fit") {
-		t.Errorf("the finding does not say how many actions fit: verified=%v %s", counted.PatchVerified, counted.Message)
+	// Since the index column is sized for a two-digit index in the heading
+	// face (go-slide-creator-c5bqa), warm-coral continues the six actions on a
+	// second slide like midnight-blue and studio-rail, instead of refusing
+	// them; a refusal must still say how many actions fit.
+	listEnv := deckSpecEnvelope(t, mustCall(t, mc.handleValidateDeckSpec, map[string]any{"spec": list, "template": "warm-coral"}))
+	refused := false
+	for _, f := range listEnv.Findings {
+		if strings.HasSuffix(f.Code, "BODY_TOO_LONG") && f.Path != nil && *f.Path == "/slides/1" {
+			refused = true
+			if f.PatchVerified || !strings.Contains(f.Message, "the limit here is the number of actions: 5 fit") {
+				t.Errorf("the finding does not say how many actions fit: verified=%v %s", f.PatchVerified, f.Message)
+			}
+		}
+	}
+	if !refused {
+		findingAt(t, listEnv, "SLIDE_CONTINUED", "/slides/1")
 	}
 }
 

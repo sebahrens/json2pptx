@@ -142,59 +142,68 @@ const groupSupportRatio = 0.8
 // gap that the generator draws as the space before each lead. The returned
 // space is that gap when it must grow to fill the frame.
 func (b SlotBox) planGroups(groups []deckinput.BulletGroupInput) (ok bool, ptSize, spacePt float64) {
+	// A body placeholder is held to the body word budget (bodyWordBudget,
+	// BODY_TOO_LONG): a column over it stays on its drawn
+	// pattern, which has no such budget, rather than binding to a two-content
+	// page that then reports it (go-slide-creator-4z16h).
+	if groupWords(groups) > bodyWordBudget {
+		return false, 0, 0
+	}
 	width := b.measure()
 	n := groupParagraphs(groups)
 	used := func(pt, gap float64) (h, widest float64, unmeasured bool) {
-		sup := pt * groupSupportRatio
 		for i, g := range groups {
 			if i > 0 {
 				h += gap
 			}
-			if t := strings.TrimSpace(g.Header); t != "" {
-				m, err := textfit.MeasureRun(t, b.Font, pt, width, 0)
-				if err != nil {
-					return 0, 0, true
-				}
-				h += float64(m.Lines) * pt * slotLineHeight
-				widest = max(widest, lineExtent(b, t, pt, m.Lines, width))
+			gh, gw, bad := b.measureGroup(g, pt, width)
+			if bad {
+				return 0, 0, true
 			}
-			// Running paragraphs under the lead (a prose column, a picture
-			// page's story) are set at the body size: unmeasured, a column of
-			// prose read as its heading alone and left every two-content page
-			// "mostly empty" (go-slide-creator-4z16h).
-			for _, para := range strings.Split(g.Body, "\n") {
-				para = strings.TrimSpace(para)
-				if para == "" {
-					continue
-				}
-				m, err := textfit.MeasureRun(para, b.Font, pt, width, 0)
-				if err != nil {
-					return 0, 0, true
-				}
-				h += float64(m.Lines)*pt*slotLineHeight + 4
-				widest = max(widest, lineExtent(b, para, pt, m.Lines, width))
-			}
-			for k, bl := range g.Bullets {
-				bl = strings.TrimSpace(bl)
-				if bl == "" {
-					continue
-				}
-				m, err := textfit.MeasureRun(bl, b.Font, sup, width, 0)
-				if err != nil {
-					return 0, 0, true
-				}
-				h += float64(m.Lines) * sup * slotLineHeight
-				if k == 0 {
-					h += 2
-				} else {
-					h += 4
-				}
-				widest = max(widest, lineExtent(b, bl, sup, m.Lines, width))
-			}
+			h += gh
+			widest = max(widest, gw)
 		}
 		return h, widest, false
 	}
 	return b.planStack(n, len(groups)-1, groupGapFor(len(groups)), used)
+}
+
+// measureGroup is the height and widest line of one bullet group set at pt:
+// the lead at pt, running paragraphs at pt, support lines one step below.
+func (b SlotBox) measureGroup(g deckinput.BulletGroupInput, pt float64, width int64) (h, widest float64, unmeasured bool) {
+	line := func(t string, size, after float64) bool {
+		m, err := textfit.MeasureRun(t, b.Font, size, width, 0)
+		if err != nil {
+			return false
+		}
+		h += float64(m.Lines)*size*slotLineHeight + after
+		widest = max(widest, lineExtent(b, t, size, m.Lines, width))
+		return true
+	}
+	if t := strings.TrimSpace(g.Header); t != "" && !line(t, pt, 0) {
+		return 0, 0, true
+	}
+	// Running paragraphs under the lead (a prose column, a picture page's
+	// story) are set at the body size: unmeasured, a column of prose read as
+	// its heading alone and left every two-content page "mostly empty"
+	// (go-slide-creator-4z16h).
+	for _, para := range strings.Split(g.Body, "\n") {
+		if para = strings.TrimSpace(para); para != "" && !line(para, pt, 4) {
+			return 0, 0, true
+		}
+	}
+	sup := pt * groupSupportRatio
+	after := 2.0
+	for _, bl := range g.Bullets {
+		if bl = strings.TrimSpace(bl); bl == "" {
+			continue
+		}
+		if !line(bl, sup, after) {
+			return 0, 0, true
+		}
+		after = 4
+	}
+	return h, widest, false
 }
 
 // groupParagraphs counts the visible paragraphs of a bullet_groups body.

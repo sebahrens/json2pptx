@@ -44,7 +44,7 @@ values.actions/bogus-enum	decode: json: cannot unmarshal string into Go struct f
 values.actions/repeat-1	validate=VE {"pattern":"next-steps","path":"actions","code":"min_items","message":"next-steps: actions must contain at least 2 items, got 1 (hint: a single action belongs in the takeaway of the previous slide)","fix":{"kind":"add_items","params":{"min_items":2,"path":"actions"}}} src="" authored=false
 values.actions/repeat-2	validate=ok expand=grid 259ecec93cee65a8 warnings=[]
 values.actions/repeat-3	validate=ok expand=grid 4e159399c270f4fc warnings=[]
-values.actions/repeat-5	validate=ok expand=grid b03b7ee8d955bd75 warnings=[]
+values.actions/repeat-5	validate=ok expand=grid cf564f498881058c warnings=[]
 values.actions/repeat-7	validate=VE {"pattern":"next-steps","path":"actions","code":"max_items","message":"next-steps: actions must contain at most 6 items, got 7 (hint: keep the six that need an owner now; move the rest to an appendix roadmap)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"actions"}}} src="" authored=false
 values.actions/repeat-9	validate=VE {"pattern":"next-steps","path":"actions","code":"max_items","message":"next-steps: actions must contain at most 6 items, got 9 (hint: keep the six that need an owner now; move the rest to an appendix roadmap)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"actions"}}} src="" authored=false
 values.actions/repeat-13	validate=VE {"pattern":"next-steps","path":"actions","code":"max_items","message":"next-steps: actions must contain at most 6 items, got 13 (hint: keep the six that need an owner now; move the rest to an appendix roadmap)","fix":{"kind":"reduce_items","params":{"max_items":6,"path":"actions"}}} src="" authored=false
@@ -297,7 +297,7 @@ overrides.zones/empty-array	decode: json: cannot unmarshal array into Go struct 
 overrides.zones/empty-object	decode: json: cannot unmarshal object into Go struct field NextStepsOverrides.zones of type string
 overrides.zones/array-3	decode: json: cannot unmarshal array into Go struct field NextStepsOverrides.zones of type string
 overrides.zones/enum-stacked	validate=ok expand=grid 4e159399c270f4fc warnings=[]
-overrides.zones/enum-side	validate=ok expand=grid 769c92e32452627e warnings=[]
+overrides.zones/enum-side	validate=ok expand=grid 24cfb1fb422e1c8c warnings=[]
 cell-expand.all[0]	validate=ok expand=grid b9516fc22f8b5d37 warnings=[]
 cell-expand.all[1]	validate=ok expand=grid bf789ad2ff141e20 warnings=[]
 cell-expand.all[2]	validate=ok expand=grid d4e8f6a0a4f46bfe warnings=[]

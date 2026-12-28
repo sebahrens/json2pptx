@@ -202,26 +202,11 @@ type NativePageFit func(i int, lm *types.LayoutMetadata) bool
 // accepts it there (nil accepts every page); a slide no such page fits stays on
 // the canvas.
 func BindDefaultNativeLayoutsFit(result *CompileResult, input *deckinput.PresentationInput, analysis *types.TemplateAnalysis, fits NativePageFit) int {
-	if result == nil || result.IR == nil || input == nil || analysis == nil || len(input.Slides) != len(result.IR.Slides) {
-		return 0
-	}
-	if result.IR.LayoutMap != nil && len(result.IR.LayoutMap) == 0 {
-		return 0 // meta.layout_map: [] keeps the synthesized canvas
-	}
-	synthID, looks, pages, ok := defaultNativeLooks(analysis)
+	synthID, looks, pages, ok := defaultNativeSetup(result, input, analysis)
 	if !ok {
 		return 0
 	}
-	if len(looks) == 0 || (len(looks) == 1 && looks[0].ID == synthID) {
-		return 0
-	}
-	// home is the page of the deck's title frame: the canvas itself, unless
-	// the canvas sets its title in a side rail and the drawn slides rest on the
-	// template's wide-title pages.
-	home := looks[0]
-	if len(looks) > 1 && !sameTitleGeometry(looks[1], home) && !sameTitleGeometry(home, looks[1]) {
-		home = looks[1]
-	}
+	home := defaultNativeHome(looks)
 	moved, exhibits, texts := 0, 0, 0
 	plainLooks := len(looks) - pages
 	for i := range result.IR.Slides {
@@ -259,6 +244,34 @@ func BindDefaultNativeLayoutsFit(result *CompileResult, input *deckinput.Present
 	// No finding: the move is a default the agent did not choose and cannot act
 	// on, so naming it only adds noise (go-slide-creator-qslw4).
 	return moved
+}
+
+// defaultNativeSetup gathers what BindDefaultNativeLayoutsFit rotates over;
+// ok is false when the deck keeps the canvas (no template, an empty
+// meta.layout_map, or no page but the synthesized canvas).
+func defaultNativeSetup(result *CompileResult, input *deckinput.PresentationInput, analysis *types.TemplateAnalysis) (synthID string, looks []*types.LayoutMetadata, pages int, ok bool) {
+	if result == nil || result.IR == nil || input == nil || analysis == nil || len(input.Slides) != len(result.IR.Slides) {
+		return "", nil, 0, false
+	}
+	if result.IR.LayoutMap != nil && len(result.IR.LayoutMap) == 0 {
+		return "", nil, 0, false // meta.layout_map: [] keeps the synthesized canvas
+	}
+	synthID, looks, pages, ok = defaultNativeLooks(analysis)
+	if !ok || len(looks) == 0 || (len(looks) == 1 && looks[0].ID == synthID) {
+		return "", nil, 0, false
+	}
+	return synthID, looks, pages, true
+}
+
+// defaultNativeHome is the page of the deck's title frame: the canvas itself,
+// unless the canvas sets its title in a side rail and the drawn slides rest on
+// the template's wide-title pages (go-slide-creator-h68ts).
+func defaultNativeHome(looks []*types.LayoutMetadata) *types.LayoutMetadata {
+	home := looks[0]
+	if len(looks) > 1 && !sameTitleGeometry(looks[1], home) && !sameTitleGeometry(home, looks[1]) {
+		home = looks[1]
+	}
+	return home
 }
 
 // defaultNativeLooks returns the synthesized canvas id, the pages a drawn slide

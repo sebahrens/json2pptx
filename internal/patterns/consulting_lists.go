@@ -208,7 +208,7 @@ func consultingBullets(items []string) []textPara {
 // ipoMinBoxShare is the least of the frame's height an ipo-flow box takes, and
 // ipoBoxPadPt the air above and below its tallest text.
 const (
-	ipoMinBoxShare = 0.45
+	ipoMinBoxShare = 0.62
 	ipoBoxPadPt    = 16.0
 )
 

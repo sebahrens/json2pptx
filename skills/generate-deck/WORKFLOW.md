@@ -46,7 +46,7 @@ set `meta.required_layouts` and resolve `layout_coverage.missing`
 (DECKSPEC.md). A `blank-canvas` slide's title goes in the raw `headline`.
 
 Without hints, `image_case` (no callouts), `prose_2col` and similar kinds bind to a
-template's picture and two-content pages when the text fills and fits them
+template's picture and two-content pages when the text fills and fits them (≤80 words a column)
 (`image_case` metrics become text lines; the eyebrow leads the heading).
 Drawn slides keep one title position across the deck.
 

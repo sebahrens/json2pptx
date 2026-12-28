@@ -138,12 +138,15 @@ func layoutTitleXfrm(parts map[string][]byte, layout string) string {
 // different pages and each title sits on its own layout's title placeholder.
 func TestDeckSpecContentKindsShareTitleGeometry(t *testing.T) {
 	// wantOne names the templates whose content layouts keep one title placement.
-	wantOne := map[string]bool{"midnight-blue": true}
+	// studio-rail places the title differently by design, but body slides now
+	// keep the deck's dominant title frame instead of hopping between the top
+	// and the rail (go-slide-creator-h68ts).
+	wantOne := map[string]bool{"midnight-blue": true, "studio-rail": true}
 	// wantVaried names the shipped templates that place the title differently
 	// by design, whose decks must land on at least two placements. A template
 	// in neither set (a local one) is held only to each title sitting on its
 	// own layout's placeholder.
-	wantVaried := map[string]bool{"studio-rail": true}
+	wantVaried := map[string]bool{}
 	templates := []string{"studio-rail", "midnight-blue"}
 	if testutil.LocalTemplateAvailable("p-style") {
 		templates = append(templates, "p-style")
