@@ -670,12 +670,15 @@ func scaledGrid(grid *Grid, k float64) *Grid {
 				// with the row (chevronBleedEMU holds it to the notch drawn).
 				c.BleedLeft *= k
 			}
-			if c.Shape != nil && (c.Shape.Geometry == "chevron" || c.Shape.Geometry == "homePlate") {
+			held := holdNotch(c.Shape, k)
+			if held == c.Shape && c.Shape != nil && (c.Shape.Geometry == "chevron" || c.Shape.Geometry == "homePlate") {
 				// A point that overhangs the cell is as deep as the row is
-				// tall makes it.
+				// tall makes it — unless its depth is held, when a scaled
+				// bleed would push it into the next shape's notch and close
+				// the separator between them (go-slide-creator-fsc6i).
 				c.BleedRight *= k
 			}
-			c.Shape = holdNotch(c.Shape, k)
+			c.Shape = held
 			c.BleedTop *= k
 			c.InsetTop *= k
 			c.InsetBottom *= k
@@ -687,12 +690,13 @@ func scaledGrid(grid *Grid, k float64) *Grid {
 	return &out
 }
 
-// holdNotch returns shape with the point or notch of a chevron or pentagon held
+// holdNotch returns shape with the point or notch of a chevron, pentagon or
+// notched rectangle held
 // at the depth it had before the row grew by k: the preset measures the depth
 // as a share of the shape's shorter side, so a taller row would otherwise
 // deepen it by k and narrow the text rectangle the grown type has to fit.
 func holdNotch(shape *ShapeSpec, k float64) *ShapeSpec {
-	if shape == nil || k <= 1 || (shape.Geometry != "chevron" && shape.Geometry != "homePlate") {
+	if shape == nil || k <= 1 || (shape.Geometry != "chevron" && shape.Geometry != "homePlate" && shape.Geometry != string(pptx.GeomNotchedRect)) {
 		return shape
 	}
 	adj := shape.Adjustments["adj"]

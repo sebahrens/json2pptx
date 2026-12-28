@@ -638,10 +638,6 @@ func rhmBandToneInk(ctx ExpandContext, accent string, tier int) (fillTone, strin
 	return tone, readableTextOn(ctx, tone, "dk1")
 }
 
-// rhmEmptyCellMark is set in a strong band's cell that holds no item: a solid
-// cell with nothing in it reads as a rendering fault, the mark says it is empty.
-const rhmEmptyCellMark = "\u2013"
-
 // rhmAccent is the colour the bands are a ramp of: an authored accent, else
 // the template's negative accent — exposure is the "bad" direction whatever
 // the palette — else the deck's default accent.
@@ -690,10 +686,10 @@ func (p *riskHeatmap) Expand(ctx ExpandContext, values, overrides any, _ map[int
 			tier := rhmTier(c+1, impact, n)
 			tone, ink := rhmBandToneInk(ctx, accent, tier)
 			shape := &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: tone.fillJSON(), Line: noLine}
+			// An empty cell carries its band colour and no glyph: a mark in
+			// it reads as data (go-slide-creator-jvnku).
 			if names := l.cells[r][c]; len(names) > 0 {
 				shape.Text = rhmCellText(names, l.itemPt, l.padPt, ink)
-			} else if tier > 0 {
-				shape.Text = rhmCellText([]string{rhmEmptyCellMark}, l.itemPt, l.padPt, ink)
 			}
 			cells = append(cells, &jsonschema.GridCellInput{Shape: shape})
 		}
