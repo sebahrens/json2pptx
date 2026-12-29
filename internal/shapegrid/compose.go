@@ -994,7 +994,7 @@ func stepFit(plan *composePlan, before, after *ShapeSpec, bounds pptx.RectEmu, o
 	if len(parasAfter) == 0 || len(parasAfter) != len(parasBefore) {
 		return
 	}
-	margined := marginedWidth(pptx.RectEmu{CX: pw, CY: ph}, tbAfter, overlay)
+	margined := marginedWidth(after.Geometry, pptx.RectEmu{CX: pw, CY: ph}, tbAfter, overlay)
 	if tbAfter.Vert != "" {
 		margined = width
 	}

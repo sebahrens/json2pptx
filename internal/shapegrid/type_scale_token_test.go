@@ -74,3 +74,16 @@ func TestGrowthKeepsWordsInsideTheMargin(t *testing.T) {
 		}
 	}
 }
+
+// A pointed step's margin is half protected: its text rectangle already stops
+// short of the point.
+func TestMarginedWidthOfPointedSteps(t *testing.T) {
+	tb := &pptx.TextBody{Insets: pptx.ShapeTextInsets()}
+	bounds := pptx.RectEmu{CX: PtToEMU(80), CY: PtToEMU(40)}
+	rect := marginedWidth("rect", bounds, tb, [4]int64{})
+	for _, g := range []string{"homePlate", "chevron"} {
+		if got := marginedWidth(g, bounds, tb, [4]int64{}); got != rect+pptx.ShapeTextInsetEMU {
+			t.Errorf("%s: margined width %d, want %d", g, got, rect+pptx.ShapeTextInsetEMU)
+		}
+	}
+}

@@ -184,8 +184,8 @@ func TestCardGridRaggedLastRow(t *testing.T) {
 					switch role {
 					case 0:
 						headings++
-						if string(c.Shape.Fill) != `"none"` || !strings.Contains(string(c.Shape.Text), `"vertical_align":"t"`) {
-							t.Errorf("row %d: heading cell fill %s text %s, want unfilled and top-anchored", r, c.Shape.Fill, c.Shape.Text)
+						if string(c.Shape.Fill) != `"none"` || !strings.Contains(string(c.Shape.Text), `"vertical_align":"b"`) {
+							t.Errorf("row %d: heading cell fill %s text %s, want unfilled and standing on its rule", r, c.Shape.Fill, c.Shape.Text)
 						}
 					case 1:
 						rules++
@@ -253,7 +253,7 @@ func TestCardGridRaggedOpenRowSharesHeadingBaseline(t *testing.T) {
 			t.Errorf("an open heading is one paragraph with no filler lines, got %d in %s", n, text)
 		}
 		if !strings.Contains(text, `"vertical_align":"t"`) {
-			t.Errorf("an open heading is top-anchored over its rule, got %s", text)
+			t.Errorf("an open heading beside a wrapped one is top-anchored, got %s", text)
 		}
 	}
 	if headings != 2 {

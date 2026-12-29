@@ -20,7 +20,9 @@ import (
 // body beneath it, and whitespace gutters instead of a box per item. A card
 // is three grid rows (heading, rule, body), so the headings of a row start on
 // one line and stand on one rule however many lines one of them wraps to
-// (go-slide-creator-ddwvm).
+// (go-slide-creator-ddwvm). Headings of unequal height are top-anchored to
+// start on one line; headings that all take the same height already do, and
+// stand on their rule, so a row the engine grows leaves no gap above it.
 const (
 	cardGridStyleOpen   = "open"
 	cardGridStyleFilled = "filled"
@@ -231,6 +233,7 @@ func (c *cardGrid) expandOpenAt(ctx ExpandContext, vals *CardGridValues, ovr *Ca
 		rules := make([]*jsonschema.GridCellInput, inRow)
 		bodies := make([]*jsonschema.GridCellInput, inRow)
 		headH, bodyH, anyIcon := 0.0, 0.0, false
+		var headMin, headMax, headTightMin, headTightMax float64
 		for col := 0; col < inRow; col++ {
 			cell := vals.Cells[idx]
 			accent := ctx.ResolveCellAccent(baseAccent, idx, ovr.CellAccentMode)
@@ -250,8 +253,8 @@ func (c *cardGrid) expandOpenAt(ctx ExpandContext, vals *CardGridValues, ovr *Ca
 			if co, ok := cellOverrides[idx].(*CellOverride); ok {
 				applyCellTextOverride(head, co)
 				applyCellTextOverride(body, co)
-				// The headings of a row start on one line whatever anchor the
-				// body takes.
+				// The heading's anchor is the row's, whatever anchor the body
+				// takes.
 				head.Shape.Text = withVerticalAlign(head.Shape.Text, "t")
 				if co.AccentBar {
 					rule.Shape.Fill = accentFillJSON(accent)
@@ -265,7 +268,22 @@ func (c *cardGrid) expandOpenAt(ctx ExpandContext, vals *CardGridValues, ovr *Ca
 			bodyH = math.Max(bodyH, math.Max(shapeTextHeightPt(font, body.Shape.Text, textW)+cardGridOpenBodyTopPt+cardGridOpenBodyBottomPt,
 				writtenFitHeightPt(fonts, body.Shape.Text, cardW, 0)))
 			heads[col], rules[col], bodies[col] = head, rule, body
+			// Compared at the column width and with the wrap slack, so a
+			// renderer whose face runs wider cannot break the alignment.
+			wide := shapeTextHeightPt(font, head.Shape.Text, textW)
+			tight := shapeTextHeightPt(font, head.Shape.Text, textW*(1-cardGridOpenWrapSlack))
+			if col == 0 {
+				headMin, headMax, headTightMin, headTightMax = wide, wide, tight, tight
+			} else {
+				headMin, headMax = math.Min(headMin, wide), math.Max(headMax, wide)
+				headTightMin, headTightMax = math.Min(headTightMin, tight), math.Max(headTightMax, tight)
+			}
 			idx++
+		}
+		if headMin == headMax && headTightMin == headTightMax && headMax == headTightMax {
+			for _, head := range heads {
+				head.Shape.Text = withVerticalAlign(head.Shape.Text, "b")
+			}
 		}
 		headPt := math.Ceil(headH)
 		if anyIcon {
