@@ -76,3 +76,22 @@ func TestReadability_NestedSubGridCellPredicted(t *testing.T) {
 		t.Errorf("path = %q, want %q", got[0].Path, want)
 	}
 }
+
+// A generated deck draws the source in the slide chrome, which leaves the
+// column a shorter area than validate's raw input: it closes up the space
+// between its insights and stays on one page (go-slide-creator-zv0bl).
+func TestChartInsightsStackedColumnKeepsOnePageWithLiftedSource(t *testing.T) {
+	title := "Production adoption more than doubled in two years"
+	a := loadTemplateAnalysis(t, "harbor-artwork")
+	in := &PresentationInput{Slides: []SlideInput{{
+		LayoutID: "blank-title",
+		Content:  []ContentInput{{PlaceholderID: "title", Type: "text", TextValue: &title}},
+		Pattern:  &PatternInput{Name: "chart-insights-split", Values: json.RawMessage(bzh34ChartInsights)},
+	}}}
+	liftPatternSources(in)
+	for _, f := range collectFitFindings(in, a.Layouts, a.SlideWidth, a.SlideHeight, &a.Theme) {
+		if f.Code == patterns.ErrCodeTextBelowReadableMin || f.Code == patterns.ErrCodeBodyTooLong {
+			t.Errorf("%s at %s: %s", f.Code, f.Path, f.Message)
+		}
+	}
+}

@@ -357,10 +357,7 @@ func cisColumnAreaWarning(ctx ExpandContext, v *ChartInsightsSplitValues, overri
 		return "" // no measured content area: the budgets above apply
 	}
 	ovr := overridesOrZero[ChartInsightsSplitOverrides](overrides)
-	title := v.InsightsTitle
-	if title == "" {
-		title = "Key Insights"
-	}
+	title := cisInsightsTitle(v)
 	panel := buildInsightsPanel(title, v.Insights, "accent1", ResolveSize(ovr.TitleSize, scaleSubheadPt), ResolveSize(ovr.BulletSize, scaleBodyPt))
 	chartPct := clampPct(ovr.ChartWidthPct, sparseInsightsChartPct(v), 40.0, 80.0)
 	_, _, short := buildInsightsColumn(ctx, v, ovr, panel, "accent1", chartPct)
@@ -368,6 +365,14 @@ func cisColumnAreaWarning(ctx ExpandContext, v *ChartInsightsSplitValues, overri
 		return ""
 	}
 	return fmt.Sprintf("%s: chart-insights-split insights column is about %.0fpt taller than this layout's content area holds beside the headline / so-what at readable sizes — drop the headline, so_what or source, use fewer or shorter insights, or drop the slide takeaway", ErrCodeBodyTooLong, math.Ceil(short))
+}
+
+// cisInsightsTitle is the label above the bullet list.
+func cisInsightsTitle(v *ChartInsightsSplitValues) string {
+	if v.InsightsTitle == "" {
+		return "Key Insights"
+	}
+	return v.InsightsTitle
 }
 
 // cisHeadlineLabelBudget is the readable headline label length.
@@ -428,10 +433,7 @@ func (cis *chartInsightsSplit) Expand(ctx ExpandContext, values, overrides any, 
 	bulletSize := ResolveSize(ovr.BulletSize, scaleBodyPt)
 	sourceSize := ResolveSize(ovr.SourceSize, SourceNoteSizePt)
 
-	insightsTitle := v.InsightsTitle
-	if insightsTitle == "" {
-		insightsTitle = "Key Insights"
-	}
+	insightsTitle := cisInsightsTitle(v)
 
 	// Build the insights panel, or a callout-only panel for a scalar insight.
 	var insightsCell *jsonschema.GridCellInput
@@ -524,18 +526,26 @@ func (cis *chartInsightsSplit) Expand(ctx ExpandContext, values, overrides any, 
 const (
 	insightsTitleSpaceAfterPt  = 8.0
 	insightsBulletSpaceAfterPt = 6.0
+	// insightsTightSpacePt is both, on a column short of its content area.
+	insightsTightSpacePt = 2.0
 )
 
 // buildInsightsPanel constructs the right-column cell containing the
 // accent-coloured title label and a bullet list of insights.
 func buildInsightsPanel(title string, insights []string, accent string, titleSize, bulletSize float64) *jsonschema.GridCellInput {
+	return buildInsightsPanelSpaced(title, insights, accent, titleSize, bulletSize, insightsTitleSpaceAfterPt, insightsBulletSpaceAfterPt)
+}
+
+// buildInsightsPanelSpaced is buildInsightsPanel with the space after the
+// title and after each bullet given.
+func buildInsightsPanelSpaced(title string, insights []string, accent string, titleSize, bulletSize, titleAfter, bulletAfter float64) *jsonschema.GridCellInput {
 	paras := []textPara{
-		{Content: title, Size: titleSize, Bold: true, Color: accent, Align: "l", SpaceAfter: insightsTitleSpaceAfterPt},
+		{Content: title, Size: titleSize, Bold: true, Color: accent, Align: "l", SpaceAfter: titleAfter},
 	}
 	for i, ins := range insights {
 		// Omit the trailing gap after the last bullet so the block stays
 		// top-anchored without padding the panel bottom.
-		spaceAfter := insightsBulletSpaceAfterPt
+		spaceAfter := bulletAfter
 		if i == len(insights)-1 {
 			spaceAfter = 0
 		}
@@ -848,12 +858,14 @@ func buildInsightsColumn(ctx ExpandContext, v *ChartInsightsSplitValues, ovr *Ch
 		pct     float64
 		compact bool
 		gap     float64
+		// tight also closes up the space between the insights themselves.
+		tight bool
 	}
-	candidates := []candidate{{chartPct, false, cisColumnRowGapPt}, {chartPct, true, cisColumnRowGapPt}}
+	candidates := []candidate{{chartPct, false, cisColumnRowGapPt, false}, {chartPct, true, cisColumnRowGapPt, false}}
 	last := chartPct
 	if v.Chart != nil && ovr.ChartWidthPct <= 0 {
 		for p := chartPct - 5; p >= cisMinChartPct; p -= 5 {
-			candidates = append(candidates, candidate{p, true, cisColumnRowGapPt})
+			candidates = append(candidates, candidate{p, true, cisColumnRowGapPt, false})
 			last = p
 		}
 	}
@@ -861,11 +873,19 @@ func buildInsightsColumn(ctx ExpandContext, v *ChartInsightsSplitValues, ovr *Ch
 	// line sits at 84% of the slide): the compact column at the narrowest
 	// chart with the rows set closer, before the insights shrink below the
 	// 12pt floor for want of a few points.
-	candidates = append(candidates, candidate{last, true, cisColumnTightRowGapPt})
+	// Then the paragraph spacing inside the insights closes up too: a column
+	// still a line or so short keeps its 12pt text rather than losing a bullet
+	// to a continuation page (go-slide-creator-zv0bl).
+	candidates = append(candidates, candidate{last, true, cisColumnTightRowGapPt, false}, candidate{last, true, cisColumnTightRowGapPt, true})
 	var best *jsonschema.GridCellInput
 	bestPct, bestShort := chartPct, math.Inf(1)
 	for _, c := range candidates {
-		cell, short := stackInsightsColumn(ctx, v, ovr, insights, accent, c.pct, c.compact, c.gap)
+		column := insights
+		if c.tight && column != nil {
+			column = buildInsightsPanelSpaced(cisInsightsTitle(v), v.Insights, accent,
+				ResolveSize(ovr.TitleSize, scaleSubheadPt), ResolveSize(ovr.BulletSize, scaleBodyPt), insightsTightSpacePt, insightsTightSpacePt)
+		}
+		cell, short := stackInsightsColumn(ctx, v, ovr, column, accent, c.pct, c.compact, c.gap)
 		if short <= 0 {
 			return cell, c.pct, 0
 		}
