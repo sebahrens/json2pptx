@@ -27,7 +27,7 @@ func consultingListPatterns() []*consultingPattern {
 		{name: "prose-2col", useWhen: "Prefer this for running paragraphs in two columns; use comparison-2col instead for aligned pairs of comparable facts.", category: "narrative", exemplar: prose2colExemplar, keywords: []string{"running prose", "memo", "two column prose"}, rationale: "Two readable prose columns with optional headings", description: "Two balanced columns of 1–4 running prose paragraphs, with optional headings and a measured 12pt floor", valuesSchema: visualObject(map[string]*Schema{"columns": visualArray(column, 2, 2)}, "columns"), example: map[string]any{"columns": []any{map[string]any{"heading": "What changed", "paragraphs": []any{"Demand has shifted toward managed services."}}, map[string]any{"heading": "What follows", "paragraphs": []any{"Build delivery capacity before adding new markets."}}}}, draw: drawConsultingProse},
 		{name: "ipo-flow", useWhen: "Prefer this for exactly three input, process and output boxes; use process-flow instead for a longer sequence of individual steps.", category: "structural", keywords: []string{"input process output", "ipo flow", "inputs and outputs"}, rationale: "Three headed boxes with supporting bullet lists and connecting arrows", description: "Input → process → output: exactly three headed boxes, each with 2–5 bullets and native arrow connectors", valuesSchema: visualObject(map[string]*Schema{"boxes": visualArray(box, 3, 3)}, "boxes"), example: map[string]any{"boxes": []any{map[string]any{"heading": "Input", "bullets": []any{"Requests", "Evidence"}}, map[string]any{"heading": "Process", "bullets": []any{"Assess", "Decide"}}, map[string]any{"heading": "Output", "bullets": []any{"Owner", "Next action"}}}}, draw: drawConsultingIPO},
 		{name: "three-horizons", useWhen: "Prefer this for core, adjacent and future growth initiatives across three horizons; use timeline-vertical instead for dated milestones.", category: "structural", keywords: []string{"three horizons", "growth horizons", "s curve"}, rationale: "Three ascending growth bands, each with a timeframe and initiatives", description: "Three ascending strategy bands, each with title, timeframe and 1–4 initiatives", valuesSchema: visualObject(map[string]*Schema{"horizons": visualArray(horizon, 3, 3)}, "horizons"), example: map[string]any{"horizons": []any{map[string]any{"title": "Horizon 1", "timeframe": "Now", "items": []any{"Protect the core"}}, map[string]any{"title": "Horizon 2", "timeframe": "Next", "items": []any{"Scale adjacencies"}}, map[string]any{"title": "Horizon 3", "timeframe": "Future", "items": []any{"Create new engines"}}}}, draw: drawConsultingHorizons},
-		{name: "sources-list", useWhen: "Prefer this for a numbered appendix bibliography; use each slide's source field instead for attribution tied to one visual.", category: "narrative", exemplar: sourcesListExemplar, keywords: []string{"bibliography", "sources appendix", "reference list"}, rationale: "Numbered sources with optional URLs at appendix density", description: "4–16 numbered appendix sources with optional URLs, measured at 10pt", valuesSchema: visualObject(map[string]*Schema{"entries": visualArray(source, 4, 16)}, "entries"), example: map[string]any{"entries": []any{map[string]any{"text": "Management interviews"}, map[string]any{"text": "Finance plan, FY26"}, map[string]any{"text": "Customer survey"}, map[string]any{"text": "Market statistics", "url": "https://example.org/research"}}}, draw: drawConsultingSources},
+		{name: "sources-list", useWhen: "Prefer this for a numbered appendix bibliography; use each slide's source field instead for attribution tied to one visual.", category: "narrative", exemplar: sourcesListExemplar, keywords: []string{"bibliography", "sources appendix", "reference list"}, rationale: "Numbered sources with optional URLs at appendix density", description: "4–16 numbered appendix sources with optional URLs, set at 12–14pt", valuesSchema: visualObject(map[string]*Schema{"entries": visualArray(source, 4, 16)}, "entries"), example: map[string]any{"entries": []any{map[string]any{"text": "Management interviews"}, map[string]any{"text": "Finance plan, FY26"}, map[string]any{"text": "Customer survey"}, map[string]any{"text": "Market statistics", "url": "https://example.org/research"}}}, draw: drawConsultingSources},
 	}
 }
 func drawConsultingChecklist(c *consultingCanvas, v map[string]any) error {
@@ -136,12 +136,16 @@ func checklistStateWord(v map[string]any, state string) string {
 	return state
 }
 func drawConsultingProse(c *consultingCanvas, v map[string]any) error {
-	// The largest (heading, body) pair whose columns fill at most
-	// listGrowFill of the frame; the written 14/12pt pair takes the whole
-	// frame (go-slide-creator-yuw4b). A compact deck keeps the written pair.
+	// The largest (heading, body) pair whose columns the frame holds; the
+	// written 14/12pt pair is the floor (go-slide-creator-yuw4b). The height
+	// estimate runs above the rendered height, so a grown pair may take the
+	// whole frame: held to 90% of it, running prose stopped a step early and
+	// left the lower third empty (go-slide-creator-runcd). A grown pair keeps
+	// its paragraph space; only the floor gives it up. A compact deck keeps
+	// the written pair.
 	pairs := [][2]float64{{scaleSubheadPt, scaleBodyPt}}
 	if c.ctx.growsType() {
-		pairs = [][2]float64{{scaleLeadPt, scaleSubheadPt}, {scaleSubheadPt, scaleBodyPt}}
+		pairs = [][2]float64{{scaleLeadPt, proseMidBodyPt}, {scaleLeadPt, scaleSubheadPt}, {scaleSubheadPt, scaleBodyPt}}
 		if c.ctx.typeScaleMode() == typeScalePresentation {
 			// Sparse prose reaches body size (18pt) before the slide is
 			// reported as underused (go-slide-creator-oqo1s).
@@ -151,19 +155,18 @@ func drawConsultingProse(c *consultingCanvas, v map[string]any) error {
 	var err error
 	for i, pair := range pairs {
 		c.layers = nil
-		h := c.h
-		if i < len(pairs)-1 {
-			h = listGrowFill * c.h
-		}
-		if err = drawProseAt(c, v, pair[0], pair[1], h); err == nil {
+		if err = drawProseAt(c, v, pair[0], pair[1], c.h, i == len(pairs)-1); err == nil {
 			return nil
 		}
 	}
 	return err
 }
 
-// listGrowFill is the share of the frame a prose or source list may take at a
-// larger step than the written one.
+// proseMidBodyPt is the body step between the 14pt subhead and the 18pt lead.
+const proseMidBodyPt = 16.0
+
+// listGrowFill is the share of the frame a source list may take at a larger
+// step than the written one.
 const listGrowFill = 0.9
 
 // proseColumn is one prose-2col column as drawn: its heading box (nil without
@@ -175,32 +178,37 @@ type proseColumn struct{ head, body json.RawMessage }
 func proseColumns(c *consultingCanvas, v map[string]any, headingPt, bodyPt, gapPt, width float64) (out []proseColumn, headH, bodyH float64) {
 	textW := width - 2*defaultShapeInsetLRPt
 	// The heading box and the body box meet: each gives up most of its margin
-	// on that edge.
-	need := func(raw json.RawMessage) float64 {
-		return shapeTextHeightPt(c.ctx.Theme.BodyFont, raw, textW) + defaultShapeInsetTBPt + proseHeadInsetPt
+	// on that edge, and the unfilled body box gives up its bottom margin too,
+	// which buys the columns a line of room.
+	need := func(raw json.RawMessage, insets float64) float64 {
+		return shapeTextHeightPt(c.ctx.Theme.BodyFont, raw, textW) + insets
 	}
 	for _, raw := range visualItems(v, "columns") {
 		col := visualObj(raw)
 		var column proseColumn
 		if heading := visualStr(col, "heading"); heading != "" {
 			column.head = withTextInsetSides(textOf("l", "t", visualP(heading, headingPt, true)), proseHeadInsetPt, "inset_bottom")
-			headH = max(headH, need(column.head))
+			headH = max(headH, need(column.head, defaultShapeInsetTBPt+proseHeadInsetPt))
 		}
 		var lines []textPara
 		paras := visualStrings(col, "paragraphs")
 		for i, para := range paras {
 			line := visualP(para, bodyPt, false)
+			// Off the type scale, so marked for the render to keep it.
+			line.Figure = bodyPt == proseMidBodyPt
 			if i < len(paras)-1 {
 				line.SpaceAfter = gapPt
 			}
 			lines = append(lines, line)
 		}
-		column.body = textOf("l", "t", lines...)
+		column.body = withTextInsetSides(textOf("l", "t", lines...), proseHeadInsetPt, "inset_bottom")
+		top := defaultShapeInsetTBPt
 		if column.head != nil {
 			column.body = withTextInsetSides(column.body, proseHeadInsetPt, "inset_top")
+			top = proseHeadInsetPt
 		}
 		// The estimate does not count space_after.
-		bodyH = max(bodyH, need(column.body)+gapPt*float64(max(len(paras)-1, 0)))
+		bodyH = max(bodyH, need(column.body, top+proseHeadInsetPt)+gapPt*float64(max(len(paras)-1, 0)))
 		out = append(out, column)
 	}
 	return out, headH, bodyH
@@ -209,9 +217,9 @@ func proseColumns(c *consultingCanvas, v map[string]any, headingPt, bodyPt, gapP
 // drawProseAt draws the two columns at one type step inside h. The headings
 // share one row, so both bodies start on one line however many lines a heading
 // wraps to, and paragraphs stand apart (go-slide-creator-ddwvm). A column that
-// would not fit with its paragraph space takes half of it, then none, before
-// it is refused.
-func drawProseAt(c *consultingCanvas, v map[string]any, headingPt, bodyPt, h float64) error {
+// would not fit with its paragraph space takes half of it, then (at the floor
+// step only) none, before it is refused.
+func drawProseAt(c *consultingCanvas, v map[string]any, headingPt, bodyPt, h float64, floor bool) error {
 	gap := 20.0
 	width := (c.w - gap) / 2
 	var (
@@ -219,7 +227,11 @@ func drawProseAt(c *consultingCanvas, v map[string]any, headingPt, bodyPt, h flo
 		headH, bodyH float64
 	)
 	space := math.Round(bodyPt * proseParaGapEm)
-	for _, gapPt := range []float64{space, math.Floor(space / 2), 0} {
+	gaps := []float64{space, math.Floor(space / 2)}
+	if floor {
+		gaps = append(gaps, 0)
+	}
+	for _, gapPt := range gaps {
 		cols, headH, bodyH = proseColumns(c, v, headingPt, bodyPt, gapPt, width)
 		if headH+bodyH <= h+.1 {
 			break
@@ -475,7 +487,7 @@ func drawConsultingSources(c *consultingCanvas, v map[string]any) error {
 // sourcesRowPadPt / sourcesRowGapMaxPt the padding and widest breathing room a
 // row takes around its text.
 const (
-	sourcesNumberColPt = 44.0
+	sourcesNumberColPt = 48.0
 	sourcesRowPadPt    = 1.0
 	sourcesRowGapMaxPt = 14.0
 )
@@ -512,7 +524,7 @@ func drawSourceRows(c *consultingCanvas, v map[string]any, pt, h float64) error 
 			text += " — " + url
 		}
 		para := visualP(strings.TrimSpace(text), pt, false)
-		needs[i] = shapeTextHeightPt(c.ctx.Theme.BodyFont, textOf("l", "ctr", para), textW-2*defaultShapeInsetLRPt) + 2*defaultShapeInsetTBPt + 2*sourcesRowPadPt
+		needs[i] = shapeTextHeightPt(c.ctx.Theme.BodyFont, textOf("l", "ctr", para), textW-2*defaultShapeInsetLRPt) + 2*heatmapTextInsetPt + 2*sourcesRowPadPt
 		total += needs[i]
 	}
 	if total > h+.1 {
@@ -530,10 +542,10 @@ func drawSourceRows(c *consultingCanvas, v map[string]any, pt, h float64) error 
 		}
 		rowH := needs[i] + extra
 		num := textPara{Content: fmt.Sprintf("%d", i+1), Size: pt, Bold: true, Color: ink}
-		if err := c.textAnchored(0, y, sourcesNumberColPt, rowH, "ctr", "l", []textPara{num}); err != nil {
+		if err := c.textTight(0, y, sourcesNumberColPt, rowH, []textPara{num}); err != nil {
 			return err
 		}
-		if err := c.textAnchored(sourcesNumberColPt, y, textW, rowH, "ctr", "l", []textPara{visualP(strings.TrimSpace(text), pt, false)}); err != nil {
+		if err := c.textTight(sourcesNumberColPt, y, textW, rowH, []textPara{visualP(strings.TrimSpace(text), pt, false)}); err != nil {
 			return err
 		}
 		if i < len(items)-1 {
@@ -563,28 +575,27 @@ func drawSourcesRunIn(c *consultingCanvas, v map[string]any, pt, h float64) erro
 	if need > h+.1 {
 		return c.refuse(fmt.Sprintf("text needs %.0fpt at its written readable size but only %.0fpt is allocated", need, h))
 	}
-	// Spare height opens the entries: one box per entry, the gap between
-	// them never past sourcesRowGapMaxPt, so the list reads as the slide's
-	// content on a tall zone (a rail layout) instead of a strip over an
-	// empty lower third.
+	// Spare height opens the entries: one box per entry, each as tall as its
+	// own text and the same gap between any two (never past
+	// sourcesRowGapMaxPt), so the list reads as the slide's content on a tall
+	// zone instead of a strip over an empty lower third. The boxes carry their
+	// own small margins: measured as shares of one block, the first and last
+	// box were taller and their gaps wider (go-slide-creator-runcd).
 	if n := float64(len(lines)); n > 1 {
-		// Each entry's height is what it adds to the measured block, so the
-		// boxes together take the one measure of the run-in text.
+		boxes := make([]json.RawMessage, len(lines))
 		heights := make([]float64, len(lines))
-		prev := 0.0
-		for i := range lines {
-			m := shapeTextHeightPt(c.ctx.Theme.BodyFont, textOf("l", "t", lines[:i+1]...), c.w-2*defaultShapeInsetLRPt)
-			heights[i] = m - prev
-			prev = m
+		sum := 0.0
+		for i, line := range lines {
+			boxes[i] = withTextInsetSides(textOf("l", "t", line), heatmapTextInsetPt, "inset_top", "inset_bottom")
+			heights[i] = shapeTextHeightPt(c.ctx.Theme.BodyFont, boxes[i], c.w-2*defaultShapeInsetLRPt) + 2*heatmapTextInsetPt
+			sum += heights[i]
 		}
-		heights[0] += defaultShapeInsetTBPt
-		heights[len(heights)-1] += defaultShapeInsetTBPt
-		sum := need
-		gap := math.Min(math.Max((math.Min(h, 0.95*c.h)-sum)/n, 0), sourcesRowGapMaxPt)
-		if gap >= 1 && sum+gap*n <= c.h {
-			y := shapegrid.ComposeOpticalTop * (c.h - (sum + gap*n))
-			for i, line := range lines {
-				if err := c.shape(0, y, c.w, heights[i]+gap, "rect", "none", textOf("l", "t", line)); err != nil {
+		if sum <= h {
+			gap := math.Max(math.Min((math.Min(h, 0.95*c.h)-sum)/(n-1), sourcesRowGapMaxPt), 0)
+			block := sum + gap*(n-1)
+			y := shapegrid.ComposeOpticalTop * (c.h - block)
+			for i, box := range boxes {
+				if err := c.shape(0, y, c.w, heights[i], "rect", "none", box); err != nil {
 					return err
 				}
 				y += heights[i] + gap

@@ -32,7 +32,7 @@ uses the full-slide `blank` layout so its headline stays inside the image band.
 | `prose_2col` → `prose-2col` | Exactly two `columns`, each `{heading?, paragraphs}` with 1–4 paragraphs; running prose rather than bullet fragments. |
 | `ipo_flow` → `ipo-flow` | Exactly three `boxes` `{heading, bullets}`; 2–5 bullets per input/process/output box. |
 | `three_horizons` → `three-horizons` | Exactly three `horizons` `{title, timeframe, items}`; 1–4 initiatives per band. |
-| `sources` → `sources-list` | `entries` 4–16 `{text, url?}`; numbered appendix references, measured at 10pt. |
+| `sources` → `sources-list` | `entries` 4–16 `{text, url?}`; numbered appendix references, set at 14pt, or 12pt for a long list. |
 | `timeline_vertical` → `timeline-vertical` | `stops` 3–8 `{date, title, detail?}`; optional `alternating`, `highlight`. A timeline region also accepts `orientation: vertical` with 3–7 dated milestones and no ranges. |
 | `maturity` → `maturity-ladder` | `rows` 3–8 `{label ≤60, current 1–5, target? 1–5}`, optional `levels` (five names ≤16): reached levels in grey, the current level dark, the target level outlined in the accent; a target at or below current keeps the grey under its outline. |
 | `maturity_stages` → `journey-maturity-model` | `stages` 3–6 `{label, description?, metric?, current?}`: a staircase that climbs, one step per stage; `metric` (a share or score such as ~40%) is set in the numeral's place. |

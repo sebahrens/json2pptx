@@ -96,7 +96,7 @@ Additional kinds use measured fit refusals rather than degrading to bullets.
 | `prose_2col` | Exactly two `columns`, each `{heading?, paragraphs}` with 1–4 paragraphs; running prose rather than bullet fragments. | `prose-2col` | Measured fit refusal; preserve required content |
 | `ipo_flow` | Exactly three `boxes` `{heading, bullets}`; 2–5 bullets per input/process/output box. | `ipo-flow` | Measured fit refusal; preserve required content |
 | `three_horizons` | Exactly three `horizons` `{title, timeframe, items}`; 1–4 initiatives per band. | `three-horizons` | Measured fit refusal; preserve required content |
-| `sources` | `entries` 4–16 `{text, url?}`; numbered appendix references, measured at 10pt. | `sources-list` | Measured fit refusal; preserve required content |
+| `sources` | `entries` 4–16 `{text, url?}`; numbered appendix references, set at 14pt, or 12pt for a long list. | `sources-list` | Measured fit refusal; preserve required content |
 | `timeline_vertical` | `stops` 3–8 `{date, title, detail?}`; optional `alternating`, `highlight`. A timeline region also accepts `orientation: vertical` with 3–7 dated milestones and no ranges. | `timeline-vertical` | Measured fit refusal; preserve required content |
 | `maturity` | `rows` 3–8 `{label ≤60, current 1–5, target? 1–5}`, optional `levels` (five names ≤16 chars) | `maturity-ladder` | Measured fit refusal; preserve required content |
 | `maturity_stages` | `stages` 3–6 `{label ≤40, description ≤180, metric? ≤8, current?}`; a staircase of solid steps, `metric` ("~40%") set big in the numeral's place, "We are here" over the `current` step. | `journey-maturity-model` | Measured fit warnings; preserve required content |
