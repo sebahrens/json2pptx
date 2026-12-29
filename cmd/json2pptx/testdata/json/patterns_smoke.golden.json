@@ -24,13 +24,14 @@
   },
   {
     "pattern_name": "matrix-2x2",
-    "row_count": 8,
+    "row_count": 9,
     "cell_counts": [
       5,
       3,
       3,
       2,
       4,
+      2,
       3,
       1,
       4
