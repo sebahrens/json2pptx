@@ -117,7 +117,10 @@ func ParseVerticalAlign(s string) (VerticalAlign, bool) {
 // Grid is the domain representation of a shape grid layout.
 type Grid struct {
 	ColRule json.RawMessage
-	Bounds  pptx.RectEmu // Absolute bounds in EMU (authoritative — never shrunk)
+	// SideRuleFill, when set, is the fill of the side rules (RowRuleSides) in
+	// place of tx2.
+	SideRuleFill json.RawMessage
+	Bounds       pptx.RectEmu // Absolute bounds in EMU (authoritative — never shrunk)
 	// TypeScale grows sparse cell text after bounds are resolved. Empty and
 	// "compact" preserve authored sizes; "comfortable" and "presentation"
 	// use progressively larger fill targets and role-specific caps.
@@ -628,8 +631,8 @@ type ResolvedConnector struct {
 
 // ResolvedAccentBar is a decorative accent bar shape attached to a cell.
 type ResolvedAccentBar struct {
-	Decorative bool           // Structural rule; excluded from content/ink accounting.
 	SideRule   bool           // A panel border of a "sides" row (RowRuleSides).
+	Decorative bool           // Structural rule; excluded from content/ink accounting.
 	Bounds     pptx.RectEmu   // Position and size of the bar
 	ID         uint32         // Unique shape ID
 	Spec       *AccentBarSpec // Accent bar styling

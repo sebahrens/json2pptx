@@ -33,10 +33,6 @@ func TestSideRuleContrastOnShippedTemplates(t *testing.T) {
 		}
 		hex["tx1"], hex["tx2"] = hex["dk1"], hex["dk2"]
 		ground := svggen.MustParseColor(hex["lt1"])
-		rule := svggen.MustParseColor(hex[SideRuleInk(theme.Colors)])
-		if c := rule.ContrastWith(ground); c < 3 {
-			t.Errorf("%s: side rule on the ground is %.2f:1, want >= 3", filepath.Base(path), c)
-		}
 		panels := 0
 		for _, name := range []string{"value-chain", "phase-roadmap", "numbered-step-strip", "timeline-horizontal"} {
 			p, ok := Default().Get(name)
@@ -74,6 +70,10 @@ func TestSideRuleContrastOnShippedTemplates(t *testing.T) {
 							t.Fatalf("%s: fill %s: %v", name, c.Shape.Fill, err)
 						}
 					}
+					rule := svggen.MustParseColor(hex[SideRuleInk(theme, nil, []json.RawMessage{c.Shape.Fill})])
+					if c := rule.ContrastWith(ground); c < 3 {
+						t.Errorf("%s %s: side rule on the ground is %.2f:1, want >= 3", filepath.Base(path), name, c)
+					}
 					if fill.Color == "" || fill.Color == "none" {
 						continue
 					}
@@ -98,6 +98,73 @@ func TestSideRuleContrastOnShippedTemplates(t *testing.T) {
 		}
 		if panels == 0 {
 			t.Errorf("%s: no filled panel was measured", filepath.Base(path))
+		}
+	}
+}
+
+// The side rules of every chevron-led pattern reach 3:1 against the page and
+// each panel on themes a tx2 rule vanishes on: a colour map that sends tx2 to
+// a pale lt2, and a dark page (go-slide-creator-7qcnr).
+func TestSideRuleContrastOnPaleAndDarkThemes(t *testing.T) {
+	colors := []types.ThemeColor{
+		{Name: "dk1", RGB: "#000000"}, {Name: "lt1", RGB: "#FFFFFF"},
+		{Name: "dk2", RGB: "#C9C9C9"}, {Name: "lt2", RGB: "#F3F3F3"},
+		{Name: "accent1", RGB: "#4285F4"},
+	}
+	themes := map[string]types.ThemeInfo{
+		"tx2 mapped to lt2": {Colors: colors, ColorMap: map[string]string{"bg1": "lt1", "tx1": "dk1", "tx2": "lt2"}},
+		"pale dk2":          {Colors: colors},
+		"dark page":         {Colors: colors, ColorMap: map[string]string{"bg1": "dk1", "tx1": "lt1", "tx2": "lt2", "bg2": "dk2"}},
+	}
+	for themeName, theme := range themes {
+		ctx := ExpandContext{Theme: theme}
+		page, _ := resolveThemeColor(ctx, "bg1")
+		for _, name := range []string{"value-chain", "phase-roadmap", "numbered-step-strip", "timeline-horizontal"} {
+			p, ok := Default().Get(name)
+			if !ok {
+				t.Fatalf("pattern %q not registered", name)
+			}
+			values := p.(interface{ ExemplarValues() any }).ExemplarValues()
+			overrides := p.NewOverrides()
+			if v, ok := values.(*NumberedStepStripValues); ok {
+				v.Style = numberedStepStripChevron
+			}
+			if o, ok := overrides.(*TimelineHorizontalOverrides); ok {
+				o.Style = "chevron"
+			}
+			grid, err := p.Expand(ctx, values, overrides, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			ruled := 0
+			for _, row := range grid.Rows {
+				if row.Rule != shapegrid.RowRuleSides {
+					continue
+				}
+				ruled++
+				var panels []json.RawMessage
+				for _, c := range row.Cells {
+					if c != nil && c.Shape != nil {
+						panels = append(panels, c.Shape.Fill)
+					}
+				}
+				inkName := SideRuleInk(theme, nil, panels)
+				ink, ok := resolveThemeColor(ctx, inkName)
+				if !ok {
+					t.Fatalf("%s/%s: ink %q does not resolve", themeName, name, inkName)
+				}
+				if got := ink.ContrastWith(page); got < 3 {
+					t.Errorf("%s/%s: rule %s on the page is %.2f:1", themeName, name, inkName, got)
+				}
+				for _, raw := range panels {
+					if fill, ok := shapeFillColor(ctx, raw, page); ok && ink.ContrastWith(fill) < 3 {
+						t.Errorf("%s/%s: rule %s on panel %s is %.2f:1", themeName, name, inkName, raw, ink.ContrastWith(fill))
+					}
+				}
+			}
+			if ruled == 0 {
+				t.Errorf("%s/%s: no row with side rules", themeName, name)
+			}
 		}
 	}
 }
