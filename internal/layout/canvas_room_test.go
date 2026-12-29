@@ -20,3 +20,16 @@ func TestBlankTitleSkipsNarrowCanvas(t *testing.T) {
 		t.Errorf("blank-title = %q, want slideLayout1", id)
 	}
 }
+
+// A bare Blank is roomier than any titled canvas; it must not displace the
+// Blank + Title that hosts the slide's title.
+func TestBlankKeepsTitledCanvasBesideRoomierBlank(t *testing.T) {
+	title := []types.PlaceholderInfo{{ID: "title", Type: types.PlaceholderTitle}}
+	layouts := []types.LayoutMetadata{
+		{ID: "slideLayout6", Name: "Blank", Tags: []string{"blank"}, ContentAreaPt2: 480_000},
+		{ID: "slideLayout7", Name: "Blank + Title", Tags: []string{"blank-title"}, Placeholders: title, ContentAreaPt2: 300_000},
+	}
+	if id, ok := ResolveCanonicalLayoutID("blank", layouts); !ok || id != "slideLayout7" {
+		t.Errorf("blank = %q, %v; want the titled slideLayout7", id, ok)
+	}
+}

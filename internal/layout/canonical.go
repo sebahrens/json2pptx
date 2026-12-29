@@ -451,15 +451,25 @@ func findBestMatch(layouts []types.LayoutMetadata, rule canonicalRule, canonical
 const roomyCanvasPct = 70
 
 // preferRoomyCanvas drops the candidates whose content frame is much smaller
-// than the roomiest one's (go-slide-creator-wuls3).
+// than the roomiest one's (go-slide-creator-wuls3). Only canvases with a title
+// are compared with each other: a bare Blank always has more room, and must not
+// push out the Blank + Title the slide's title needs.
 func preferRoomyCanvas(candidates []types.LayoutMetadata) []types.LayoutMetadata {
+	hasTitle := func(l *types.LayoutMetadata) bool {
+		return slices.ContainsFunc(l.Placeholders, func(p types.PlaceholderInfo) bool {
+			return p.Type == types.PlaceholderTitle
+		})
+	}
 	var best int64
+	titled := slices.ContainsFunc(candidates, func(l types.LayoutMetadata) bool { return hasTitle(&l) })
 	for i := range candidates {
-		best = max(best, candidates[i].ContentAreaPt2)
+		if hasTitle(&candidates[i]) == titled {
+			best = max(best, candidates[i].ContentAreaPt2)
+		}
 	}
 	var roomy []types.LayoutMetadata
 	for _, c := range candidates {
-		if RoomyCanvas(&c, best) {
+		if hasTitle(&c) != titled || RoomyCanvas(&c, best) {
 			roomy = append(roomy, c)
 		}
 	}
