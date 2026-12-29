@@ -156,6 +156,7 @@ func resolveGrid(grid *Grid, alloc *pptx.ShapeIDAllocator, plan *composePlan) (*
 	accentBars = append(accentBars, resolveColumnRules(grid, cells, colXOffsets, colWidthsEMU, colGapEMU, rowYOffsets, rowHeightsEMU, rowGapEMU, alloc)...)
 	bands := resolveRowBands(grid, rowYOffsets, rowHeightsEMU, alloc)
 	accentBars = append(accentBars, resolveRowRules(grid, rowYOffsets, rowHeightsEMU, rowGapEMU, alloc)...)
+	accentBars = append(accentBars, resolveSideRules(grid, colXOffsets, colWidthsEMU, colGapEMU, rowYOffsets, rowHeightsEMU, alloc)...)
 	connectors := resolveRowConnectors(grid, cells, rowCellIDs, rowYOffsets, rowHeightsEMU, alloc)
 	links, linkErr := resolveLinks(grid, cells, rowCellIDs, alloc)
 	if linkErr != nil {
@@ -937,6 +938,36 @@ func ptToPct(pt float64, availHeightEMU int64) float64 {
 // margin.
 // rowRuleFill is a row rule's fill: dk1 at 30% opacity.
 var rowRuleFill = json.RawMessage(`{"color":"dk1","alpha":30}`)
+
+// resolveSideRules returns the vertical hairlines of rows whose Rule is
+// "sides": one at the left edge of the first column, one centred in each column
+// gap (neighbours share it) and one at the right edge of the last column, each
+// as tall as the row. They frame the panels under a row of chevrons as distinct
+// columns (go-slide-creator-hy3ro); like row rules they take no space.
+func resolveSideRules(grid *Grid, colX, colW []int64, colGapEMU int64, rowY, rowH []int64, alloc *pptx.ShapeIDAllocator) []ResolvedAccentBar {
+	thick := PtToEMU(RowRulePt)
+	var out []ResolvedAccentBar
+	for r, row := range grid.Rows {
+		if row.Rule != RowRuleSides || r >= len(rowH) || len(colX) == 0 || rowH[r] <= 0 {
+			continue
+		}
+		last := len(colX) - 1
+		xs := []int64{colX[0]}
+		for i := 0; i < last; i++ {
+			xs = append(xs, colX[i]+colW[i]+colGapEMU/2-thick/2)
+		}
+		xs = append(xs, colX[last]+colW[last]-thick)
+		for _, x := range xs {
+			out = append(out, ResolvedAccentBar{
+				Decorative: true,
+				Bounds:     pptx.RectEmu{X: x, Y: rowY[r], CX: thick, CY: rowH[r]},
+				ID:         alloc.Alloc(),
+				Spec:       &AccentBarSpec{Fill: rowRuleFill, Width: RowRulePt},
+			})
+		}
+	}
+	return out
+}
 
 // resolveRowRules returns the full-width hairlines of rows that ask for one
 // (Row.Rule), centred in the gap above / below the row. They are emitted as

@@ -152,7 +152,7 @@ Raw `compose` hosts exactly one `pattern|compose|diagram|shape_grid|table|text|i
 per segment (depth 3, ≤12 leaves). `heading`/`caption` reserve space before fit;
 vertical `size: content` measures height. `smart_compose` preserves explicit
 shares and measures the rest. `gaps` overrides each seam, including zero;
-`divider` draws hairlines. Grids support `col_rule: all` or seam indices;
+`divider` draws hairlines. Grids: `col_rule` all|seams, row `rule` sides;
 rules clip around spans and never count as content ink. Compact mode equalises
 same-role sibling body/caption sizes while preserving readable floors.
 

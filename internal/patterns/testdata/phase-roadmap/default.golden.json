@@ -270,7 +270,8 @@
             }
           }
         }
-      ]
+      ],
+      "rule": "sides"
     }
   ],
   "vertical_align": "top",

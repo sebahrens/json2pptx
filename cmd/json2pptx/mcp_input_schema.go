@@ -206,7 +206,7 @@ var enumMap = map[string]map[string][]string{
 		"fit": canonicalBackgroundFits,
 	},
 	"GridRowInput": {
-		"rule": {"above", "below", "both"},
+		"rule": {"above", "below", "both", "sides"},
 	},
 	"ConnectorSpecInput": {
 		"style": {"arrow", "line"},

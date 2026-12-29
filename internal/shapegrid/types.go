@@ -275,8 +275,9 @@ type Row struct {
 	Cells     []Cell         // Cells in this row
 	Connector *ConnectorSpec // Optional connector between adjacent cells in this row
 	// Rule draws a full-width hairline (RowRulePt, dk1 at 30%) in the middle
-	// of the gap "above" or "below" the row, or "both". It takes no height:
-	// rows keep their place and their index.
+	// of the gap "above" or "below" the row, or "both"; RowRuleSides instead
+	// draws vertical rules left and right of every column of the row. It takes
+	// no height: rows keep their place and their index.
 	Rule string
 	// Band, when set, is the fill (a colour string or a {color, ...} object)
 	// of a rectangle as wide as the grid and as tall as the row, drawn behind
@@ -287,6 +288,10 @@ type Row struct {
 
 // RowRulePt is the thickness of a row rule.
 const RowRulePt = 0.75
+
+// RowRuleSides is the Row.Rule that frames the row's columns with vertical
+// rules (the panel row under a row of chevrons).
+const RowRuleSides = "sides"
 
 // ConnectorSpec defines connectors drawn between adjacent cells in a row.
 type ConnectorSpec struct {

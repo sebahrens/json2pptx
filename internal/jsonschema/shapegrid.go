@@ -209,7 +209,7 @@ type GridRowInput struct {
 	GrowMax    float64             `json:"grow_max,omitempty"`    // Height cap in points after growing (0 = no cap)
 	Cells      []*GridCellInput    `json:"cells"`
 	Connector  *ConnectorSpecInput `json:"connector,omitempty"` // Optional connector lines between adjacent cells
-	Rule       string              `json:"rule,omitempty"`      // Full-width hairline in the gap "above" / "below" the row, or "both"; takes no height
+	Rule       string              `json:"rule,omitempty"`      // Hairlines that take no height: full-width in the gap "above" / "below" the row or "both"; "sides" = vertical rules left and right of every column of the row
 	Band       json.RawMessage     `json:"band,omitempty"`      // Fill of a full-width band drawn behind the row
 }
 

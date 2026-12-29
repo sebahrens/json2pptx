@@ -946,7 +946,7 @@ func (th *timelineHorizontal) expandChevron(ctx ExpandContext, stops *TimelineHo
 		Gap:     0,
 		Rows: []jsonschema.GridRowInput{
 			chevronRow,
-			{Cells: dateCells, MinHeight: dateRowH, MaxHeight: dateRowH},
+			{Cells: dateCells, MinHeight: dateRowH, MaxHeight: dateRowH, Rule: shapegrid.RowRuleSides},
 		},
 		VerticalAlign: GridVerticalAlignDefault,
 	}

@@ -546,7 +546,7 @@ func (n *numberedStepStrip) expandChevron(ctx ExpandContext, vals *NumberedStepS
 		descHPt := float64(maxDescLines)*descSize*chevronLineHeight + 2*chevronDescInsetPt
 		totalPt = geo.chevHPt + ctx.Gap(chevronRowGapPt) + descHPt
 		rows[0].Height = geo.chevHPt / totalPt * 100
-		rows = append(rows, jsonschema.GridRowInput{Cells: descCells})
+		rows = append(rows, jsonschema.GridRowInput{Cells: descCells, Rule: shapegrid.RowRuleSides})
 	}
 	heightPct := totalPt / geo.contentHPt * 100
 	if heightPct > 100 {
