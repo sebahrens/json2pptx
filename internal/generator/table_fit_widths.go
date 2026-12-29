@@ -76,13 +76,13 @@ func measureTableColumns(numCols int, headers []string, rows [][]types.TableCell
 		if !ok {
 			return false
 		}
-		natural[col] = max(natural[col], line+2*cellMargin)
+		natural[col] = max(natural[col], line+2*tableCellSideInset)
 		for _, word := range strings.Fields(text) {
 			w, ok := measure(word, size, bold)
 			if !ok {
 				return false
 			}
-			minimum[col] = max(minimum[col], w+2*cellMargin)
+			minimum[col] = max(minimum[col], w+2*tableCellSideInset)
 		}
 		return true
 	}

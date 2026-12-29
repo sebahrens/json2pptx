@@ -1396,9 +1396,10 @@ func TestCalculateColumnWidths_NarrowPlaceholderProportional(t *testing.T) {
 	// The "Category" column (index 0) must get significantly more width than the
 	// short Q-columns because "North America" (13 chars) drives it.
 	// Before the fix, all columns were equalized to ~796K EMU each.
-	// After the fix, column 0 should be at least 1.5× any Q-column.
-	if widths[0] <= widths[1]*3/2 {
-		t.Errorf("Category column (%d) should be at least 1.5× Q1 column (%d) in narrow placeholder",
+	// After the fix, column 0 should be well over any Q-column (the Q columns
+	// hold their figure inside the cell's real 0.1in padding).
+	if widths[0] <= widths[1]*13/10 {
+		t.Errorf("Category column (%d) should be at least 1.3× Q1 column (%d) in narrow placeholder",
 			widths[0], widths[1])
 	}
 

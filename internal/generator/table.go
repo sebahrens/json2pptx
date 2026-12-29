@@ -116,6 +116,11 @@ const (
 	// Applied to left and right inside each cell to prevent text from
 	// touching the cell border.
 	cellMargin = 45720
+	// tableCellSideInset is the left and right padding a cell is drawn with:
+	// the a:tcPr marL / marR default. A cell's bodyPr insets are not what
+	// renderers use, so column widths are measured with this, or a column sized
+	// to its longest word breaks it ("Mediu / m", go-slide-creator-vb65n).
+	tableCellSideInset = 91440
 )
 
 // GenerateTableXML generates PPTX XML for a table.
@@ -648,6 +653,16 @@ func calculateColumnWidthsWithDiag(numCols int, availableWidth int64, headers []
 	}
 	if financialTableColumns(numCols, rows) {
 		if widths, deficit, ok := financialTableWidths(numCols, availableWidth, headers, rows, fontSize, fonts...); ok {
+			// Numeric columns sized to keep their headers on one line can
+			// leave the label column under its longest word ("Managem /
+			// ent"): the headers wrap between words instead
+			// (go-slide-creator-vb65n).
+			if labelWordFits(numCols, widths[0], headers, rows, fontSize, fonts) {
+				return widths, deficit
+			}
+			if fit, ok := contentFitColumnWidths(numCols, availableWidth, headers, rows, fontSize, fonts...); ok {
+				return fit, false
+			}
 			return widths, deficit
 		}
 	}
@@ -790,7 +805,7 @@ func columnContentFloors(numCols int, headers []string, rows [][]types.TableCell
 			}
 		}
 		if maxToken > 0 {
-			contentFloor[i] = int64(maxToken)*charWidthEst + 2*cellMargin
+			contentFloor[i] = int64(maxToken)*charWidthEst + 2*tableCellSideInset
 		}
 	}
 	return contentFloor
@@ -881,6 +896,13 @@ func numericTableCell(value string) bool {
 	return numericTableCellRe.MatchString(strings.TrimSpace(value))
 }
 
+// labelWordFits reports whether the first column, width wide, holds its longest
+// word on one line.
+func labelWordFits(numCols int, width int64, headers []string, rows [][]types.TableCell, fontSize int, fonts []string) bool {
+	_, minimum, _, ok := measureTableColumns(numCols, headers, rows, fontSize, tableMeasureFont(fonts))
+	return !ok || width >= minimum[0]
+}
+
 // financialTableWidths measures actual text widths at the rendering size,
 // leaves just enough room for the label column, then gives every numeric
 // column an equal share. A 1.4-inch numeric floor on a full-width table keeps
@@ -891,7 +913,7 @@ func financialTableWidths(numCols int, availableWidth int64, headers []string, r
 	}
 	measure := func(value string, size int) (int64, bool) {
 		width, err := textfit.MeasureLineWidth(value, tableMeasureFont(fonts), float64(size)/100)
-		return width + 2*cellMargin, err == nil
+		return width + 2*tableCellSideInset, err == nil
 	}
 	var labelWidth, numericWidth int64
 	for i, header := range headers {

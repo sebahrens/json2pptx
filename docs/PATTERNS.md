@@ -242,6 +242,8 @@ Single-pattern slides follow the same rule: a lone `kpi-Nup` row grows its value
 
 ## card-grid styles + surface overrides
 
+Tiles in a row share heading and body baselines: when only some cards carry the `recommended` badge, the others take a blank line at the badge's size and every heading gets the same space under it; a shorter heading is padded to the tallest; and a row whose texts differ in height hangs from the top instead of centring each card.
+
 `card-grid` (`cardgrid.go`) exposes two complementary knobs through pattern-level `overrides` (distinct from the per-cell `cell_overrides` whitelist above):
 
 - `style` — visual treatment enum: `open` (default: bold heading on one neutral rule, body beneath, no tile — see "Open defaults"), `filled` (solid accent + light text; several peer cards become the neutral surface with accent headings; the default until go-slide-creator-mot7a, and still the default when a surface override or a `secondary` chart is present), `accent-stripe`, `numbered-badge`, `icon-card` (neutral 4% cards, never white on white), `tinted` (alternating template surface / neutral steps, no outline), `soft-card` (single neutral surface, dark text, explicit no-border line).

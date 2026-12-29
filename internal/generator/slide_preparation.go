@@ -595,6 +595,9 @@ func (ctx *singlePassContext) populateTextInSlide(slide *slideXML, content []Con
 			warnings = append(warnings, warning)
 			continue
 		}
+		if item.Type == ContentSectionTitle && isTitleShape(shape) {
+			ctx.moveDividerTitleOutOfRail(shape, item, layoutID)
+		}
 		shape.masterBullets = ctx.masterBulletsForLayout(layoutID)
 		if err := populateShapeText(shape, item, masterBulletLevel, ctx.themeForLayout(layoutID).bodyFont, autofitOpts...); err != nil {
 			warnings = append(warnings, err.Error())
@@ -610,6 +613,30 @@ func (ctx *singlePassContext) populateTextInSlide(slide *slideXML, content []Con
 	alignSiblingBodyColumns(slide, content, layoutID)
 
 	return warnings
+}
+
+// moveDividerTitleOutOfRail gives a divider title whose rail box would break a
+// word the box RailDividerTitleBox finds for it.
+func (ctx *singlePassContext) moveDividerTitleOutOfRail(shape *shapeXML, item ContentItem, layoutID string) {
+	text, ok := item.Value.(string)
+	t := shape.ShapeProperties.Transform
+	if !ok || t == nil || ctx.profile == nil {
+		return
+	}
+	layout := ctx.profile.Layout(layoutID)
+	if layout == nil {
+		return
+	}
+	for i := range layout.Placeholders {
+		ph := &layout.Placeholders[i]
+		if ph.Type != types.PlaceholderTitle {
+			continue
+		}
+		if box, moved := RailDividerTitleBox(layout, ph, text); moved {
+			t.Offset.X, t.Extent.CX = box.X, box.Width
+		}
+		return
+	}
 }
 
 // reportPlaceholderNotFound logs and reports a content block whose placeholder

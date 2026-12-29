@@ -143,6 +143,14 @@ func MeasureTitleInPlaceholder(text string, ph *types.PlaceholderInfo, sectionTi
 func MeasureTitleInLayout(text string, ph *types.PlaceholderInfo, l *types.LayoutMetadata, sectionTitle ...bool) TitleMeasurement {
 	isSection := len(sectionTitle) > 0 && sectionTitle[0]
 	drawn, room := titleBoxInLayout(l, ph, isSection)
+	// Generation moves a divider title whose rail box would break a word.
+	if isSection {
+		if box, moved := generator.RailDividerTitleBox(l, drawn, text); moved {
+			out := *drawn
+			out.Bounds = box
+			drawn = &out
+		}
+	}
 	m := MeasureTitleWithRoom(text, drawn, room, isSection)
 	m.SideTitle = generator.IsSideTitle(l)
 	return m

@@ -713,12 +713,17 @@ func (c *cardGrid) growTiles(ctx ExpandContext, vals *CardGridValues, ovr *CardG
 			// The composition policy may still scale a sparse grid's rows
 			// (shapegrid zoom): text centred in its tile keeps a taller tile
 			// a card with its text in the middle, not a box open below.
+			contentW, _ := contentAreaPt(ctx)
+			textW := equalColumnWidthPt(contentW, columns, ctx.Gap(contentSizedRowGapPt)) - 2*defaultShapeInsetLRPt
 			for _, row := range grid.Rows {
+				var cards []*jsonschema.GridCellInput
 				for _, gc := range row.Cells {
 					if gc != nil && gc.Shape != nil && len(gc.Shape.Text) > 0 {
 						gc.Shape.Text = withVerticalAlign(gc.Shape.Text, "ctr")
+						cards = append(cards, gc)
 					}
 				}
+				alignCardRowAnchors(cards, ctx.Theme.BodyFont, textW)
 			}
 			return grid
 		}
@@ -795,15 +800,19 @@ func cardGridContentRow(ctx ExpandContext, cells []*jsonschema.GridCellInput, co
 	// part of the card the row is sized to.
 	contentW, _ := contentAreaPt(ctx)
 	cardW := equalColumnWidthPt(contentW, cols, ctx.Gap(contentSizedRowGapPt))
-	alignCardHeaderLines(cells, ctx.Theme.BodyFont, cardW-2*defaultShapeInsetLRPt)
+	textW := cardW - 2*defaultShapeInsetLRPt
+	alignCardHeaderLines(cells, ctx.Theme.BodyFont, textW)
 
-	return contentSizedRow(ctx, cells, cols)
+	row = contentSizedRow(ctx, cells, cols)
+	alignCardRowAnchors(cells, ctx.Theme.BodyFont, textW)
+	return row
 }
 
-// alignCardHeaderLines pads the shorter headers in a row so every card's body
-// starts on the same baseline. The padding is empty paragraphs at the header's
-// own size, inserted after the header — the renderer draws them as blank lines,
-// which is exactly the height a wrapped header would have taken.
+// alignCardHeaderLines pads the cards in a row so every card's heading and body
+// start on the same baselines. A card with fewer paragraphs above its heading
+// (no RECOMMENDED badge) takes blank lines at the badge's size, and a shorter
+// heading takes blank lines at its own size after it — exactly the height the
+// badge or the wrapped heading would have taken.
 //
 // The header is the paragraph before the body, so this works for the plain
 // (header, body) cards and for numbered-badge's (badge, header, body) alike.
@@ -821,7 +830,8 @@ func alignCardHeaderLines(cells []*jsonschema.GridCellInput, font string, textWP
 	}
 
 	refs := make([]headerRef, 0, len(cells))
-	maxLines := 0
+	maxLines, minLead, maxLead := 0, math.MaxInt, 0
+	var badge textPara
 	for _, c := range cells {
 		var obj textBox
 		if json.Unmarshal(c.Shape.Text, &obj) != nil || len(obj.Paragraphs) < 2 {
@@ -830,31 +840,73 @@ func alignCardHeaderLines(cells []*jsonschema.GridCellInput, font string, textWP
 		idx := len(obj.Paragraphs) - 2
 		header := obj.Paragraphs[idx]
 		lines := measuredLines(header.Content, font, header.Bold, header.Size, textWPt)
-		if lines > maxLines {
-			maxLines = lines
+		maxLines = max(maxLines, lines)
+		minLead = min(minLead, idx)
+		if idx > maxLead {
+			maxLead, badge = idx, obj.Paragraphs[0]
 		}
 		refs = append(refs, headerRef{obj: obj, cell: c, index: idx, lines: lines})
 	}
-	if maxLines <= 1 {
+	// A badge on some cards only pushes their heading down and sets the
+	// heading tight on its body: the others take the badge's line, and every
+	// heading in the row keeps the same space under it.
+	badged := maxLead > minLead
+	if maxLines <= 1 && !badged {
 		return
 	}
 
+	// The badge and the blank that stands for it are one size, large enough
+	// that no later type step moves one without the other.
+	badge.Size = math.Max(badge.Size, cardBadgeRowPt)
 	for _, ref := range refs {
-		pad := maxLines - ref.lines
-		if pad <= 0 {
-			continue
-		}
 		header := ref.obj.Paragraphs[ref.index]
-		filler := make([]textPara, pad)
-		for i := range filler {
-			filler[i] = textPara{Size: header.Size, Color: header.Color, Align: header.Align}
+		if badged {
+			for i := 0; i < ref.index; i++ {
+				ref.obj.Paragraphs[i].Size = badge.Size
+			}
+			header.SpaceAfter = cardHeadingGapPt
 		}
 		var paras []textPara
-		paras = append(paras, ref.obj.Paragraphs[:ref.index+1]...)
-		paras = append(paras, filler...)
+		for i := ref.index; i < maxLead; i++ {
+			// A no-break space, set as the badge is, so it is sized with it.
+			paras = append(paras, textPara{Content: "\u00a0", Size: badge.Size, Bold: badge.Bold, Align: badge.Align})
+		}
+		paras = append(paras, ref.obj.Paragraphs[:ref.index]...)
+		paras = append(paras, header)
+		for i := ref.lines; i < maxLines; i++ {
+			paras = append(paras, textPara{Size: header.Size, Color: header.Color, Align: header.Align})
+		}
 		paras = append(paras, ref.obj.Paragraphs[ref.index+1:]...)
 		ref.obj.Paragraphs = paras
 		ref.cell.Shape.Text = ref.obj.json()
+	}
+}
+
+// cardHeadingGapPt is the space under a card heading in a row that carries a
+// badge on some cards.
+const cardHeadingGapPt = 6.0
+
+// cardBadgeRowPt is the badge size in such a row.
+const cardBadgeRowPt = 14.0
+
+// alignCardRowAnchors gives a row of cards one vertical anchor. Centring suits
+// cards whose text is the same height; with differing heights it starts each
+// card's heading at its own height, so the whole row hangs from the top
+// (go-slide-creator-vb65n).
+func alignCardRowAnchors(cells []*jsonschema.GridCellInput, font string, textWPt float64) {
+	least, most := math.MaxFloat64, 0.0
+	for _, c := range cells {
+		if c == nil || c.Shape == nil || len(c.Shape.Text) == 0 || c.Shape.Icon != nil {
+			return
+		}
+		h := shapeTextHeightPt(font, c.Shape.Text, textWPt)
+		least, most = math.Min(least, h), math.Max(most, h)
+	}
+	if most-least <= 1 {
+		return
+	}
+	for _, c := range cells {
+		c.Shape.Text = withVerticalAlign(c.Shape.Text, "t")
 	}
 }
 
