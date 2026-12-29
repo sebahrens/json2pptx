@@ -29,8 +29,8 @@ import (
 //   so the bar fill width is strictly proportional to (value / max_value).
 //   labelPct is fixed (~22% of the left column) and right-aligns the bar label.
 //
-//   Each bar row's right cell carries the callout text with a thin left
-//   accent bar (2pt), creating a visual bond between bar and insight.
+//   Each bar row's right cell carries the callout text in a pale
+//   tinted panel, creating a visual bond between bar and insight.
 
 func init() {
 	Default().Register(&horizontalBarCallouts{})
@@ -56,7 +56,7 @@ const (
 
 func (h *horizontalBarCallouts) Name() string { return "horizontal-bar-with-callouts" }
 func (h *horizontalBarCallouts) Description() string {
-	return "Ranked horizontal bars (3-8 items) on the left with one accent-bar-anchored insight callout per bar on the right"
+	return "Ranked horizontal bars (3-8 items) on the left with one insight callout per bar, in a tinted panel, on the right"
 }
 func (h *horizontalBarCallouts) UseWhen() string {
 	return "Ranked horizontal comparison where each item (vendor scorecard, opportunity sizing, driver list) needs its own short insight bound to that bar; prefer chart-insights-split when insights are shared, kpi-Nup when items are big-number metrics, comparison-2col when the slide is purely textual"
@@ -220,11 +220,11 @@ func (h *horizontalBarCallouts) Schema() *Schema {
 
 	overridesSchema := ObjectSchema(
 		map[string]*Schema{
-			"accent":           StringSchema(0).WithDescription("Accent scheme color for the highlighted bars and the callout accent bars (default accent1); the other bars are neutral dk1 at 38%").WithDefault("accent1"),
+			"accent":           StringSchema(0).WithDescription("Accent scheme color for the highlighted bars (default accent1); the other bars are neutral dk1 at 38%").WithDefault("accent1"),
 			"semantic_accent":  semanticAccentSchema(),
 			"header_size":      NumberSchema(6, 40).WithDescription("Bar label font size (default 11)"),
 			"body_size":        NumberSchema(6, 40).WithDescription("Callout text font size (default 10)"),
-			"cell_accent_mode": EnumSchema("uniform", "alternate", "progressive").WithDescription("Per-cell accent rotation for callout accent bars; when set, every bar takes its row's accent instead of the neutral/highlight split"),
+			"cell_accent_mode": EnumSchema("uniform", "alternate", "progressive").WithDescription("Per-cell accent rotation; when set, every bar takes its row's accent instead of the neutral/highlight split"),
 			"label_size":       NumberSchema(6, 40).WithDescription("Bar label font size (default 11) — overrides header_size for this pattern"),
 			"value_size":       NumberSchema(6, 40).WithDescription("Value label font size (default 12)"),
 			"callout_size":     NumberSchema(6, 40).WithDescription("Callout text font size (default 10) — overrides body_size for this pattern"),
@@ -464,10 +464,9 @@ func (h *horizontalBarCallouts) Expand(ctx ExpandContext, values, overrides any,
 	return grid, nil
 }
 
-// hbcRowCalloutCell is the callout cell of one bar row. The accent bar is the
+// hbcRowCalloutCell is the callout cell of one bar row. Its tinted panel is the
 // visual bond between a bar and its insight, so it only renders where there is
-// an insight to bind to: on a callout-less row it is a coloured dash anchored
-// to nothing. It is on by default; only an explicit accent_bar:false in
+// an insight to bind to. It is on by default; only an explicit accent_bar:false in
 // cell_overrides suppresses it for that row — any other override (font_size,
 // color, …) keeps it (go-slide-creator-s1uvj.37).
 func hbcRowCalloutCell(callout string, calloutSize float64, accent string, cellOverride any, textOvr *CellOverride) *jsonschema.GridCellInput {

@@ -25,11 +25,11 @@ import (
 //          ~30%  │ Generated real AI value
 //   ───────────────────────────────────────────────────────
 //        16→33%  │ Agentic value share expected to double by 2028
-//   ▌optional takeaway-band callout (accent bar + bold text)
+//   optional takeaway-band callout (bold text)
 //
 // The value column is fixed-width and right-aligned so the numbers line up on
 // their right edge — the typographic convention for a stat stack. One item may
-// be highlighted: its row is tinted with the accent and carries an accent bar,
+// be highlighted: its row is tinted with the accent (no edge bar),
 // and the value ink is measured against the tint rather than assumed.
 //
 // Every value shares one type size on the 40 / 36 / 32 / 28 / 24pt ladder: the
@@ -154,7 +154,7 @@ type MetricListOverrides struct {
 	LabelSize      float64 `json:"label_size,omitempty"`
 	ValueWidthPct  float64 `json:"value_width_pct,omitempty"`
 	CellAccentMode string  `json:"cell_accent_mode,omitempty"`
-	// TakeawayEmphasis styles the callout band: "" (the accent bar), "bar",
+	// TakeawayEmphasis styles the callout band: "" (plain bold text), "bar",
 	// "subtle" (5% neutral tint) or "strong" (solid accent).
 	TakeawayEmphasis string `json:"takeaway_emphasis,omitempty"`
 }
@@ -169,7 +169,7 @@ func (m *metricList) Schema() *Schema {
 			"value":     StringSchema(metricListValueMax).WithDescription("The number, short (≤12 chars): \"3.8x\", \"~30%\", \"$4.2M\", \"16→33%\". Every value shares one size on the 40/36/32/28/24pt ladder, the largest at which the longest value fits its column on one line"),
 			"label":     StringSchema(metricListLabelMax).WithDescription("What the number measures, one line (≤60 chars)"),
 			"detail":    StringSchema(metricListDetailMax).WithDescription("Optional smaller context line under the label (≤120 chars). 3 items hold the full 120 at default sizes, 4 items about 98, 5 items about 40; with 6-7 items omit detail lines"),
-			"highlight": BooleanSchema().WithDescription("Emphasise this row with an accent-tinted band and accent bar; at most one item"),
+			"highlight": BooleanSchema().WithDescription("Emphasise this row with an accent-tinted band; at most one item"),
 		},
 		[]string{"value", "label"},
 	).WithAdditionalProperties(false)
@@ -177,7 +177,7 @@ func (m *metricList) Schema() *Schema {
 	valuesSchema := ObjectSchema(
 		map[string]*Schema{
 			"items":   ArraySchema(itemSchema, metricListMinItems, metricListMaxItems).WithDescription("3-7 metrics, top to bottom"),
-			"callout": StringSchema(metricListCalloutMax).WithDescription("Optional so-what rendered as the takeaway band under the list (≤140 chars): flush accent bar, bold dk1 text, no box; overrides.takeaway_emphasis restyles it"),
+			"callout": StringSchema(metricListCalloutMax).WithDescription("Optional so-what rendered as the takeaway band under the list (≤140 chars): bold dk1 text, no bar, no box; overrides.takeaway_emphasis restyles it"),
 		},
 		[]string{"items"},
 	).WithAdditionalProperties(false)

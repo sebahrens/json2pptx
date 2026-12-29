@@ -13,9 +13,9 @@ a diagram, not a text grid, for data-driven or topologically complex graphics.
 - **Validate:** `validate_pattern` (MCP) or `json2pptx patterns validate <name> <values.json>` (CLI) checks values and fit. Pass `theme_template` (MCP) or `--template` + `--templates-dir` (CLI) for the intended template; CLI `--json` returns the findings envelope and exits non-zero on blocking findings.
 - **See it:** `recommend_visual` with `preview: true` (TOOLS.md → Composition recipes).
 - **Expand + density pre-flight:** `expand_pattern` (MCP) or `json2pptx patterns expand` (CLI) returns `cell_budgets[]` (for a sparse slide-level pattern they describe the composed block generation renders), `capacity_warnings[]`, `density_warnings` for embedded tables over the TDR ceilings (RULES.md Rule 20) and, when all populated cells are suboptimal, `layout_suggestions[]`. `bounds_source` is `"template"` with `theme_template`, else `"default_fallback"`.
-- **Per-cell styling:** `cell_overrides` (`{"<index>": {...}}`, index meaning in each pattern's schema) accepts `accent_bar`, `font_size`, `emphasis`, `align`, `vertical_align` and `color`. Text keys restyle every paragraph of that cell's primary text (so `font_size` flattens a header/body hierarchy). Use pattern-level `overrides` for deck-consistent sizes.
+- **Per-cell styling:** `cell_overrides` (`{"<index>": {...}}`, index meaning in each pattern's schema) accepts `accent_bar` (accent outline), `font_size`, `emphasis`, `align`, `vertical_align` and `color`. Text keys restyle the whole cell (`font_size` flattens header/body; use `overrides` for consistent sizes).
 
-Apply at the slide level via the top-level `pattern` field (XOR with `shape_grid` — never both):
+Apply with the slide's `pattern` field (never with `shape_grid`):
 
 ```json
 {"layout_id": "blank-title", "pattern": {"name": "kpi-3up", "values": [
@@ -28,11 +28,11 @@ KPI `values` is a JSON **array**, one cell per metric: an object `{"big", "small
 
 Do NOT hand-roll shape grids when a named pattern exists.
 
-**Callouts.** Patterns with `supports_callout=true` accept an envelope-level `callout: {text, emphasis?, accent?}` — the takeaway band below the pattern (3pt accent bar, 14pt bold dk1 text, no box; budget two lines). `emphasis`: `bold`/`bar` (default), `italic`/`bold-italic`, `subtle`, `strong` (solid accent), `band` (dark band). KPI patterns refuse callouts (`callout_unsupported`). exec-summary `bottom_line`, metric-list `callout`, chart-insights-split `so_what`, next-steps decisions are the same band.
+**Callouts.** Patterns with `supports_callout=true` accept an envelope-level `callout: {text, emphasis?, accent?}` — the takeaway band below the pattern (14pt bold dk1, no box; two lines). `emphasis`: `bold`/`bar` (default), `italic`/`bold-italic`, `subtle`, `strong` (solid accent), `band` (dark band). KPI patterns refuse callouts (`callout_unsupported`). exec-summary `bottom_line`, metric-list `callout`, chart-insights-split `so_what`, next-steps decisions are the same band.
 
-**Accent is restrained by default.** Patterns spend at most one solid accent block, in the template's `color_roles.primary_fill`. Shapes that carry content are light accent tints, panels the lightest neutral; flows, lanes and steps are interlocking arrows. Many patterns are open by default and take an `overrides.style` (`tiles`, `tinted`, `filled`, `solid`, `lines`, …): see each `show_pattern` overrides schema. A process flow spends its one solid accent on `steps[].highlight` (at most one) or its single decision. Ask for an accent fill only where it is the slide's one emphasis.
+**Accent is restrained.** At most one solid accent block per pattern (`color_roles.primary_fill`); no edge bars on cards. Content shapes are light accent tints, panels the lightest neutral; flows are interlocking arrows. Many patterns are open by default and take an `overrides.style` (`tiles`, `tinted`, `filled`, `solid`, `lines`, …): see each `show_pattern` overrides schema. A process flow spends its one solid accent on `steps[].highlight` (at most one) or its single decision.
 
-**Chrome bands shrink row budgets.** A `takeaway` (and `source`) band takes 70–100pt off the content zone. `numbered-step-strip` stacked-box / toc rows are measured against what is left and report `BODY_TOO_LONG` when they cannot fit at 12pt: under a takeaway, keep them to labels only from five rows up, or drop the band.
+**Chrome bands shrink row budgets.** A `takeaway` (and `source`) band takes 70–100pt off the content zone. `numbered-step-strip` stacked-box / toc rows are measured against what is left and report `BODY_TOO_LONG` when they cannot fit at 12pt: under a takeaway, use labels only from five rows up, or drop it.
 
 ### Copy budgets and what happens when text does not fit
 

@@ -186,7 +186,7 @@ var fixKindRegistry = map[string]FixKindInfo{
 	"remove_outline": {
 		Kind:         "remove_outline",
 		Class:        FixClassAdvisory,
-		Guidance:     "A filled shape also carries an outline. Delete the shape's line (or set it to \"none\") and separate neighbouring filled shapes with the grid gap — 4–6pt white gutters over a neutral field — or with two neutral tints (dk1 at 4% and 8%). Keep strokes only for 0.5pt row dividers, a 1pt header underline or a 2–3pt accent bar.",
+		Guidance:     "A filled shape also carries an outline. Delete the shape's line (or set it to \"none\") and separate neighbouring filled shapes with the grid gap — 4–6pt white gutters over a neutral field — or with two neutral tints (dk1 at 4% and 8%). Keep strokes only for 0.5pt row dividers, a 1pt header underline or a whole outline on one emphasised cell.",
 		Alternatives: []string{"replace_value"},
 	},
 	"remove_field_or_switch_pattern": {

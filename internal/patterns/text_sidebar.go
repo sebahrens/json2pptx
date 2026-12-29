@@ -142,7 +142,7 @@ func (t *textSidebar) Schema() *Schema {
 		"sidebar_width_pct": NumberSchema(tsMinSidePct, tsMaxSidePct).WithDescription("Sidebar width as a percentage of the grid (default 32)").WithDefault(tsDefaultSidePct),
 		"body_size":         NumberSchema(12, 20).WithDescription("Main-column body / bullet font size in points (default 14 — 16 for short copy, stepped down to 12 for long copy; the heading is 6pt larger)"),
 		"sidebar_size":      NumberSchema(14, 40).WithDescription("Sidebar message font size in points (default 28, stepped down to 18 then 14 until the message fits)"),
-		"sidebar_style":     EnumSchema("tinted", "filled").WithDescription("tinted (default): pale accent surface with an accent top bar and dark text; filled: solid accent panel with measured light text").WithDefault("tinted"),
+		"sidebar_style":     EnumSchema("tinted", "filled").WithDescription("tinted (default): pale accent surface with dark text; filled: solid accent panel with measured light text").WithDefault("tinted"),
 	}, nil).WithAdditionalProperties(false)
 
 	return ObjectSchema(map[string]*Schema{

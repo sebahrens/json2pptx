@@ -31,10 +31,9 @@ import (
 //
 // A partner replaces "Thank you" with this. The rows share the agenda's rule
 // language (serif accent numerals, 0.5pt rules, no tiles). The decisions band
-// is the takeaway treatment: a left accent rule, bold text, no outline and no
-// tinted fill. The rule stands flush on the table's left edge — the edge the
-// row rules start on — and the band text starts TakeawayTextInsetPt to its
-// right (go-slide-creator-le9d0). Owner and date columns are dropped when no
+// is the takeaway treatment: bold text, no bar, no outline and no tinted fill,
+// on the table's left edge — the edge the row rules start on
+// (go-slide-creator-le9d0, -cpqzp). Owner and date columns are dropped when no
 // action carries one.
 
 func init() {
@@ -88,7 +87,7 @@ var nextStepsScales = [][3]float64{{scaleLeadPt, scaleSubheadPt, scaleSubheadPt}
 
 func (n *nextSteps) Name() string { return "next-steps" }
 func (n *nextSteps) Description() string {
-	return "Closing next-steps slide: 2-6 numbered action rows (action / owner / date) separated by rules, plus an optional 'Decisions requested' band with a left accent rule"
+	return "Closing next-steps slide: 2-6 numbered action rows (action / owner / date) separated by rules, plus an optional 'Decisions requested' band in bold text"
 }
 func (n *nextSteps) UseWhen() string {
 	return "The deck's closing slide: what happens next, who owns each action and by when, and the decisions the audience is asked to take; use it instead of a 'Thank you' closer"

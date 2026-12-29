@@ -216,7 +216,7 @@ func (hd *heroDetail) Schema() *Schema {
 			"label_size":      NumberSchema(6, 60).WithDescription("Font size for the label in points (default 16)"),
 			"header_size":     NumberSchema(6, 60).WithDescription("Font size for detail titles in points (default 14)"),
 			"detail_size":     NumberSchema(6, 40).WithDescription("Font size for detail body text in points (default 11)"),
-			"style":           EnumSchema("minimal", "cards").WithDescription("Visual style: minimal (default: detail text beside a thin accent rule, no fill, top-aligned titles, so the hero stays the one emphasised element) or cards (accent-filled detail cards)").WithDefault("minimal"),
+			"style":           EnumSchema("minimal", "cards").WithDescription("Visual style: minimal (default: detail text on a pale neutral panel, top-aligned titles, so the hero stays the one emphasised element) or cards (accent-filled detail cards)").WithDefault("minimal"),
 		},
 		nil,
 	).WithAdditionalProperties(false)

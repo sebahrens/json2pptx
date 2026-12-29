@@ -229,10 +229,8 @@ func TestStrategyHouse_Expand_CellOverrideAccentBar(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Expand failed: %v", err)
 	}
-	// First pillar cell already has an accent bar by default; override just confirms presence.
-	if grid.Rows[1].Cells[0].AccentBar == nil {
-		t.Error("expected first pillar to have an accent bar")
-	}
+	// The override outlines the first pillar in the accent.
+	assertOutlined(t, grid.Rows[1].Cells[0], "")
 }
 
 func TestStrategyHouse_Taxonomy(t *testing.T) {

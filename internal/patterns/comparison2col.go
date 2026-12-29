@@ -311,8 +311,8 @@ func (c *comparison2col) Schema() *Schema {
 			"body_size":        NumberSchema(6, 120).WithDescription("Font size for body text in points"),
 			"cell_accent_mode": cellAccentModeSchema(),
 			"row_fill":         StringSchema(0).WithDescription("Uniform background fill for body rows (scheme name like 'lt2' or hex like '#F5F0E8'). Omitted, open rows are unfilled and tiles are zebra-striped between two surface tints."),
-			"connectors":       BooleanSchema().WithDescription("Reserve a narrow centre gutter and draw a per-row accent connector (circle + chevron joined to both cells) so each left cell reads as leading to its right cell. In the tiles style left cells also gain a left accent stripe and right cells an accent tint. Text columns narrow to 45% each, so per-cell budgets drop to about 88% of the plain values.").WithDefault(false),
-			"style":            EnumSchema(comparisonStyles...).WithDescription("open (default: unfilled rows separated by hairline rules, headers over an accent rule) or tiles (every cell a filled tile)").WithDefault("open"),
+			"connectors":       BooleanSchema().WithDescription("Reserve a narrow centre gutter and draw a per-row accent connector (circle + chevron joined to both cells) so each left cell reads as leading to its right cell. In the tiles style right cells also gain an accent tint. Text columns narrow to 45% each, so per-cell budgets drop to about 88% of the plain values.").WithDefault(false),
+			"style":            EnumSchema(comparisonStyles...).WithDescription("open (default: unfilled rows separated by hairline rules, headers over an accent rule; a highlight_column header drops the rule under its solid band) or tiles (every cell a filled tile)").WithDefault("open"),
 			"highlight_column": EnumSchema(comparisonHighlightColumns...).WithDescription("Open style: emphasise one column — its header takes the solid accent and its rows an accent tint, the only filled area"),
 		},
 		nil,
@@ -511,6 +511,15 @@ func comparisonRuledRows(ctx ExpandContext, plan comparisonPlan, ovr *Comparison
 			h = comparisonHeaderRulePt
 			left = rule(accentFillJSON(ctx.ResolveCellAccent(baseAccent, 0, ovr.CellAccentMode)))
 			right = rule(accentFillJSON(ctx.ResolveCellAccent(baseAccent, 1, ovr.CellAccentMode)))
+			// The highlighted column has a solid header band over a tint: a
+			// rule there would be an accent strip on the tint's top edge
+			// (go-slide-creator-cpqzp).
+			switch ovr.HighlightColumn {
+			case "left":
+				left = rule(noFill)
+			case "right":
+				right = rule(noFill)
+			}
 		}
 		cells := []*jsonschema.GridCellInput{left, right}
 		if ovr.Connectors {

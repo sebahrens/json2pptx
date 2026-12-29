@@ -3275,7 +3275,7 @@ Body text in adjacent grid cells of a sibling pattern (`card-grid`, `kpi-*`, `co
 
 **Severity:** `info`
 
-A slide carrying a chart or 2×2 matrix is missing a visually-distinct takeaway / "so what" line (the engine's takeaway band: a 3pt accent bar beside bold dark text near the bottom of the slide). Without this band the audience has to derive the argument from the chart, which they rarely do correctly.
+A slide carrying a chart or 2×2 matrix is missing a visually-distinct takeaway / "so what" line (the engine's takeaway band: bold dark text near the bottom of the slide). Without this band the audience has to derive the argument from the chart, which they rarely do correctly.
 
 Engine has a parallel `takeaway_missing` (lowercase, action `review`) that fires when `slide.takeaway` is empty on chart/matrix slides; the visual-qa code catches cases where the takeaway text is present but the band is invisible (rendered with low contrast, off-slide, etc.).
 

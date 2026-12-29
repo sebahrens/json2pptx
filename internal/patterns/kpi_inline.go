@@ -62,7 +62,7 @@ type KPIInlineOverrides struct {
 	KPIOverrides
 	// Style is "open" (value and caption on the canvas between hairline
 	// dividers; the default for plain cells), "tinted" (neutral cells with
-	// dark text under a thin accent rule, like the kpi-Nup tiles; the default
+	// dark text, like the kpi-Nup tiles; the default
 	// when a cell has an icon or the bar sets semantic_accent or a
 	// non-uniform cell_accent_mode) or "solid" (every KPI a solid accent
 	// block; legacy look).
@@ -74,7 +74,7 @@ var kpiInlineStyles = []string{kpiStyleOpen, kpiStyleTinted, kpiStyleSolid}
 
 // kpiInlineOverridesSchema is the KPI overrides schema with the bar's styles.
 func kpiInlineOverridesSchema() *Schema {
-	return kpiOverridesSchema(EnumSchema(kpiInlineStyles...).WithDescription("open: value and caption on the canvas between hairline dividers, so a supporting bar does not outshout the slide. tinted: neutral cells with dark text under a thin accent rule, matching the kpi-Nup tiles. solid: every KPI a solid accent block (legacy look). Default open for plain value + caption cells, tinted when a cell has an icon or the bar sets semantic_accent or a non-uniform cell_accent_mode"))
+	return kpiOverridesSchema(EnumSchema(kpiInlineStyles...).WithDescription("open: value and caption on the canvas between hairline dividers, so a supporting bar does not outshout the slide. tinted: neutral cells with dark text and accent figures, matching the kpi-Nup tiles. solid: every KPI a solid accent block (legacy look). Default open for plain value + caption cells, tinted when a cell has an icon or the bar sets semantic_accent or a non-uniform cell_accent_mode"))
 }
 func (k *kpiInline) NewCellOverride() any { return &CellOverride{} }
 

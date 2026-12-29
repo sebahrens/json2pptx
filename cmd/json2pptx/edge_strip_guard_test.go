@@ -19,7 +19,7 @@ import (
 // (go-slide-creator-cpqzp). Cards are marked with a tonal fill, a header band
 // of real height, a whole outline, a numeral or an icon instead.
 const (
-	edgeStripMaxEMU  = int64(6 * 12700)
+	edgeStripMaxEMU  = int64(6*12700) + 1 // 6pt rules are strips too
 	edgeStripSlopEMU = int64(5 * 12700)
 )
 
@@ -28,10 +28,6 @@ type stripShape struct {
 	x, y, w, h int64
 	fill       string // fill signature; "" when not filled
 	text       bool
-}
-
-type stripXML struct {
-	Name string `xml:"nvSpPr>cNvPr"`
 }
 
 func parseStripShapes(t *testing.T, slideXML string) []stripShape {
@@ -98,19 +94,19 @@ func parseStripShapes(t *testing.T, slideXML string) []stripShape {
 	return out
 }
 
-// hairlinePt is the weight of a separator: a row or column rule, not a card
+// hairlineEMU is the weight of a separator: a row or column rule, not a card
 // decoration.
 const hairlineEMU = int64(1.25 * 12700)
 
-// headingUnderline reports a rule between an unpainted heading and the
-// unpainted body under it: an open column's underline, not a card's edge.
+// headingUnderline reports a rule between a heading (open, or its header band)
+// and the unpainted body under it: a column's divider, not a card's edge.
 func headingUnderline(shapes []stripShape, rule, body stripShape) bool {
 	if body.fill != "" {
 		return false
 	}
 	for _, o := range shapes {
 		gap := rule.y - (o.y + o.h)
-		if o.text && o.fill == "" && gap >= -edgeStripSlopEMU && gap <= edgeStripSlopEMU &&
+		if o.text && gap >= -edgeStripSlopEMU && gap <= edgeStripSlopEMU &&
 			o.x < rule.x+rule.w && rule.x < o.x+o.w {
 			return true
 		}
@@ -214,6 +210,7 @@ func stripPayloads(t *testing.T, p patterns.Pattern) []stripPayload {
 	var schema struct {
 		Properties map[string]struct {
 			Properties map[string]struct {
+				Type any   `json:"type"`
 				Enum []any `json:"enum"`
 			} `json:"properties"`
 		} `json:"properties"`
@@ -222,8 +219,17 @@ func stripPayloads(t *testing.T, p patterns.Pattern) []stripPayload {
 		t.Fatal(err)
 	}
 	overrides := schema.Properties["overrides"].Properties
-	for _, key := range []string{"style", "variant", "layout", "mode"} {
-		for _, v := range overrides[key].Enum {
+	keys := make([]string, 0, len(overrides))
+	for key := range overrides {
+		keys = append(keys, key)
+	}
+	sort.Strings(keys)
+	for _, key := range keys {
+		options := overrides[key].Enum
+		if overrides[key].Type == "boolean" {
+			options = []any{true, false}
+		}
+		for _, v := range options {
 			in := base
 			in.Overrides, _ = json.Marshal(map[string]any{key: v})
 			out = append(out, stripPayload{fmt.Sprintf("%s=%v", key, v), in})

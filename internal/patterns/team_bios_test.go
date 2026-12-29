@@ -216,12 +216,7 @@ func TestTeamBios_Expand_AppliesCellOverride(t *testing.T) {
 		t.Fatalf("Expand: %v", err)
 	}
 	textCell := grid.Rows[1].Cells[1]
-	if textCell.AccentBar == nil {
-		t.Fatal("expected accent bar on member 1's text cell")
-	}
-	if textCell.AccentBar.Position != "left" {
-		t.Errorf("accent bar position = %q, want %q", textCell.AccentBar.Position, "left")
-	}
+	assertOutlined(t, textCell, "")
 }
 
 func TestTeamBios_PostExpandWarnings_LongBio(t *testing.T) {

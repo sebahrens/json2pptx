@@ -104,7 +104,7 @@ func (k *kpiNup) Schema() *Schema {
 	return ObjectSchema(
 		map[string]*Schema{
 			"values":         ArraySchema(kpiCellSchema(kpiValueCharLimit(n), kpiComparatorMaxChars, kpiNupLabelMaxChars, kpiSubMaxChars), n, n).WithDescription(valuesDesc),
-			"overrides":      kpiOverridesSchema(EnumSchema(kpiNupStyles...).WithDescription("open: value and caption on the canvas between hairline dividers. tiles: each KPI in a tinted card under an accent rule. cards: tiles grown to fill the content area (up to a 4:5 portrait), value in the upper third, delta and comparator at the foot; plain cells only. Default open for plain value + caption cells, tiles when a cell has an icon or the row sets semantic_accent or a non-uniform cell_accent_mode")),
+			"overrides":      kpiOverridesSchema(EnumSchema(kpiNupStyles...).WithDescription("open: value and caption on the canvas between hairline dividers. tiles: each KPI in a tinted card with an accent figure. cards: tiles grown to fill the content area (up to a 4:5 portrait), value in the upper third, delta and comparator at the foot; plain cells only. Default open for plain value + caption cells, tiles when a cell has an icon or the row sets semantic_accent or a non-uniform cell_accent_mode")),
 			"cell_overrides": CellOverridesSchema("cellOverride"),
 		},
 		[]string{"values"},

@@ -262,9 +262,7 @@ func TestValueChain_Expand_CellOverrideAccentBar(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Expand failed: %v", err)
 	}
-	if grid.Rows[0].Cells[1].AccentBar == nil {
-		t.Error("expected accent bar on label cell with override")
-	}
+	assertOutlined(t, grid.Rows[0].Cells[1], "")
 }
 
 func TestValueChain_Taxonomy(t *testing.T) {

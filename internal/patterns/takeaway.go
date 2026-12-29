@@ -24,7 +24,7 @@ import (
 // The default look on every one of them (the spec of 2026-09-28):
 //
 //   - no stroke, and no fill;
-//   - a flush 3pt accent bar on the left, the full band height;
+//   - no accent bar down the edge, no fill and no stroke;
 //   - 14pt bold text in the theme's dk1 ink, 12pt from the bar, top-anchored,
 //     budgeted to two lines;
 //   - the content width, never a full bleed;
