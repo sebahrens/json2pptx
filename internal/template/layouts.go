@@ -97,6 +97,7 @@ func ParseLayouts(reader *Reader) ([]types.LayoutMetadata, error) {
 			layouts[i].BodyFont = theme.BodyFont
 		}
 	}
+	types.MarkOffDesign(layouts, theme)
 
 	slideW, slideH := ParseSlideDimensions(reader)
 	AnnotateTitleBeside(layouts, slideW, slideH)
