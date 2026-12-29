@@ -53,6 +53,10 @@ func wideCompositionHost(slide SlideInput, resolved string, layouts []types.Layo
 // content layout's body must be before a composition slide moves to it.
 const roomierHostHeightGain = 1.12
 
+// railHostRoomPct is the share of a side-rail page's content area a
+// title-above host must keep to replace it.
+const railHostRoomPct = 50
+
 // roomierCompositionHost is the layout a composition slide (pattern, compose or
 // shape_grid) lands on when the layout its canonical name resolved to leaves a
 // body frame shorter than another content layout of the same template does:
@@ -81,10 +85,12 @@ func roomierCompositionHost(slide SlideInput, resolved string, layouts []types.L
 	}
 	curW, curH := cur.RightEdge-cur.LeftMargin, cur.FooterTop-cur.TitleBottom
 	// A title in a side rail wraps a headline into a column a seventh of the
-	// slide wide: a drawn composition prefers any title-above host the template
-	// offers, whatever it costs in area, and stays on the rail only when the
-	// template has none (go-slide-creator-40rym). A slide that named its layout
-	// never reaches here.
+	// slide wide: a drawn composition takes a title-above host whenever the
+	// template has one that can hold an exhibit (railHostRoomPct of the rail
+	// page's content area), and stays on the rail only otherwise
+	// (go-slide-creator-40rym, go-slide-creator-27fuv). The rule reads the
+	// template alone, so sibling slides land on the same canvas whatever their
+	// titles. A slide that named its layout never reaches here.
 	railHost := !gridgeom.LayoutTitleAbove(curLayout, 0, 0)
 	best, bestH := resolved, int64(float64(curH)*roomierHostHeightGain)
 	bestArea := int64(0)
@@ -93,7 +99,8 @@ func roomierCompositionHost(slide SlideInput, resolved string, layouts []types.L
 		if l.ID == resolved || !plainContentHost(l) || !gridgeom.LayoutTitleAbove(l, 0, 0) ||
 			// A zone read off the title alone is wider than what side
 			// artwork leaves free (go-slide-creator-wuls3).
-			curLayout != nil && !layout.RoomyCanvas(l, curLayout.ContentAreaPt2) {
+			curLayout != nil && !railHost && !layout.RoomyCanvas(l, curLayout.ContentAreaPt2) ||
+			curLayout != nil && railHost && l.ContentAreaPt2 > 0 && l.ContentAreaPt2*100 < curLayout.ContentAreaPt2*railHostRoomPct {
 			continue
 		}
 		z := gridgeom.ContentZoneFromLayout(l, 0, 0)
@@ -102,7 +109,7 @@ func roomierCompositionHost(slide SlideInput, resolved string, layouts []types.L
 		}
 		w, h := z.RightEdge-z.LeftMargin, z.FooterTop-z.TitleBottom
 		if railHost {
-			if area := w * h; area > bestArea && gridgeom.TopTitleKeepsArea(l, curLayout, 0, 0) {
+			if area := w * h; area > bestArea {
 				best, bestArea = l.ID, area
 			}
 			continue
