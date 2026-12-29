@@ -89,9 +89,10 @@ func orgText(n *treeNode, pt float64, ink string) []textPara {
 
 // orgBox draws one node box at its place; the text is measured by the caller.
 func (c *consultingCanvas) orgBox(n *treeNode, pt float64, align string) error {
-	f, ink := treeFill("accent1", 12000, 88000), "dk1"
+	accent := c.ctx.DefaultAccent()
+	f, ink := treeFill(accent, 12000, 88000), "dk1"
 	if n.root() {
-		f, ink = visualRaw("accent1"), "lt1"
+		f, ink = visualRaw(accent), readableTextOn(c.ctx, fillTone{Color: accent}, "lt1")
 	}
 	paras := orgText(n, pt, ink)
 	for i := range paras {
