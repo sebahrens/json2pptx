@@ -169,7 +169,7 @@ func TestPullQuoteHeadshotSides(t *testing.T) {
 				switch {
 				case c.Image != nil:
 					got = append(got, "img")
-				case c.Shape != nil && c.Shape.Text == nil:
+				case c.Shape != nil && c.RowSpan == 2:
 					got = append(got, "rule")
 				default:
 					got = append(got, "quote")

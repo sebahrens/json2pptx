@@ -139,33 +139,20 @@
         {
           "col_span": 2,
           "grid": {
-            "col_gap": 0.01,
             "row_gap": 0.01,
-            "columns": [
-              0.35046728971962615,
-              99.64953271028037
-            ],
+            "columns": 1,
             "rows": [
               {
                 "min_height": 10,
                 "max_height": 10,
                 "cells": [
-                  {
-                    "col_span": 2
-                  }
+                  {}
                 ]
               },
               {
                 "min_height": 23,
                 "max_height": 23,
                 "cells": [
-                  {
-                    "shape": {
-                      "geometry": "rect",
-                      "fill": "accent1",
-                      "line": "none"
-                    }
-                  },
                   {
                     "shape": {
                       "geometry": "rect",
@@ -183,7 +170,7 @@
                         ],
                         "align": "l",
                         "vertical_align": "t",
-                        "inset_left": 12,
+                        "inset_left": 0,
                         "inset_right": 0,
                         "inset_top": 2,
                         "inset_bottom": 2
