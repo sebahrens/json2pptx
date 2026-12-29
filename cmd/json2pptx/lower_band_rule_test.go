@@ -189,7 +189,14 @@ func TestBandScaledFlowsClearTheLowerThird(t *testing.T) {
 			// asks is that the lower third is clear, so the ceiling is the
 			// rule's own limit, not the target.
 			collectGeometry(&deck, a.Layouts, a.SlideWidth, a.SlideHeight, &a.Theme, func(u slideUsage) {
-				if u.LowerBand < 0.18 || u.LowerBand >= slideLowerBandMaxFrac {
+				// value-chain carries a description panel under each step and
+				// fills the content height on purpose (go-slide-creator-v6uh9),
+				// so it is held only to the rule's ceiling.
+				floor := 0.18
+				if name == "value-chain" {
+					floor = 0
+				}
+				if u.LowerBand < floor || u.LowerBand >= slideLowerBandMaxFrac {
 					t.Errorf("%s: %s exemplar leaves %.1f%% under it, want the grown block's 20%% (at most %.0f%% where the card limit stops it)", tpl, name, 100*u.LowerBand, 100*slideLowerBandMaxFrac)
 				}
 			})
