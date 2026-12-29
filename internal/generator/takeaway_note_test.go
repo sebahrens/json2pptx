@@ -89,8 +89,8 @@ func TestBesideTakeawayBoundsAlignWithTheExhibit(t *testing.T) {
 	if got.X != frame.Takeaway.X || got.CX != frame.Takeaway.CX {
 		t.Errorf("callout x/width = %d/%d, want the side panel %d/%d", got.X, got.CX, frame.Takeaway.X, frame.Takeaway.CX)
 	}
-	if got.CY >= frame.Takeaway.CY {
-		t.Errorf("callout height %d fills the panel; it should be the text's height", got.CY)
+	if got.CY != 1200000 {
+		t.Errorf("callout height %d, want the table's 1200000", got.CY)
 	}
 	if got.Y != 1500000 {
 		t.Errorf("callout top = %d, want the table's 1500000", got.Y)

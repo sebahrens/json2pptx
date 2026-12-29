@@ -6,17 +6,18 @@ import (
 )
 
 // The side panel of a takeaway set beside the exhibit is a "what it means"
-// panel, not a tall box with a sentence in it: the lead sentence at the lead
-// size, then up to TakeawayBesideMaxSupport short support points when the
-// takeaway has several lines or sentences. It takes the height its text needs
-// (go-slide-creator-gh5tj). No schema field carries the points: a multi-line
+// panel: the lead sentence in bold, then up to TakeawayBesideMaxSupport short
+// support points when the takeaway has several lines or sentences. It spans
+// the exhibit's painted height with the text centred in it
+// (go-slide-creator-gh5tj, go-slide-creator-d4qrt). No schema field carries the points: a multi-line
 // takeaway, or one of several sentences, is the whole interface.
 const (
-	// TakeawayBesideLeadPt and TakeawayBesideSupportPt are the lead sentence's
-	// and the support points' size: the takeaway's own, as under the exhibit
-	// (go-slide-creator-kcqsd).
-	TakeawayBesideLeadPt    = TakeawaySizePt
-	TakeawayBesideSupportPt = TakeawaySizePt
+	// TakeawayBesideLeadPt is the panel's text size, lead and support points
+	// alike; a short panel steps up to TakeawayBesideLargePt, one that wraps
+	// past TakeawayBesideLargeMaxLines lines does not (go-slide-creator-d4qrt).
+	TakeawayBesideLeadPt        = 16.0
+	TakeawayBesideLargePt       = 18.0
+	TakeawayBesideLargeMaxLines = 6
 	// TakeawayBesideMaxSupport is the most support points under the lead.
 	TakeawayBesideMaxSupport = 3
 	// TakeawayBesidePadPt is the air between the panel's edges and its text.
