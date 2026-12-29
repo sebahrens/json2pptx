@@ -14,15 +14,17 @@ import (
 )
 
 // The slide takeaway is the shared takeaway component (patterns.Takeaway*,
-// go-slide-creator-7b5o6): bold text in the theme's dk1 ink, flush with the
-// column and top-anchored. No bar, no fill and no stroke
+// go-slide-creator-7b5o6): bold text in the theme's dk1 ink on a 5% neutral
+// tint, in from its edges by the same padding under the
+// exhibit and beside it (go-slide-creator-kcqsd). No bar and no stroke
 // (go-slide-creator-cpqzp).
 //
 // Its band rectangle comes from the chrome frame
 // (template.ResolveChromeFrameForTakeaway), which reserves the band the text
-// needs — one line or two — with 16pt of air above it and 12pt below it to
-// the source line or the footer. Inside that rectangle the band takes the
-// height its text needs, so it never outgrows the words.
+// needs — one line or two — as wide as the content column, with 16pt of air
+// above it and 12pt below it to the source line or the footer. Inside that
+// rectangle the band takes the height its text needs, so it never outgrows
+// the words.
 
 // takeawayFontSize is the takeaway font size in hundredths of a point.
 var takeawayFontSize = int(patterns.TakeawaySizePt * 100)
@@ -78,20 +80,22 @@ func generateTakeawayShapesInBounds(takeawayText string, firstID uint32, bounds 
 		ink = pptx.SolidFill(strings.TrimPrefix(style.InkHex, "#"))
 	}
 	pad := int64(patterns.TakeawayPadPt * k * types.EMUPerPoint)
+	side := int64(patterns.TakeawayTextInsetPt * k * types.EMUPerPoint)
+	fill := takeawayFill(style)
 	text, err := pptx.GenerateShape(pptx.ShapeOptions{
 		ID:   firstID,
 		Name: "Takeaway",
-		// The text box spans the whole band, so the band's x is the body
-		// column, as the chrome frame and portability checks expect.
+		// The slab spans the whole band, so its edges are the body column's,
+		// as the chrome frame and portability checks expect.
 		Bounds:   band,
 		Geometry: pptx.GeomRect,
-		Fill:     pptx.NoFill(),
+		Fill:     fill,
 		Line:     pptx.NoLine(),
 		TxBox:    true,
 		Text: &pptx.TextBody{
 			Wrap:   "square",
 			Anchor: "t",
-			Insets: [4]int64{0, pad, 0, pad},
+			Insets: [4]int64{side, pad, side, pad},
 			Paragraphs: []pptx.Paragraph{{
 				Align: "l",
 				Runs: []pptx.Run{{
@@ -114,20 +118,30 @@ func generateTakeawayShapesInBounds(takeawayText string, firstID uint32, bounds 
 // xfrmRE reads the offset and extent of a shape transform in slide XML.
 var xfrmRE = regexp.MustCompile(`<a:off x="(-?\d+)" y="(-?\d+)"\s*/>\s*<a:ext cx="(\d+)" cy="(\d+)"\s*/>`)
 
-// Beside the exhibit the takeaway is a "what it means" panel: a tinted slab, the lead sentence at the lead size
-// and up to three support points under it, as tall as that text needs and no
-// taller, centred on the exhibit it answers (go-slide-creator-gh5tj; the
-// layout is template.LayoutBesidePanel, which the chrome frame measures with).
+// takeawayFill is the slab behind the takeaway, below or beside the exhibit.
+func takeawayFill(style takeawayStyle) pptx.Fill {
+	tint := int(patterns.TakeawaySubtleTint * 1000)
+	if style.InkHex != "" {
+		return pptx.SolidFillWithAlpha(strings.TrimPrefix(style.InkHex, "#"), tint)
+	}
+	return pptx.SchemeFill(patterns.TakeawayInk, pptx.Alpha(tint))
+}
+
+// Beside the exhibit the takeaway is a "what it means" panel: the same tinted
+// slab, the lead sentence and up to three support points under it, as tall as
+// that text needs and no taller (go-slide-creator-gh5tj; the layout is
+// template.LayoutBesidePanel, which the chrome frame measures with), its top
+// edge on the exhibit's (go-slide-creator-kcqsd).
 
 // besideTakeawayBounds is the rectangle of a takeaway panel set beside the
 // exhibit: the frame's side panel, content-sized (the height its text needs),
-// centred on what the slide actually draws in the exhibit column. With
-// nothing measurable in the column it is centred on the content area.
+// level with the top of what the slide actually draws in the exhibit column.
+// With nothing measurable in the column it starts at the content area's top.
 func besideTakeawayBounds(slideData []byte, text string, frame template.ChromeFrame, style takeawayStyle) pptx.RectEmu {
 	panel := frame.Takeaway.Rect()
 	h := min(template.LayoutBesidePanel(text, style.FontName, panel.CX, style.k()).HeightEMU, frame.Content.CY)
 	top, bottom := frame.Content.Y, frame.Content.Bottom()
-	exTop, exBottom, found := int64(0), int64(0), false
+	exTop, found := int64(0), false
 	left, right := frame.Content.X, frame.Content.X+frame.Content.CX
 	for _, m := range xfrmRE.FindAllSubmatch(slideData, -1) {
 		x, _ := strconv.ParseInt(string(m[1]), 10, 64)
@@ -142,17 +156,12 @@ func besideTakeawayBounds(slideData []byte, text string, frame template.ChromeFr
 		if !found || y < exTop {
 			exTop = y
 		}
-		if !found || y+cy > exBottom {
-			exBottom = y + cy
-		}
 		found = true
 	}
 	if !found {
-		exTop, exBottom = top, bottom
+		exTop = top
 	}
-	exTop, exBottom = max(exTop, top), min(exBottom, bottom)
-	y := (exTop+exBottom)/2 - h/2
-	y = max(top, min(y, bottom-h))
+	y := max(top, min(exTop, bottom-h))
 	return pptx.RectEmu{X: panel.X, Y: y, CX: panel.CX, CY: h}
 }
 
@@ -161,13 +170,11 @@ func besideTakeawayBounds(slideData []byte, text string, frame template.ChromeFr
 func generateBesideTakeawayShapes(takeawayText string, firstID uint32, panel pptx.RectEmu, style takeawayStyle) string {
 	k := style.k()
 	pad := int64(patterns.TakeawayBesidePadPt * k * types.EMUPerPoint)
-	tint := int(patterns.TakeawaySubtleTint * 1000)
+	vpad := int64(patterns.TakeawayPadPt * k * types.EMUPerPoint)
 	ink := pptx.SchemeFill(patterns.TakeawayInk)
-	fill := pptx.SchemeFill(patterns.TakeawayInk, pptx.Alpha(tint))
+	fill := takeawayFill(style)
 	if style.InkHex != "" {
-		hex := strings.TrimPrefix(style.InkHex, "#")
-		ink = pptx.SolidFill(hex)
-		fill = pptx.SolidFillWithAlpha(hex, tint)
+		ink = pptx.SolidFill(strings.TrimPrefix(style.InkHex, "#"))
 	}
 	// The lead's size is the one the chrome frame measured the panel with.
 	layout := template.LayoutBesidePanel(takeawayText, style.FontName, panel.CX, k)
@@ -200,8 +207,8 @@ func generateBesideTakeawayShapes(takeawayText string, firstID uint32, panel ppt
 		TxBox:    true,
 		Text: &pptx.TextBody{
 			Wrap:       "square",
-			Anchor:     "ctr",
-			Insets:     [4]int64{pad, pad, pad, pad},
+			Anchor:     "t",
+			Insets:     [4]int64{pad, vpad, pad, vpad},
 			Paragraphs: paras,
 		},
 	})

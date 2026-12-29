@@ -3,8 +3,6 @@ package patterns
 import (
 	"regexp"
 	"strings"
-
-	"github.com/sebahrens/json2pptx/internal/tokens"
 )
 
 // The side panel of a takeaway set beside the exhibit is a "what it means"
@@ -14,19 +12,15 @@ import (
 // (go-slide-creator-gh5tj). No schema field carries the points: a multi-line
 // takeaway, or one of several sentences, is the whole interface.
 const (
-	// TakeawayBesideLeadPt and TakeawayBesideLeadSmallPt are the lead
-	// sentence's sizes: the lead step of the type scale, and the subhead step a
-	// lead that would run past TakeawayBesideLeadMaxLines steps down to.
-	TakeawayBesideLeadPt      = tokens.TypeScaleLeadPt
-	TakeawayBesideLeadSmallPt = tokens.TypeScaleSubheadPt
-	// TakeawayBesideLeadMaxLines is the longest lead at the lead size.
-	TakeawayBesideLeadMaxLines = 6
-	// TakeawayBesideSupportPt is the size of the support points.
-	TakeawayBesideSupportPt = tokens.TypeScaleBodyPt
+	// TakeawayBesideLeadPt and TakeawayBesideSupportPt are the lead sentence's
+	// and the support points' size: the takeaway's own, as under the exhibit
+	// (go-slide-creator-kcqsd).
+	TakeawayBesideLeadPt    = TakeawaySizePt
+	TakeawayBesideSupportPt = TakeawaySizePt
 	// TakeawayBesideMaxSupport is the most support points under the lead.
 	TakeawayBesideMaxSupport = 3
 	// TakeawayBesidePadPt is the air between the panel's edges and its text.
-	TakeawayBesidePadPt = 10.0
+	TakeawayBesidePadPt = TakeawayTextInsetPt
 	// TakeawayBesideIndentPt is the hanging indent of a support point.
 	TakeawayBesideIndentPt = 10.0
 	// TakeawayBesideLeadGapPt and TakeawayBesidePointGapPt are the space after

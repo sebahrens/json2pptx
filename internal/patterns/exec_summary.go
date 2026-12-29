@@ -248,7 +248,7 @@ func (e *execSummary) Schema() *Schema {
 	valuesSchema := ObjectSchema(
 		map[string]*Schema{
 			"points":      ArraySchema(pointSchema, execSummaryMinPoints, execSummaryMaxPoints).WithDescription("3-5 key messages, most important first"),
-			"bottom_line": StringSchema(execSummaryBottomLineMax).WithDescription("Optional recommendation / ask rendered as the takeaway band under the points (bold dk1 text, no bar, no box); about 102 readable characters with 4-5 points"),
+			"bottom_line": StringSchema(execSummaryBottomLineMax).WithDescription("Optional recommendation / ask rendered as the takeaway band under the points (bold dk1 text on a 5% tint, no bar); about 102 readable characters with 4-5 points"),
 		},
 		[]string{"points"},
 	).WithAdditionalProperties(false)
@@ -391,7 +391,7 @@ func (e *execSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 
 	if bottomPt > 0 {
 		// The ask is the shared takeaway component: a bold text,
-		// bold dk1 text, no box, no outline (go-slide-creator-7b5o6).
+		// bold dk1 text on a 5% tint, no outline (go-slide-creator-7b5o6).
 		rows = append(rows, TakeawayRows(ctx, execSummaryTakeaway(vals.BottomLine, baseAccent, ovr.TakeawayEmphasis, lay.bottomSize, lay.leadSize), len(cols), areaW, lay.rowGapPt)...)
 	}
 
@@ -516,8 +516,8 @@ const execSummaryStackGapPt = 4.0
 // layoutExecSummary returns the column split and the largest type step whose
 // natural height fits the content area (never below the 12pt readability
 // floor). Explicit header_size / body_size overrides pin the scale. The bottom
-// line is set at the lead step (execSummaryBottomPt) and only gives way to the
-// 14pt takeaway size when the summary fits no other way.
+// line is set at the takeaway's size, like every other takeaway
+// (go-slide-creator-kcqsd).
 func layoutExecSummary(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSummaryOverrides) ([]float64, execSummaryLayout) {
 	numbered := ovr.Numbered == nil || *ovr.Numbered
 	cols := execSummaryColumnsFor(ctx, vals, numbered, execSummaryHasSupport(vals) && !execSummaryStacked(vals))
@@ -525,17 +525,10 @@ func layoutExecSummary(ctx ExpandContext, vals *ExecSummaryValues, ovr *ExecSumm
 		sizeExecSummaryMarkerColumn(ctx, vals, ovr, cols)
 	}
 	var lay execSummaryLayout
-	// The support keeps the 14pt subhead step before the bottom line keeps its
-	// 18pt: a short band under readable detail beats a large band over 12pt
-	// detail on a short content area (go-slide-creator-7fn58). Only the pass
-	// that allows any support size may fail the summary.
-	attempts := []struct{ bottomPt, minSupportPt float64 }{
-		{execSummaryBottomPt, scaleSubheadPt}, {TakeawaySizePt, scaleSubheadPt},
-		{execSummaryBottomPt, 0}, {TakeawaySizePt, 0},
-	}
-	for _, at := range attempts {
+	// Only the pass that allows any support size may fail the summary.
+	for _, minSupportPt := range []float64{scaleSubheadPt, 0} {
 		var ok bool
-		lay, ok = layoutExecSummarySized(ctx, vals, ovr, cols, numbered, at.bottomPt, at.minSupportPt)
+		lay, ok = layoutExecSummarySized(ctx, vals, ovr, cols, numbered, TakeawaySizePt, minSupportPt)
 		if ok {
 			break
 		}
@@ -613,9 +606,8 @@ func (l execSummaryLayout) evenRows(areaH float64) execSummaryLayout {
 	return even
 }
 
-// execSummaryBottomPt is the bottom line's size: a prominent band, never
-// under the 16pt the review asked for (go-slide-creator-8n3ai).
-const execSummaryBottomPt = scaleLeadPt
+// execSummaryBottomPt is the bottom line's size: the takeaway's.
+const execSummaryBottomPt = TakeawaySizePt
 
 // execSummaryFeatured are the type steps above the ladder, lead / support,
 // largest first: the lead is the message of the slide. Three points set it
@@ -884,10 +876,6 @@ func execSummaryColumnsAt(numbered, support bool, leadPct float64) []float64 {
 // regular where the leads are bold (go-slide-creator-hlzxw).
 func execSummaryTakeaway(bottomLine, accent, emphasis string, size, leadSize float64) TakeawaySpec {
 	size = math.Min(size, leadSize)
-	if emphasis == "" {
-		// A band, not a hairline: the 5% tint behind the ask.
-		emphasis = TakeawayEmphasisSubtle
-	}
 	return TakeawaySpec{Text: pptx.ConvertMarkdownEmphasis(bottomLine), Accent: accent, Emphasis: emphasis, SizePt: size, Regular: leadSize <= scaleLeadPt}
 }
 

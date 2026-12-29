@@ -175,8 +175,8 @@ func TestExecSummary_ExpandStructure(t *testing.T) {
 		t.Fatalf("bottom line should be a takeaway sub-grid spanning all columns, got %+v", bottom)
 	}
 	band := bottom.Grid.Rows[len(bottom.Grid.Rows)-1]
-	// The bottom line is a prominent band (go-slide-creator-8n3ai): a 5% tint
-	// behind the text, bold dk1 at 16pt or more.
+	// The bottom line is the shared takeaway (go-slide-creator-kcqsd): a 5%
+	// tint behind bold text at the takeaway size.
 	if len(band.Cells) != 1 || band.Cells[0].Shape == nil || string(band.Cells[0].Shape.Fill) == `"none"` {
 		t.Fatalf("bottom line cells = %+v, want one tinted text cell", band.Cells)
 	}
@@ -184,8 +184,8 @@ func TestExecSummary_ExpandStructure(t *testing.T) {
 	if err := json.Unmarshal(band.Cells[0].Shape.Text, &bottomText); err != nil {
 		t.Fatal(err)
 	}
-	if bp := bottomText.Paragraphs[0]; bp.Content != vals.BottomLine || !bp.Bold || bp.Size < 16 {
-		t.Errorf("bottom line paragraph = %+v, want %q bold at 16pt or more", bp, vals.BottomLine)
+	if bp := bottomText.Paragraphs[0]; bp.Content != vals.BottomLine || !bp.Bold || bp.Size != TakeawaySizePt {
+		t.Errorf("bottom line paragraph = %+v, want %q bold at the takeaway size", bp, vals.BottomLine)
 	}
 	// takeaway_emphasis "band": one filled cell of this grid spanning every
 	// column (go-slide-creator-3a1rm).

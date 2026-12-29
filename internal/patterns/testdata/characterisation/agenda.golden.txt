@@ -44,7 +44,7 @@ values.items/bogus-enum	decode: json: cannot unmarshal string into Go struct fie
 values.items/repeat-1	validate=VE {"pattern":"agenda","path":"items","code":"min_items","message":"agenda: items must contain at least 2 items, got 1","fix":{"kind":"add_items","params":{"min_items":2,"path":"items"}}} src="" authored=false
 values.items/repeat-2	validate=ok expand=grid 328ea303dfd842fb warnings=[]
 values.items/repeat-3	validate=ok expand=grid ad6833f33f610681 warnings=[]
-values.items/repeat-5	validate=ok expand=grid 7806113a71e60148 warnings=[]
+values.items/repeat-5	validate=ok expand=grid 3b90f771f9d50f27 warnings=[]
 values.items/repeat-7	validate=ok expand=grid 1bb56cfad0c59f0f warnings=[]
 values.items/repeat-9	validate=ok expand=grid d583b59fa31741c9 warnings=[]
 values.items/repeat-13	validate=VE {"pattern":"agenda","path":"items","code":"max_items","message":"agenda: items must contain at most 10 items, got 13","fix":{"kind":"reduce_items","params":{"max_items":10,"path":"items"}}} src="" authored=false

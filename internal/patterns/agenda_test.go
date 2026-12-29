@@ -66,7 +66,7 @@ func agendaCellPara(t *testing.T, text json.RawMessage) agendaTestPara {
 }
 
 // TestAgendaRuleBasedStyle pins design review C5 (go-slide-creator-r3gsw):
-// 28pt accent serif numerals, 14pt items, 0.5pt rules between rows, no
+// 28pt accent serif numerals, 18pt items where the rows have room, 0.5pt rules between rows, no
 // filled tiles.
 func TestAgendaRuleBasedStyle(t *testing.T) {
 	grid, err := (&agenda{}).Expand(ExpandContext{}, &AgendaValues{Items: []string{"Intro", "Analysis", "Decision"}}, nil, nil)
@@ -93,7 +93,7 @@ func TestAgendaRuleBasedStyle(t *testing.T) {
 			t.Errorf("row %d numeral = %+v, want 28pt +mj-lt accent1", i, num)
 		}
 		title := agendaCellPara(t, row.Cells[1].Shape.Text)
-		// Three items are a short agenda: promoted to the lead step.
+		// The items take the lead step: their rows have room.
 		if title.Size != scaleLeadPt || title.Bold || title.Color != "dk1" || title.Alpha != 0 {
 			t.Errorf("row %d item = %+v, want plain 18pt dk1", i, title)
 		}

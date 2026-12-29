@@ -166,7 +166,7 @@ const (
 const takeawayWrapSlack = 0.96
 
 // TakeawayTextHeightEMU is the height lines lines of 14pt bold takeaway text
-// take with the band's text insets: 23pt for one line, 40pt for two. It is
+// take with the band's text insets: 31pt for one line, 48pt for two. It is
 // what the generator draws inside the reserved band.
 func TakeawayTextHeightEMU(lines int) int64 {
 	return TakeawayTextHeightEMUAt(lines, 1)
@@ -192,45 +192,30 @@ func takeawayFrameScale(slideWidth, slideHeight int64) float64 {
 	return shapegrid.FrameScaleFor(slideWidth, slideHeight, 0)
 }
 
-// takeawayLineEMU is the height one more line of takeaway text takes: 14pt
-// at 1.2 line spacing, to the whole point.
-var takeawayLineEMU = int64(math.Ceil(patterns.TakeawaySizePt*1.2)) * types.EMUPerPoint
-
 // TakeawayBandHeightEMU is the height the frame reserves for a takeaway of
-// lines lines on a slide slideHeight tall. Two lines (the band's maximum,
-// patterns.TakeawayMaxLines) take 7.5% of the slide height — 40.5pt on a
-// 7.5in slide, the band every takeaway had before go-slide-creator-me53q; one
-// line takes one line less, 23.5pt.
+// lines lines (at most patterns.TakeawayMaxLines): what its tinted slab takes
+// (TakeawayTextHeightEMU).
 func TakeawayBandHeightEMU(lines int, slideHeight int64) int64 {
 	return takeawayBandHeightEMUAt(lines, slideHeight, 1)
 }
 
-// takeawayBandHeightEMUAt is TakeawayBandHeightEMU with the line the one-line
-// band gives up set at frame scale k.
-func takeawayBandHeightEMUAt(lines int, slideHeight int64, k float64) int64 {
-	if slideHeight <= 0 {
-		slideHeight = chromeDefaultSlideHeight
-	}
-	two := max(slideHeight*750/10000, 300000)
-	if lines >= patterns.TakeawayMaxLines {
-		return two
-	}
-	if k > 0 && k != 1 {
-		return two - int64(math.Ceil(patterns.TakeawaySizePt*1.2*k))*types.EMUPerPoint
-	}
-	return two - takeawayLineEMU
+// takeawayBandHeightEMUAt is TakeawayBandHeightEMU at frame scale k.
+func takeawayBandHeightEMUAt(lines int, _ int64, k float64) int64 {
+	return TakeawayTextHeightEMUAt(min(max(lines, 1), patterns.TakeawayMaxLines), k)
 }
 
 // TakeawayTextWidthEMU is the width the takeaway text wraps at in a band
-// bandWidth wide: the whole band.
+// bandWidth wide: the band less its side insets.
 func TakeawayTextWidthEMU(bandWidth int64) int64 {
 	return TakeawayTextWidthEMUAt(bandWidth, 1)
 }
 
-// TakeawayTextWidthEMUAt is TakeawayTextWidthEMU at frame scale k. The band
-// has no edge decoration, so the text takes its whole width.
+// TakeawayTextWidthEMUAt is TakeawayTextWidthEMU at frame scale k.
 func TakeawayTextWidthEMUAt(bandWidth int64, k float64) int64 {
-	return bandWidth
+	if k <= 0 {
+		k = 1
+	}
+	return max(bandWidth-int64(2*patterns.TakeawayTextInsetPt*k*float64(types.EMUPerPoint)), 1)
 }
 
 // TakeawayLines returns how many lines text needs as a 14pt bold takeaway in

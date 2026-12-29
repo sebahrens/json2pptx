@@ -276,8 +276,8 @@ type Row struct {
 	Connector *ConnectorSpec // Optional connector between adjacent cells in this row
 	// Rule draws a full-width hairline (RowRulePt, dk1 at 30%) in the middle
 	// of the gap "above" or "below" the row, or "both"; RowRuleSides instead
-	// draws vertical rules left and right of every column of the row. It takes
-	// no height: rows keep their place and their index.
+	// draws solid vertical rules (SideRulePt, tx2) left and right of every
+	// column of the row. It takes no height: rows keep their place and their index.
 	Rule string
 	// Band, when set, is the fill (a colour string or a {color, ...} object)
 	// of a rectangle as wide as the grid and as tall as the row, drawn behind
@@ -288,6 +288,9 @@ type Row struct {
 
 // RowRulePt is the thickness of a row rule.
 const RowRulePt = 0.75
+
+// SideRulePt is the thickness of a side rule (RowRuleSides).
+const SideRulePt = 1.5
 
 // RowRuleSides is the Row.Rule that frames the row's columns with vertical
 // rules (the panel row under a row of chevrons).
@@ -626,6 +629,7 @@ type ResolvedConnector struct {
 // ResolvedAccentBar is a decorative accent bar shape attached to a cell.
 type ResolvedAccentBar struct {
 	Decorative bool           // Structural rule; excluded from content/ink accounting.
+	SideRule   bool           // A panel border of a "sides" row (RowRuleSides).
 	Bounds     pptx.RectEmu   // Position and size of the bar
 	ID         uint32         // Unique shape ID
 	Spec       *AccentBarSpec // Accent bar styling

@@ -1822,7 +1822,7 @@ The band **does not fit** when the stack would climb into the title, or — on l
 
 At render time the same code is also emitted when slide content (a chart, table, picture or text placeholder with its own frame, as on a native layout) occupies the strip a band would take (go-slide-creator-x7mws). Each band first moves to the nearest strip of its own columns that no slide content occupies; only when there is none is it skipped, with `chrome_band_no_fit` at `/slides/N/takeaway` or `/slides/N/source` and a render warning, so a band is never drawn across a chart's bars or a tile's labels. A strip between two content rows counts only when it holds the band plus 0.15in of clearance from the content on each side (go-slide-creator-k24hn): a gap as tall as the band would butt it against the captions above and below, so the band goes below the lowest content or is skipped; the finding's message names the content the band would have covered at its template position. The fix is a layout with a free strip (a body column), or folding the takeaway into the title.
 
-The resolved frame per layout (content area, takeaway band, source band, footer top, `fits`) is visible up front in `examine_template`'s `layouts[].profile_geometry`. It is the frame of a slide with a one-line takeaway and a source line: the takeaway band is reserved by the takeaway's measured line count (23.5pt for one line on a 7.5in slide, 40.5pt for one that wraps; go-slide-creator-me53q), so a slide whose takeaway wraps has 17pt less content height than `profile_geometry` shows, and `chrome_band_no_fit` is judged on the band the slide's own takeaway needs.
+The resolved frame per layout (content area, takeaway band, source band, footer top, `fits`) is visible up front in `examine_template`'s `layouts[].profile_geometry`. It is the frame of a slide with a one-line takeaway and a source line: the takeaway band is reserved by the takeaway's measured line count (31pt for one line, 48pt for one that wraps; go-slide-creator-me53q), so a slide whose takeaway wraps has 17pt less content height than `profile_geometry` shows, and `chrome_band_no_fit` is judged on the band the slide's own takeaway needs.
 
 ### `takeaway_missing`
 
@@ -1844,7 +1844,7 @@ Triggers when **all** of the following hold:
 
 The verb test is biased toward false negatives: a title with a verb the check does not know keeps its nudge, which is the old behaviour, while a wrong suppression silently removes the signal.
 
-It never blocks generation, but it fails `score_deck`'s quality gate (reason `N chart/matrix slide(s) missing takeaway (require_takeaway_on_charts)`) while `require_takeaway_on_charts` is true, the default. Add a one-sentence `takeaway` to the slide; it renders as the takeaway band — a flush 3pt accent bar beside 14pt bold `dk1` text, no fill, no outline — in the layout-derived band above the footer placeholders, above the source note row, with 16pt of air above and 12pt below (see `chrome_band_no_fit`).
+It never blocks generation, but it fails `score_deck`'s quality gate (reason `N chart/matrix slide(s) missing takeaway (require_takeaway_on_charts)`) while `require_takeaway_on_charts` is true, the default. Add a one-sentence `takeaway` to the slide; it renders as the takeaway band — 14pt bold `dk1` text on a 5% neutral tint, no bar, no outline — in the layout-derived band above the footer placeholders, above the source note row, with 16pt of air above and 12pt below (see `chrome_band_no_fit`).
 
 ```json
 {

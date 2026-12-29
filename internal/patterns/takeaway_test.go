@@ -10,31 +10,31 @@ import (
 )
 
 // assertTakeawayBand checks one band row against the shared takeaway spec
-// (go-slide-creator-7b5o6): a flush accent bar cell, then an unfilled,
-// unstroked text cell carrying wantText in 14pt-class bold dk1 ink,
-// top-anchored and inset 12pt from the bar.
+// (go-slide-creator-7b5o6, go-slide-creator-kcqsd): one unstroked text cell on
+// the 5% neutral tint, no bar, carrying wantText in 14pt bold dk1 ink,
+// top-anchored and inset from the slab's edges.
 func assertTakeawayBand(t *testing.T, band jsonschema.GridRowInput, wantText string) {
 	t.Helper()
 	if len(band.Cells) != 1 {
 		t.Fatalf("takeaway band cells = %d, want the text alone (no accent bar)", len(band.Cells))
 	}
 	text := band.Cells[0]
-	if text.Shape == nil || string(text.Shape.Fill) != `"none"` || string(text.Shape.Line) != `"none"` || text.AccentBar != nil {
-		t.Fatalf("text cell = %+v, want no fill, no stroke and no bar", text.Shape)
+	if text.Shape == nil || !strings.Contains(string(text.Shape.Fill), `"alpha":5`) || string(text.Shape.Line) != `"none"` || text.AccentBar != nil {
+		t.Fatalf("text cell = %+v, want the 5%% tint, no stroke and no bar", text.Shape)
 	}
 	var txt textBox
 	if err := json.Unmarshal(text.Shape.Text, &txt); err != nil {
 		t.Fatal(err)
 	}
 	p := txt.Paragraphs[0]
-	if p.Content != wantText || !p.Bold || p.Color != TakeawayInk || p.Size < 12 {
+	if strings.ReplaceAll(p.Content, "\u00a0", " ") != wantText || !p.Bold || p.Color != TakeawayInk || p.Size != TakeawaySizePt {
 		t.Errorf("takeaway paragraph = %+v, want %q bold %s", p, wantText, TakeawayInk)
 	}
 	if txt.VerticalAlign != "t" {
 		t.Errorf("vertical_align = %q, want top-anchored", txt.VerticalAlign)
 	}
-	if txt.InsetLeft == nil || *txt.InsetLeft != 0 {
-		t.Errorf("inset_left = %v, want 0 (flush with the column)", txt.InsetLeft)
+	if txt.InsetLeft == nil || *txt.InsetLeft != TakeawayTextInsetPt || txt.InsetTop == nil || *txt.InsetTop != TakeawayPadPt {
+		t.Errorf("insets = %v / %v, want %v / %v", txt.InsetLeft, txt.InsetTop, TakeawayTextInsetPt, TakeawayPadPt)
 	}
 }
 
@@ -96,8 +96,8 @@ func TestTakeawayRows_Band(t *testing.T) {
 	if rows := TakeawayRows(ctx, spec, 1, 800, 8); len(rows) != 1 {
 		t.Errorf("rows at an 8pt host gap = %d, want the band alone", len(rows))
 	}
-	// The default, which "bar" names, is the nested-grid row with the accent
-	// bar: no fill behind the text.
+	// The default, which "bar" names, is the nested-grid row: the tinted
+	// slab.
 	for _, e := range []string{TakeawayEmphasisNone, TakeawayEmphasisBar} {
 		rows := TakeawayRows(ctx, TakeawaySpec{Text: "x", Emphasis: e}, 1, 800, 8)
 		if len(rows) != 1 || rows[0].Cells[0].Grid == nil {
