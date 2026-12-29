@@ -9,6 +9,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/gridgeom"
 	"github.com/sebahrens/json2pptx/internal/layout"
+	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -220,6 +221,12 @@ func BindDefaultNativeLayoutsFit(result *CompileResult, input *deckinput.Present
 		}
 		drawn = append(drawn, i)
 	}
+	// Rows of quotes alone do not choose the deck's drawn page: unmoved, they
+	// take the content page, whose title sits with the deck's other content
+	// titles (go-slide-creator-kfmgb).
+	if !slices.ContainsFunc(drawn, func(i int) bool { return !isQuoteRowSlide(&input.Slides[i]) }) {
+		return moved
+	}
 	// The template's own content pages go before the canvas that leads the
 	// looks; with none, the canvas look is the best ranked page.
 	cands := slices.Clone(looks)
@@ -240,6 +247,11 @@ func BindDefaultNativeLayoutsFit(result *CompileResult, input *deckinput.Present
 		moved++
 	}
 	return moved
+}
+
+// isQuoteRowSlide reports a slide drawing one row of quotes.
+func isQuoteRowSlide(sl *deckinput.SlideInput) bool {
+	return sl.Pattern != nil && patterns.IsQuoteRow(sl.Pattern.Name, sl.Pattern.Values)
 }
 
 // deckPage is the page the deck's drawn slides share and the slides it holds.

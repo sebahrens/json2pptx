@@ -422,6 +422,9 @@ func resolveSlideCanonicalLayout(slide *SlideInput, layouts []types.LayoutMetada
 		if requested == "content" {
 			resolved = wideCompositionHost(*slide, resolved, layouts)
 		}
+		if requested == "blank-title" {
+			resolved = quoteRowHost(*slide, resolved, layouts)
+		}
 		if requested == "content" || requested == "blank-title" {
 			resolved = roomierCompositionHost(*slide, resolved, layouts)
 		}
