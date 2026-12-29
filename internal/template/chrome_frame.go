@@ -405,6 +405,11 @@ func ResolveChromeFrameLines(layout, reference *types.LayoutMetadata, slideWidth
 // takeaway and source above a tiled band in the lower half of the page.
 func resolveChromeFrame(layout, reference *types.LayoutMetadata, slideWidth, slideHeight int64, takeawayLines int, hasSource, aboveBands bool) ChromeFrame {
 	hasTakeaway := takeawayLines > 0
+	// The layout whose artwork the frame keeps clear of.
+	decorLayout := layout
+	if decorLayout == nil {
+		decorLayout = reference
+	}
 	w, h := slideWidth, slideHeight
 	if w <= 0 {
 		w = chromeDefaultSlideWidth
@@ -459,11 +464,7 @@ func resolveChromeFrame(layout, reference *types.LayoutMetadata, slideWidth, sli
 	}
 	top, bottom = reserveDisclosureChromeBand(layout, h, gap, top, bottom)
 	if aboveBands {
-		decor := layout
-		if decor == nil {
-			decor = reference
-		}
-		_, bottom = ClearTiledBands(decor, top, bottom, w, h)
+		_, bottom = ClearTiledBands(decorLayout, top, bottom, w, h)
 	}
 	// The takeaway band keeps at least 12pt to the source line / footer below
 	// it and 16pt of air above it (go-slide-creator-7b5o6); the 0.7%-of-height
@@ -492,10 +493,6 @@ func resolveChromeFrame(layout, reference *types.LayoutMetadata, slideWidth, sli
 	// reserved as chrome. Narrow rules and large background panels do not
 	// consume a whole column. The same horizontal reservation applies to the
 	// content and to both optional bands.
-	decorLayout := layout
-	if decorLayout == nil {
-		decorLayout = reference
-	}
 	top, y = ClearTiledBands(decorLayout, top, y, w, h)
 	bareLeft, bareRight := left, right
 	left, right = excludeSideDecor(decorLayout, left, right, top, y, w, h)
@@ -512,11 +509,7 @@ func resolveChromeFrame(layout, reference *types.LayoutMetadata, slideWidth, sli
 	if hasSource {
 		frame.Source.X, frame.Source.CX = left, right-left
 	}
-	if y < top {
-		frame.Content = ChromeRect{X: left, Y: top, CX: right - left, CY: 0}
-	} else {
-		frame.Content = ChromeRect{X: left, Y: top, CX: right - left, CY: y - top}
-	}
+	frame.Content = ChromeRect{X: left, Y: top, CX: right - left, CY: max(y-top, 0)}
 	carveArtFree(&frame, decorLayout, w, h)
 	frame.TitleArt = titleArtMarks(decorLayout, w, h)
 	if hasSource {

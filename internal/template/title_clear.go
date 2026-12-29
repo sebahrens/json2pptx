@@ -25,7 +25,18 @@ func TitleClearBounds(layout *types.LayoutMetadata, b types.BoundingBox) types.B
 	if layout == nil || b.Width <= 0 || b.Height <= 0 || layout.SlideWidth <= 0 || layout.SlideHeight <= 0 {
 		return b
 	}
-	top, bottom := b.Y, b.Y+b.Height
+	top, bottom := titleClearEdges(layout, b)
+	if h := bottom - top; h < titleClearMinEMU || h*2 < b.Height || (top == b.Y && bottom == b.Y+b.Height) {
+		return b
+	}
+	b.Y, b.Height = top, bottom-top
+	return b
+}
+
+// titleClearEdges is the top and bottom of b pulled in past the artwork that
+// intrudes on it.
+func titleClearEdges(layout *types.LayoutMetadata, b types.BoundingBox) (top, bottom int64) {
+	top, bottom = b.Y, b.Y+b.Height
 	midLeft, midRight := b.X+b.Width/4, b.X+b.Width*3/4
 	for _, d := range layout.DecorRegions {
 		if d.Width <= 0 || d.Height <= 0 {
@@ -47,9 +58,5 @@ func TitleClearBounds(layout *types.LayoutMetadata, b types.BoundingBox) types.B
 			bottom = min(bottom, d.Y)
 		}
 	}
-	if h := bottom - top; h < titleClearMinEMU || h*2 < b.Height || (top == b.Y && bottom == b.Y+b.Height) {
-		return b
-	}
-	b.Y, b.Height = top, bottom-top
-	return b
+	return top, bottom
 }

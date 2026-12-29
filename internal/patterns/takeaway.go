@@ -241,7 +241,6 @@ func TakeawayRows(ctx ExpandContext, s TakeawaySpec, colSpan int, cellWidthPt, h
 // decoration.
 func TakeawayGrid(ctx ExpandContext, s TakeawaySpec, bandWidthPt, spacerPt, bandPt float64) *jsonschema.ShapeGridInput {
 	s = takeawayUnorphaned(ctx, s, bandWidthPt)
-	bandWidthPt = math.Max(bandWidthPt, takeawayMinBandWidth)
 	if s.band() {
 		return takeawayBandGrid(ctx, s, spacerPt, bandPt)
 	}

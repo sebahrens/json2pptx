@@ -495,7 +495,7 @@ func expandDualOrgBands(ctx ExpandContext, v *DualOrgLadderValues, ovr *DualOrgL
 		pairs, fitPt = make([][2]*jsonschema.GridCellInput, len(v.Rows)), 0
 		for i, row := range v.Rows {
 			cellOvr, _ := cellOverrides[i+1].(*CellOverride)
-			pairs[i] = dualOrgBandPair(ctx, row, band, [2]string{accentA, accentB}, [2]float64{nameSize, titleSize}, padPt, colW, cellOvr)
+			pairs[i] = dualOrgBandPair(ctx, row, band, [2]string{accentA, accentB}, [2]float64{nameSize, titleSize}, padPt, cellOvr)
 			for _, c := range pairs[i] {
 				fitPt = math.Max(fitPt, writtenFitHeightPt(fonts, c.Shape.Text, colW, 0))
 			}
@@ -541,7 +541,7 @@ func expandDualOrgBands(ctx ExpandContext, v *DualOrgLadderValues, ovr *DualOrgL
 // band, or the accent tint with an accent edge for the highlighted pair.
 // accents are [accent_a, accent_b], sizes [name, title]; padPt is the text's
 // top / bottom margin.
-func dualOrgBandPair(ctx ExpandContext, row DualOrgLadderRow, band fillTone, accents [2]string, sizes [2]float64, padPt, colW float64, cellOvr *CellOverride) [2]*jsonschema.GridCellInput {
+func dualOrgBandPair(ctx ExpandContext, row DualOrgLadderRow, band fillTone, accents [2]string, sizes [2]float64, padPt float64, cellOvr *CellOverride) [2]*jsonschema.GridCellInput {
 	tone := band
 	if row.Highlight {
 		tone = inactiveTintTone(accents[0])

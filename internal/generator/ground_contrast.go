@@ -87,13 +87,8 @@ func (ctx *singlePassContext) judgeTextOnGround(slide *slideXML, spec SlideSpec,
 			if ctx.profile == nil {
 				continue
 			}
-			if layout := ctx.profile.Layout(spec.LayoutID); layout != nil {
-				for _, m := range layout.Placeholders {
-					if m.ID == shape.NonVisualProperties.ConnectionNonVisual.Name {
-						b = m.Bounds
-						break
-					}
-				}
+			if own, ok := layoutPlaceholderFrame(ctx.profile.Layout(spec.LayoutID), shape.NonVisualProperties.ConnectionNonVisual.Name); ok {
+				b = own
 			}
 		}
 		tone, ok := ground.Under(b.X, b.Y, b.Width, b.Height)
@@ -115,6 +110,19 @@ func (ctx *singlePassContext) judgeTextOnGround(slide *slideXML, spec SlideSpec,
 		ctx.pictureInk[slideNum][i] = &inkRegion{imageRegion: imageRegion{Mean: tone.Color, DarkLum: tone.Dark, LightLum: tone.Light}, templateOwn: true}
 	}
 	return grounded
+}
+
+// layoutPlaceholderFrame is the frame of layout's placeholder with the given ID.
+func layoutPlaceholderFrame(layout *types.LayoutMetadata, id string) (types.BoundingBox, bool) {
+	if layout == nil {
+		return types.BoundingBox{}, false
+	}
+	for _, m := range layout.Placeholders {
+		if m.ID == id {
+			return m.Bounds, true
+		}
+	}
+	return types.BoundingBox{}, false
 }
 
 // fixGridTextOnGround repairs the text of unfilled grid cells whose ground is

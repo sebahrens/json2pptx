@@ -438,12 +438,12 @@ func (h *horizontalBarCallouts) Expand(ctx ExpandContext, values, overrides any,
 			// One note for the whole chart, set on the first row below.
 			rows[i] = jsonschema.GridRowInput{Cells: []*jsonschema.GridCellInput{barCell}}
 			if i == 0 {
-				rows[i].Cells = append(rows[i].Cells, hbcSparseNoteCell(vals.Bars, calloutSize, baseAccent, n))
+				rows[i].Cells = append(rows[i].Cells, hbcSparseNoteCell(vals.Bars, calloutSize, n))
 			}
 			continue
 		}
 
-		calloutCell := hbcRowCalloutCell(bar.Callout, calloutSize, accent, cellOverrides[i], textOvr)
+		calloutCell := hbcRowCalloutCell(bar.Callout, calloutSize, cellOverrides[i], textOvr)
 		rows[i] = jsonschema.GridRowInput{
 			Cells: []*jsonschema.GridCellInput{barCell, calloutCell},
 		}
@@ -469,7 +469,7 @@ func (h *horizontalBarCallouts) Expand(ctx ExpandContext, values, overrides any,
 // an insight to bind to. It is on by default; only an explicit accent_bar:false in
 // cell_overrides suppresses it for that row — any other override (font_size,
 // color, …) keeps it (go-slide-creator-s1uvj.37).
-func hbcRowCalloutCell(callout string, calloutSize float64, accent string, cellOverride any, textOvr *CellOverride) *jsonschema.GridCellInput {
+func hbcRowCalloutCell(callout string, calloutSize float64, cellOverride any, textOvr *CellOverride) *jsonschema.GridCellInput {
 	cell := buildHorizontalBarCalloutCell(callout, calloutSize)
 	applyCellTextOverride(cell, textOvr)
 	if strings.TrimSpace(callout) != "" && hbcAccentBarEnabled(cellOverride) {
@@ -601,7 +601,7 @@ func hbcCalloutCount(bars []HorizontalBarCalloutsBar) int {
 // hbcSparseNoteCell is the one note that holds a sparse bar chart's callouts:
 // each is a paragraph led by its bar's bold label, the cell spans every row
 // and the text is centred on the chart.
-func hbcSparseNoteCell(bars []HorizontalBarCalloutsBar, calloutSize float64, accent string, rows int) *jsonschema.GridCellInput {
+func hbcSparseNoteCell(bars []HorizontalBarCalloutsBar, calloutSize float64, rows int) *jsonschema.GridCellInput {
 	var paras []string
 	for _, b := range bars {
 		if c := strings.TrimSpace(b.Callout); c != "" {

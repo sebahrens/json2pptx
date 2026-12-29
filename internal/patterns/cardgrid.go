@@ -729,15 +729,9 @@ func (c *cardGrid) growTiles(ctx ExpandContext, vals *CardGridValues, ovr *CardG
 	}
 	for _, sc := range scales {
 		grid := build(sc[0], sc[1])
-		need := 0.0
-		for i, row := range grid.Rows {
-			if row.MaxHeight <= 0 {
-				return nil
-			}
-			need += row.MaxHeight
-			if i > 0 {
-				need += grid.Gap
-			}
+		need, fixed := fixedRowsHeightPt(grid)
+		if !fixed {
+			return nil
 		}
 		if need <= areaH*cardGridTileGrowFillFrac && cardGridWordsFit(ctx, vals, columns, sc[0], sc[1]) && (headingsBroken || !c.openLinesTight(ctx, vals, columns, sc[0], sc[1])) {
 			// The composition policy may still scale a sparse grid's rows
@@ -759,6 +753,22 @@ func (c *cardGrid) growTiles(ctx ExpandContext, vals *CardGridValues, ovr *CardG
 		}
 	}
 	return nil
+}
+
+// fixedRowsHeightPt is the height of grid's rows with the gaps between them;
+// false when a row has no fixed height.
+func fixedRowsHeightPt(grid *jsonschema.ShapeGridInput) (float64, bool) {
+	need := 0.0
+	for i, row := range grid.Rows {
+		if row.MaxHeight <= 0 {
+			return 0, false
+		}
+		need += row.MaxHeight
+		if i > 0 {
+			need += grid.Gap
+		}
+	}
+	return need, true
 }
 
 // cardGridNameOnly reports whether no card carries a body, an icon or a

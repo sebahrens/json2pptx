@@ -113,6 +113,20 @@ func ParseLayouts(reader *Reader) ([]types.LayoutMetadata, error) {
 	return layouts, nil
 }
 
+// layoutMasterPart is the path and content of the master a layout names; the
+// content is nil when the part cannot be read.
+func layoutMasterPart(reader *Reader, layoutID string) (string, []byte) {
+	masterPath, _, err := resolveLayoutRelationships(reader, layoutID)
+	if err != nil || masterPath == "" {
+		return "", nil
+	}
+	data, err := reader.ReadFile(masterPath)
+	if err != nil {
+		return masterPath, nil
+	}
+	return masterPath, data
+}
+
 // parseLayoutFile parses a single slideLayout XML file.
 // masterResolver is used to resolve placeholder transforms inherited from slide masters.
 // fontResolver is used to resolve placeholder fonts inherited from slide masters.
@@ -149,14 +163,7 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 
 	// The slide master's clrMap is the base scheme-slot mapping a layout's
 	// clrMapOvr overrides (go-slide-creator-xuqbu).
-	var masterData []byte
-	var masterPartPath string
-	if masterPath, _, relErr := resolveLayoutRelationships(reader, layoutID); relErr == nil && masterPath != "" {
-		masterPartPath = masterPath
-		if md, readErr := reader.ReadFile(masterPath); readErr == nil {
-			masterData = md
-		}
-	}
+	masterPartPath, masterData := layoutMasterPart(reader, layoutID)
 	colorMap := EffectiveColorMap(data, masterData)
 
 	// Extract placeholders from shape tree with master position and font fallback

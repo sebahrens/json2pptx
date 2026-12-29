@@ -596,15 +596,13 @@ func (ctx *singlePassContext) populateTextInSlide(slide *slideXML, content []Con
 			warnings = append(warnings, warning)
 			continue
 		}
-		if item.Type == ContentSectionTitle && isTitleShape(shape) {
-			ctx.moveDividerTitleOutOfRail(shape, item, layoutID)
-		}
+		ctx.moveDividerTitleOutOfRail(shape, item, layoutID)
 		shape.masterBullets = ctx.masterBulletsForLayout(layoutID)
 		if err := populateShapeText(shape, item, masterBulletLevel, ctx.themeForLayout(layoutID).bodyFont, autofitOpts...); err != nil {
 			warnings = append(warnings, err.Error())
 		} else {
 			sizeFoldedSubtitle(shape, item.subtitleFrom, ctx.slideFrameScale())
-			if item.Type == ContentText && item.VerticalAlign == "" && shape.NonVisualProperties.NvPr.Placeholder != nil && shape.NonVisualProperties.NvPr.Placeholder.Type == "title" {
+			if anchorsTitleTop(shape, item) {
 				ctx.anchorContentTitleTop(shape, layoutID)
 			}
 		}
@@ -616,9 +614,18 @@ func (ctx *singlePassContext) populateTextInSlide(slide *slideXML, content []Con
 	return warnings
 }
 
+// anchorsTitleTop reports a plain content title without an authored anchor.
+func anchorsTitleTop(shape *shapeXML, item ContentItem) bool {
+	ph := shape.NonVisualProperties.NvPr.Placeholder
+	return item.Type == ContentText && item.VerticalAlign == "" && ph != nil && ph.Type == "title"
+}
+
 // moveDividerTitleOutOfRail gives a divider title whose rail box would break a
 // word the box RailDividerTitleBox finds for it.
 func (ctx *singlePassContext) moveDividerTitleOutOfRail(shape *shapeXML, item ContentItem, layoutID string) {
+	if item.Type != ContentSectionTitle || !isTitleShape(shape) {
+		return
+	}
 	text, ok := item.Value.(string)
 	t := shape.ShapeProperties.Transform
 	if !ok || t == nil || ctx.profile == nil {

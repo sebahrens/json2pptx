@@ -147,84 +147,120 @@ func chromaOf(c svggen.Color) int {
 	return int(max(c.R, c.G, c.B)) - int(min(c.R, c.G, c.B))
 }
 
-// inkOpenGround rewrites the open-ground text and rules of one slide in one
-// ink. templateSlot is the theme slot tx1 maps to; bounds names the frame of a
-// placeholder that inherits its own. ink is nil when nothing on the slide sits
-// on the open ground.
-func inkOpenGround(slideData []byte, ground *template.Ground, colors []types.ThemeColor, colorMap map[string]string, templateSlot string, bounds func(string) (bandRect, bool)) ([]byte, []ContrastSwap, *svggen.Color) {
-	shapes := openShapeRE.FindAll(slideData, -1)
-	type surface struct {
-		r     bandRect
-		shape []byte // nil for a picture
+// openSurface is something drawn on the slide that later shapes can sit on.
+type openSurface struct {
+	r     bandRect
+	shape []byte // nil for a picture
+}
+
+// openSurfaceUnder is the ground tone of a box at r as seen through the fills
+// behind it, and whether a picture covers that ground.
+func openSurfaceUnder(surfaces []openSurface, r bandRect, tone svggen.Color, colors []types.ThemeColor) (bg svggen.Color, covered bool) {
+	bg = tone
+	for _, under := range surfaces {
+		if !under.r.contains(r.x+r.cx/2, r.y+r.cy/2) {
+			continue
+		}
+		if under.shape == nil {
+			return bg, true
+		}
+		bg = openThroughFill(under.shape, bg, colors)
 	}
-	var surfaces []surface
-	var boxes []openBox
-	var rules []openBox
+	return bg, false
+}
+
+// openThroughFill is bg with shape's own fill blended over it.
+func openThroughFill(shape []byte, bg svggen.Color, colors []types.ThemeColor) svggen.Color {
+	if hex := extractShapeFillHex(shape, colors, canvasOf(bg.Hex())); hex != "" {
+		if c, err := svggen.ParseColor(hex); err == nil {
+			return c
+		}
+	}
+	return bg
+}
+
+// openShapeFrame is the frame of a shape, its placeholder's own when it
+// inherits one and holds text.
+func openShapeFrame(s string, text bool, bounds func(string) (bandRect, bool)) (bandRect, bool) {
+	r, placed := parseBandRect(bandXfrmRE, s)
+	if !placed && text && strings.Contains(s, "<p:ph") {
+		if m := openNameRE.FindStringSubmatch(s); m != nil {
+			return bounds(m[1])
+		}
+	}
+	return r, placed
+}
+
+// openShapes sorts a slide's shapes into the text and outlined boxes and the
+// rules that stand on the open ground.
+func openShapes(shapes [][]byte, ground *template.Ground, colors []types.ThemeColor, bounds func(string) (bandRect, bool)) (boxes, rules []openBox) {
+	var surfaces []openSurface
 	for i, shape := range shapes {
 		s := string(shape)
-		r, placed := parseBandRect(bandXfrmRE, s)
 		isPic := strings.HasPrefix(s, "<p:pic>")
-		ph := strings.Contains(s, "<p:ph")
 		text := !isPic && shapeXMLHasText(shape)
-		if !placed && ph && text {
-			if m := openNameRE.FindStringSubmatch(s); m != nil {
-				r, placed = bounds(m[1])
-			}
-		}
+		r, placed := openShapeFrame(s, text, bounds)
 		if !placed {
 			continue
 		}
 		if isPic {
-			surfaces = append(surfaces, surface{r: r})
+			surfaces = append(surfaces, openSurface{r: r})
 			continue
 		}
-		tone, ok := ground.Under(r.x, r.y, r.cx, r.cy)
 		rule := !text && min(r.cx, r.cy) <= ruleMaxEMU
-		if ok && (text || rule || strings.Contains(s, "<a:ln")) {
-			// The ground as seen through the fills behind the box and its own.
-			bg := tone.Color
-			covered := false
-			through := func(fill []byte) {
-				if hex := extractShapeFillHex(fill, colors, canvasOf(bg.Hex())); hex != "" {
-					if c, err := svggen.ParseColor(hex); err == nil {
-						bg = c
-					}
-				}
-			}
-			for _, under := range surfaces {
-				if !under.r.contains(r.x+r.cx/2, r.y+r.cy/2) {
-					continue
-				}
-				if under.shape == nil {
-					covered = true
-					break
-				}
-				through(under.shape)
-			}
-			if !rule {
-				through(shape)
-			}
-			open := !covered && contrastOfLuminances(bg.Luminance(), tone.Color.Luminance()) <= surfaceRatio
-			switch {
-			case !open || openSkipped(s):
-			case rule:
-				rules = append(rules, openBox{shape: i, tone: tone.Color, darkest: tone.Dark, lightest: tone.Light})
-			default:
-				box := openBox{shape: i, tone: tone.Color, darkest: tone.Dark, lightest: tone.Light}
-				if text {
-					box.area = float64(r.cx) * float64(r.cy)
-				}
+		if box, ok := openBoxAt(i, shape, r, rule, text, surfaces, ground, colors); ok {
+			if rule {
+				rules = append(rules, box)
+			} else {
 				boxes = append(boxes, box)
 			}
 		}
 		if !rule && extractShapeFillHex(shape, colors, canvasOf("#000000")) != "" {
-			surfaces = append(surfaces, surface{r: r, shape: shape})
+			surfaces = append(surfaces, openSurface{r: r, shape: shape})
 		}
 	}
+	return boxes, rules
+}
 
+// openBoxAt is shape i as a box on the open ground; false when it carries no
+// ink, is the template's chrome, or stands on something else.
+func openBoxAt(i int, shape []byte, r bandRect, rule, text bool, surfaces []openSurface, ground *template.Ground, colors []types.ThemeColor) (openBox, bool) {
+	s := string(shape)
+	tone, ok := ground.Under(r.x, r.y, r.cx, r.cy)
+	if !ok || !text && !rule && !strings.Contains(s, "<a:ln") {
+		return openBox{}, false
+	}
+	bg, covered := openSurfaceUnder(surfaces, r, tone.Color, colors)
+	if !rule {
+		bg = openThroughFill(shape, bg, colors)
+	}
+	if covered || contrastOfLuminances(bg.Luminance(), tone.Color.Luminance()) > surfaceRatio || openSkipped(s) {
+		return openBox{}, false
+	}
+	box := openBox{shape: i, tone: tone.Color, darkest: tone.Dark, lightest: tone.Light}
+	if text {
+		box.area = float64(r.cx) * float64(r.cy)
+	}
+	return box, true
+}
+
+// openInker repaints open-ground text and rules in one ink.
+type openInker struct {
+	ink      svggen.Color
+	slot     string
+	light    bool
+	colors   []types.ThemeColor
+	colorMap map[string]string
+	swaps    []ContrastSwap
+}
+
+// newOpenInker picks the ink: the template's own, or the opposite one when the
+// template's fails under more than half of the text. ok is false when there is
+// no text on the open ground.
+func newOpenInker(boxes []openBox, templateSlot string, colors []types.ThemeColor, colorMap map[string]string) (inker *openInker, ok bool) {
 	templateInk, err := svggen.ParseColor(resolveSchemeColorToHex(templateSlot, colors))
 	if err != nil {
-		return slideData, nil, nil
+		return nil, false
 	}
 	var total, fails float64
 	for _, b := range boxes {
@@ -234,7 +270,7 @@ func inkOpenGround(slideData []byte, ground *template.Ground, colors []types.The
 		}
 	}
 	if total == 0 {
-		return slideData, nil, nil
+		return nil, false
 	}
 	ink, slot := templateInk, templateSlot
 	if fails*2 > total {
@@ -246,65 +282,80 @@ func inkOpenGround(slideData []byte, ground *template.Ground, colors []types.The
 			ink, slot = c, other
 		}
 	}
-	light := ink.Luminance() > 0.4
+	return &openInker{ink: ink, slot: slot, light: ink.Luminance() > 0.4, colors: colors, colorMap: colorMap}, true
+}
 
-	var swaps []ContrastSwap
-	// repaint replaces each colour in frag that does not stay on tone.
-	repaint := func(frag string, b openBox, rule bool) string {
-		tone := b.tone
-		return openInkRE.ReplaceAllStringFunc(frag, func(match string) string {
-			m := openInkRE.FindStringSubmatch(match)
-			hex := "#" + m[3]
-			if m[2] == "schemeClr" {
-				hex = resolveSchemeColorMapped(m[3], colorMap, colors)
-				hex = applyShapeFillModifiers(hex, []byte(match), colors, canvasOf(tone.Hex()))
-			}
-			c, err := svggen.ParseColor(hex)
-			// A rule follows the ink only when it is drawn in a text colour.
-			if err != nil || rule && !strings.HasPrefix(m[3], "dk") && !strings.HasPrefix(m[3], "tx") {
-				return match
-			}
-			neutral := chromaOf(c) <= neutralChroma || m[3] == "dk1" || m[3] == "lt1"
-			ratio := c.ContrastWith(tone)
-			switch {
-			case neutral && (c.Luminance() > 0.4) == light && (ratio >= openInkBar || math.Abs(c.Luminance()-ink.Luminance()) < 0.05):
-				return match
-			case !neutral && min(contrastOfLuminances(c.Luminance(), b.darkest), contrastOfLuminances(c.Luminance(), b.lightest)) >= openInkBar:
-				return match
-			}
-			swaps = append(swaps, ContrastSwap{
-				OriginalColor: c.Hex(), ReplacedColor: ink.Hex(), BackgroundColor: tone.Hex(),
-				RatioBefore: math.Round(ratio*100) / 100, RatioAfter: math.Round(ink.ContrastWith(tone)*100) / 100,
+// keeps reports whether colour c, authored as name, stays as it is on box b.
+func (k *openInker) keeps(c svggen.Color, name string, b openBox) bool {
+	if chromaOf(c) <= neutralChroma || name == "dk1" || name == "lt1" {
+		return (c.Luminance() > 0.4) == k.light && (c.ContrastWith(b.tone) >= openInkBar || math.Abs(c.Luminance()-k.ink.Luminance()) < 0.05)
+	}
+	return min(contrastOfLuminances(c.Luminance(), b.darkest), contrastOfLuminances(c.Luminance(), b.lightest)) >= openInkBar
+}
+
+// repaint replaces each colour in frag that does not stay on b's tone.
+func (k *openInker) repaint(frag string, b openBox, rule bool) string {
+	return openInkRE.ReplaceAllStringFunc(frag, func(match string) string {
+		m := openInkRE.FindStringSubmatch(match)
+		hex := "#" + m[3]
+		if m[2] == "schemeClr" {
+			hex = resolveSchemeColorMapped(m[3], k.colorMap, k.colors)
+			hex = applyShapeFillModifiers(hex, []byte(match), k.colors, canvasOf(b.tone.Hex()))
+		}
+		c, err := svggen.ParseColor(hex)
+		// A rule follows the ink only when it is drawn in a text colour.
+		if err != nil || rule && !strings.HasPrefix(m[3], "dk") && !strings.HasPrefix(m[3], "tx") {
+			return match
+		}
+		if k.keeps(c, m[3], b) {
+			return match
+		}
+		k.swaps = append(k.swaps, ContrastSwap{
+			OriginalColor: c.Hex(), ReplacedColor: k.ink.Hex(), BackgroundColor: b.tone.Hex(),
+			RatioBefore: math.Round(c.ContrastWith(b.tone)*100) / 100, RatioAfter: math.Round(k.ink.ContrastWith(b.tone)*100) / 100,
+		})
+		return "<a:" + m[1] + `><a:schemeClr val="` + k.slot + `"/></a:` + m[1] + ">"
+	})
+}
+
+// box repaints a box's outline and text.
+func (k *openInker) box(s string, b openBox) string {
+	if i := strings.Index(s, "<p:spPr"); i >= 0 {
+		if j := strings.Index(s, "</p:spPr>"); j > i {
+			lines := openLineRE.ReplaceAllStringFunc(s[i:j], func(ln string) string {
+				if strings.Contains(ln, "<a:alpha ") {
+					return ln // a faint separator is meant to be faint
+				}
+				return k.repaint(ln, b, false)
 			})
-			return "<a:" + m[1] + `><a:schemeClr val="` + slot + `"/></a:` + m[1] + ">"
-		})
+			s = s[:i] + lines + s[j:]
+		}
 	}
-	line := func(s string, b openBox) string {
-		return openLineRE.ReplaceAllStringFunc(s, func(ln string) string {
-			if strings.Contains(ln, "<a:alpha ") {
-				return ln // a faint separator is meant to be faint
-			}
-			return repaint(ln, b, false)
-		})
+	if i := strings.Index(s, "<p:txBody>"); i >= 0 {
+		s = s[:i] + k.repaint(s[i:], b, false)
 	}
+	return s
+}
 
+// inkOpenGround rewrites the open-ground text and rules of one slide in one
+// ink. templateSlot is the theme slot tx1 maps to; bounds names the frame of a
+// placeholder that inherits its own. ink is nil when nothing on the slide sits
+// on the open ground.
+func inkOpenGround(slideData []byte, ground *template.Ground, colors []types.ThemeColor, colorMap map[string]string, templateSlot string, bounds func(string) (bandRect, bool)) ([]byte, []ContrastSwap, *svggen.Color) {
+	shapes := openShapeRE.FindAll(slideData, -1)
+	boxes, rules := openShapes(shapes, ground, colors, bounds)
+	inker, ok := newOpenInker(boxes, templateSlot, colors, colorMap)
+	if !ok {
+		return slideData, nil, nil
+	}
 	edited := map[int]string{}
 	for _, b := range boxes {
-		s := string(shapes[b.shape])
-		if i := strings.Index(s, "<p:spPr"); i >= 0 {
-			if j := strings.Index(s, "</p:spPr>"); j > i {
-				s = s[:i] + line(s[i:j], b) + s[j:]
-			}
-		}
-		if i := strings.Index(s, "<p:txBody>"); i >= 0 {
-			s = s[:i] + repaint(s[i:], b, false)
-		}
-		edited[b.shape] = s
+		edited[b.shape] = inker.box(string(shapes[b.shape]), b)
 	}
 	for _, b := range rules {
 		s := string(shapes[b.shape])
 		if !strings.Contains(s, "<a:alpha ") {
-			s = repaint(s, b, true)
+			s = inker.repaint(s, b, true)
 		}
 		edited[b.shape] = s
 	}
@@ -316,7 +367,7 @@ func inkOpenGround(slideData []byte, ground *template.Ground, colors []types.The
 		}
 		return shape
 	})
-	return out, swaps, &ink
+	return out, inker.swaps, &inker.ink
 }
 
 var openNameRE = regexp.MustCompile(`<p:cNvPr\b[^>]*\bname="([^"]*)"`)

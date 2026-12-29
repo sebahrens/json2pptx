@@ -825,6 +825,17 @@ func DefaultStrokes() *Strokes {
 // StyleGuide from StyleSpec
 // =============================================================================
 
+// parseColors parses hexes, skipping the ones that are not colours.
+func parseColors(hexes []string) []Color {
+	colors := make([]Color, 0, len(hexes))
+	for _, hex := range hexes {
+		if c, err := ParseColor(hex); err == nil {
+			colors = append(colors, c)
+		}
+	}
+	return colors
+}
+
 // StyleGuideFromSpec creates a StyleGuide from a StyleSpec.
 func StyleGuideFromSpec(spec StyleSpec) *StyleGuide {
 	guide := DefaultStyleGuide()
@@ -843,13 +854,7 @@ func StyleGuideFromSpec(spec StyleSpec) *StyleGuide {
 		if spec.Palette.Name != "" {
 			guide.Palette = GetPaletteByName(spec.Palette.Name)
 		} else if len(spec.Palette.Colors) > 0 {
-			colors := make([]Color, 0, len(spec.Palette.Colors))
-			for _, hex := range spec.Palette.Colors {
-				if c, err := ParseColor(hex); err == nil {
-					colors = append(colors, c)
-				}
-			}
-			if len(colors) > 0 {
+			if colors := parseColors(spec.Palette.Colors); len(colors) > 0 {
 				guide.Palette = CustomPalette(colors)
 			}
 		}
@@ -886,13 +891,7 @@ func StyleGuideFromSpec(spec StyleSpec) *StyleGuide {
 
 	// Handle DataPalette — override accent ordering for chart series
 	if len(spec.DataPalette) > 0 {
-		colors := make([]Color, 0, len(spec.DataPalette))
-		for _, hex := range spec.DataPalette {
-			if c, err := ParseColor(hex); err == nil {
-				colors = append(colors, c)
-			}
-		}
-		if len(colors) > 0 {
+		if colors := parseColors(spec.DataPalette); len(colors) > 0 {
 			applyDataPalette(guide.Palette, colors)
 			guide.Palette.SeriesFixed = spec.DataPaletteFixed
 		}
