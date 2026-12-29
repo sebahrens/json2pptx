@@ -79,7 +79,7 @@ func (bc *BarChart) drawHorizontal(data ChartData) error {
 	}
 	b := bc.builder
 	style := b.StyleGuide()
-	colors := seriesHighlightColors(style.Palette, resolveColors(bc.config.Colors, style, len(data.Series)), data)
+	colors := seriesHighlightColors(emphasisPalette(style.Palette, bc.config.Colors), resolveColors(bc.config.Colors, style, len(data.Series)), data)
 	b.CheckChartCapacity(len(data.Series), len(data.Categories))
 	bc.config.ResolveValueFormatter(chartDataValues(data), true)
 	// A zoomed axis (authored y_min above zero) keeps its value axis so the

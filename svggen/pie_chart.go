@@ -115,7 +115,8 @@ func (pc *PieChart) Draw(data ChartData) error {
 	// totalled, measured or drawn, and report what was dropped.
 	colors := resolveColors(pc.config.Colors, style, len(values))
 	if data.HighlightSet {
-		colors = pieHighlightColors(style.Palette, colors[0], len(values), data.Highlight)
+		palette := emphasisPalette(style.Palette, pc.config.Colors)
+		colors = pieHighlightColors(palette, palette.EmphasisOr(colors[0]), len(values), data.Highlight)
 	}
 	values, labels, colors, exploded := pc.excludeNegativeSlices(values, labels, colors)
 

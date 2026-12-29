@@ -80,9 +80,9 @@ func exhibitKey(req *svggen.RequestEnvelope, formats []string) (string, bool) {
 	h := sha256.New()
 	h.Write(body)
 	s := req.Style
-	fmt.Fprintf(h, "\n%s|%q|%v|%v|%v|%v|%v|%v|%v", strings.Join(formats, ","), s.ViewingMode,
+	fmt.Fprintf(h, "\n%s|%q|%v|%v|%v|%v|%v|%v|%v|%s", strings.Join(formats, ","), s.ViewingMode,
 		s.PlacementWidthPt, s.PlacementHeightPt, s.MinReadablePt, s.DataPaletteFixed,
-		s.DataPaletteSwapped, s.DataPaletteSwapDistance, s.ShowValuesSet)
+		s.DataPaletteSwapped, s.DataPaletteSwapDistance, s.ShowValuesSet, s.HighlightColor)
 	return hex.EncodeToString(h.Sum(nil)), true
 }
 

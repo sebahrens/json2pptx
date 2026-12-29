@@ -81,12 +81,27 @@ func seriesHighlightColors(p *Palette, colors []Color, data ChartData) []Color {
 	for i := range data.Series {
 		if seriesHighlighted(data, i) {
 			out[i] = colors[k%len(colors)]
+			// The first emphasised series takes the deck's highlight colour.
+			if k == 0 && data.Series[i].Color == nil {
+				out[i] = p.EmphasisOr(out[i])
+			}
 			k++
 			continue
 		}
 		out[i] = neutral
 	}
 	return out
+}
+
+// emphasisPalette is p, or p without its deck highlight when the chart carries
+// its own colours: an authored palette is never overridden.
+func emphasisPalette(p *Palette, authored []Color) *Palette {
+	if len(authored) == 0 || p == nil {
+		return p
+	}
+	cp := p.Clone()
+	cp.Highlight = Color{}
+	return cp
 }
 
 // seriesLabelColors are the direct-label inks: a highlighted series' own

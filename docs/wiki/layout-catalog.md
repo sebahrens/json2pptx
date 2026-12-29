@@ -397,7 +397,7 @@ Charts render as native SVG with a PNG fallback. Author them in a
 | Component of a whole | `pie`, `donut` (≤6 slices; `group_small_below_pct` folds the tail), `treemap` | `{categories, values}` |
 | Correlation | `scatter`, `bubble` | `{points[{x, y, size, label}]}` |
 | A walk between totals | `waterfall` | `{points[{label, value, type: total \| increase \| decrease \| subtotal}]}`; totals checked to 0.5% |
-| Stages, funnels, gauges | `funnel` (`steps`), `gauge` (`bullet` style), `radar` | per type; funnel `data.highlight` takes stage names or zero-based indices: selected stages use accent1, the rest neutral; see `chart_capabilities` |
+| Stages, funnels, gauges | `funnel` (`steps`), `gauge` (`bullet` style), `radar` | per type; funnel `data.highlight` takes stage names or zero-based indices: selected stages use the primary fill, the rest neutral; see `chart_capabilities` |
 | Variable-width composition, mixed bar/line, mirrored bars | `mekko_chart`, `combo_chart`, `butterfly_chart` | [Consulting chart contracts](consulting-visual-additions.md#three-chart-contracts); labels remain at 12pt or refuse. |
 
 Grouped bars stagger close value labels and bold highlighted values. Series

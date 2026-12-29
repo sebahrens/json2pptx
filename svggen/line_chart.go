@@ -156,7 +156,7 @@ func (lc *LineChart) Draw(data ChartData) error {
 	b := lc.builder
 	style := b.StyleGuide()
 	colors := resolveColors(lc.config.Colors, style, len(data.Series))
-	colors = seriesHighlightColors(style.Palette, colors, data)
+	colors = seriesHighlightColors(emphasisPalette(style.Palette, lc.config.Colors), colors, data)
 
 	b.CheckChartCapacity(len(data.Series), len(data.Categories))
 

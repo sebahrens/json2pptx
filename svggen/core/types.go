@@ -218,6 +218,13 @@ type StyleSpec struct {
 	// it for hue distance. Internal — set by the PPTX generator.
 	DataPaletteFixed bool `json:"-" yaml:"-"`
 
+	// HighlightColor ("#RRGGBB") is the fill of a chart's one emphasised
+	// element (data.highlight, a waterfall's increases): the template's
+	// primary fill, so a chart and the patterns of one deck emphasise in one
+	// colour (go-slide-creator-2dy9q). Empty keeps the first series colour.
+	// Internal — set by the PPTX generator.
+	HighlightColor string `json:"-" yaml:"-"`
+
 	// DataPaletteSwapped is set by the PPTX generator when it replaced a
 	// declared DataPalette with the accent series palette because two neighbouring series
 	// colours differ by less than MinSeriesDeltaE; DataPaletteSwapDistance holds

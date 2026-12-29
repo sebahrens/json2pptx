@@ -3,6 +3,7 @@ package patterns
 import (
 	"encoding/json"
 	"github.com/sebahrens/json2pptx/internal/types"
+	"math"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
@@ -117,18 +118,34 @@ func walkCanvasGrid(ctx ExpandContext, page svggen.Color, grid *jsonschema.Shape
 	}
 }
 
+// saturatedChroma is the RGB channel spread from which a theme dark is a vivid
+// colour (poi-key02's #0070C0) and not a page tone a panel can be built from.
+const saturatedChroma = 96
+
 // darkSurface is a lighter step of the page: step is the fraction of white
-// mixed into it. With a measured page it is that page's hex; otherwise the
-// slot the master's bg2 (else bg1) maps to, named directly (dk2 / dk1) because
-// the writer and the contrast pass resolve a slot name without the colour map,
-// with the step as a luminance offset.
+// mixed into it, so a panel is tone-on-tone with the ground it sits on. With a
+// measured page (a solid background, or the tones of a gradient / picture) it
+// is a step of that colour, in hex. Otherwise it is the slot the master's bg2
+// (else bg1) maps to, named directly (dk2 / dk1) because the writer and the
+// contrast pass resolve a slot name without the colour map, with the step as a
+// luminance offset. A saturated bg2 is not a surface: there the panel is a
+// translucent white, which steps whatever ground is under it without adding a
+// colour (go-slide-creator-2dy9q).
 func (c ExpandContext) darkSurface(page svggen.Color, step float64) fillTone {
-	if _, ok := c.canvasTone(); ok {
+	_, measured := c.canvasTone()
+	if !measured {
+		y0, y1 := c.contentSpan()
+		_, measured = bandsPage(c.CanvasBands, y0, y1)
+	}
+	if measured {
 		return fillTone{Color: applyLinearMix(page, 1-step, svggen.Color{R: 255, G: 255, B: 255, A: 1}).Hex()}
 	}
 	slot := c.Theme.ColorMap["bg1"]
 	if bg2 := c.Theme.ColorMap["bg2"]; bg2 != "" {
 		if col, ok := resolveThemeColor(c, bg2); ok && col.Luminance() < canvasDarkLuminance {
+			if chroma(col) > saturatedChroma {
+				return fillTone{Color: "lt1", Alpha: math.Round(step * 100)}
+			}
 			slot = bg2
 		}
 	}
@@ -146,6 +163,9 @@ func canvasShape(ctx ExpandContext, page svggen.Color, shape *jsonschema.ShapeSp
 			return
 		}
 		repl, replaced := darkReplacement(ctx, page, tone, eff)
+		if !replaced && len(shape.Text) > 0 {
+			repl, replaced = quietStructure(ctx, page, tone)
+		}
 		if !replaced && len(shape.Text) == 0 && inkFill(tone) {
 			// A rule or marker drawn in the page's own ink.
 			tone.Color = "lt1"
@@ -157,7 +177,7 @@ func canvasShape(ctx ExpandContext, page svggen.Color, shape *jsonschema.ShapeSp
 			return
 		}
 		shape.Fill = repl.fillJSON()
-		if e, ok := effectiveFillColor(ctx, repl); ok {
+		if e, ok := pageFillColor(ctx, page, repl); ok {
 			eff = e
 		} else if c, ok := resolveThemeColor(ctx, repl.Color); ok {
 			eff = c
@@ -228,6 +248,39 @@ func darkReplacement(ctx ExpandContext, page svggen.Color, tone fillTone, eff sv
 		}
 	}
 	return tone, false
+}
+
+// pageFillColor is effectiveFillColor for a surface on a dark page: a
+// translucent panel composites over the page, not over white paper.
+func pageFillColor(ctx ExpandContext, page svggen.Color, tone fillTone) (svggen.Color, bool) {
+	if tone.Alpha > 0 && tone.Alpha < 100 {
+		c, ok := resolveThemeColor(ctx, tone.Color)
+		if !ok {
+			return svggen.Color{}, false
+		}
+		// Alpha composites in sRGB, as the renderers do it.
+		a := tone.Alpha / 100
+		mix := func(under, over uint8) uint8 { return uint8(math.Round(float64(under)*(1-a) + float64(over)*a)) }
+		return svggen.Color{R: mix(page.R, c.R), G: mix(page.G, c.G), B: mix(page.B, c.B), A: 1}, true
+	}
+	return effectiveFillColor(ctx, tone)
+}
+
+// quietStructure replaces a structural dk2 / lt2 panel that carries text when
+// that theme slot is a saturated colour: on a dark page it is a slab of an
+// accent the exhibit does not mean, so it becomes a stronger step of the page
+// (go-slide-creator-2dy9q). Accent fills and quiet dark slots are kept.
+func quietStructure(ctx ExpandContext, page svggen.Color, tone fillTone) (fillTone, bool) {
+	switch tone.Color {
+	case "dk2", "tx2", "lt2", "bg2":
+	default:
+		return tone, false
+	}
+	base, ok := resolveThemeColor(ctx, tone.Color)
+	if !ok || chroma(base) <= saturatedChroma {
+		return tone, false
+	}
+	return ctx.darkSurface(page, 0.16), true
 }
 
 // inkFill reports whether tone is the dark ink (dk1 / dk2) itself, unmodified

@@ -15,6 +15,7 @@ func TestExhibitKeyCoversHiddenStyleFields(t *testing.T) {
 	covered := map[string]bool{
 		"ViewingMode": true, "PlacementWidthPt": true, "PlacementHeightPt": true, "MinReadablePt": true,
 		"DataPaletteFixed": true, "DataPaletteSwapped": true, "DataPaletteSwapDistance": true, "ShowValuesSet": true,
+		"HighlightColor": true,
 	}
 	typ := reflect.TypeOf(svggen.StyleSpec{})
 	for i := 0; i < typ.NumField(); i++ {

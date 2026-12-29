@@ -293,7 +293,7 @@ func (fc *FunnelChart) Draw(data FunnelData) error {
 	style := b.StyleGuide()
 	colors := fc.getColors(style, len(data.Points))
 	if data.HighlightSet {
-		colors, _ = barHighlightColors(style.Palette, style.Palette.Accent1, len(data.Points), data.Highlight)
+		colors, _ = barHighlightColors(style.Palette, style.Palette.EmphasisOr(style.Palette.Accent1), len(data.Points), data.Highlight)
 	}
 
 	// Calculate plot area

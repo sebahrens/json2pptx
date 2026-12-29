@@ -124,6 +124,9 @@ func darkenNativeXML(xml string, d *patterns.DarkCanvas) string {
 		return xml
 	}
 	xml = darkSpRE.ReplaceAllStringFunc(xml, func(sp string) string { return darkenShape(sp, d) })
+	// A bullet drawn in the page's ink follows its text instead: the dk1 the
+	// writer names would stay black beside white runs (go-slide-creator-2dy9q).
+	xml = strings.ReplaceAll(xml, `<a:buClr><a:schemeClr val="dk1"/></a:buClr>`, "")
 	return darkLineRE.ReplaceAllString(xml, `${1}lt1${2}`)
 }
 
@@ -206,6 +209,7 @@ func darkFillTone(m []string) (tone patterns.SurfaceTone, opaque bool) {
 			tone.Shade = v
 		case "alpha":
 			opaque = v >= 50000
+			tone.Alpha = float64(v) / 1000
 		}
 	}
 	return tone, opaque
@@ -226,6 +230,9 @@ func nativeToneFillXML(t patterns.SurfaceTone) string {
 		if kv.v != 0 {
 			mods += fmt.Sprintf(`<a:%s val="%d"/>`, kv.n, kv.v)
 		}
+	}
+	if t.Alpha > 0 && t.Alpha < 100 {
+		mods += fmt.Sprintf(`<a:alpha val="%d"/>`, int(t.Alpha*1000))
 	}
 	if mods == "" {
 		b.WriteString(`/></a:solidFill>`)
