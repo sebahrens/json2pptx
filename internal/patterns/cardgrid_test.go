@@ -466,8 +466,8 @@ func TestCardGrid(t *testing.T) {
 				if err := json.Unmarshal(body.Shape.Text, &bodyText); err != nil {
 					t.Fatalf("body text unmarshal: %v", err)
 				}
-				if len(headText.Paragraphs) != 1 || headText.VerticalAlign != "t" {
-					t.Fatalf("open default: card %d heading = %+v, want one top-anchored paragraph", n, headText)
+				if len(headText.Paragraphs) != 1 || headText.VerticalAlign != "b" {
+					t.Fatalf("open default: card %d heading = %+v, want one paragraph standing on its rule", n, headText)
 				}
 				if hp := headText.Paragraphs[0]; hp.Content != fmt.Sprintf("Card %d", n) || !hp.Bold || hp.Color != "dk1" {
 					t.Errorf("open default: card %d heading paragraph = %+v, want bold dk1 %q", n, hp, fmt.Sprintf("Card %d", n))

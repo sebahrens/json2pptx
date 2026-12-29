@@ -52,7 +52,7 @@ func shapeGrowScale(spec *ShapeSpec, bounds pptx.RectEmu, overlay [4]int64, mode
 			maxScale = ratio
 		}
 	}
-	maxScale = math.Min(maxScale, tokenGrowthCap(paras, width, marginedWidth(presetTextBounds(spec, bounds), tb, overlay)))
+	maxScale = math.Min(maxScale, tokenGrowthCap(paras, width, marginedWidth(spec.Geometry, presetTextBounds(spec, bounds), tb, overlay)))
 	if maxScale <= 1.01 {
 		return 1, nil
 	}
@@ -164,9 +164,17 @@ func (p scaleParagraph) tokenLine(w float64, width, margined int64) float64 {
 	return float64(width - p.marginL)
 }
 
-// marginedWidth is the text width inside the shape's unclamped margins.
-func marginedWidth(bounds pptx.RectEmu, tb *pptx.TextBody, overlay [4]int64) int64 {
-	return bounds.CX - tb.Insets[0] - tb.Insets[2] - overlay[0] - overlay[2]
+// marginedWidth is the text width inside the shape's unclamped margins. The
+// text rectangle of a pointed step (homePlate, chevron) already stops short of
+// the arrow's point, so a word there may take up to half of each margin: held
+// to the whole margin, "Milestone" kept a chevron timeline and its dates at
+// 12pt.
+func marginedWidth(geometry string, bounds pptx.RectEmu, tb *pptx.TextBody, overlay [4]int64) int64 {
+	insets := tb.Insets[0] + tb.Insets[2]
+	if geometry == "homePlate" || geometry == "chevron" {
+		insets /= 2
+	}
+	return bounds.CX - insets - overlay[0] - overlay[2]
 }
 
 // tokenWidth measures tok at pt in the paragraph's face and weight.
