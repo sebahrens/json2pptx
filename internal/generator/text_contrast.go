@@ -1241,6 +1241,10 @@ type contrastEnv struct {
 	// any panel under it): an ink is kept only if it reads across all of it, not
 	// just against bg, the mean (go-slide-creator-0bjr3).
 	region *inkRegion
+	// grounded marks bg as the composited ground under the frame
+	// (ground_contrast.go): a band behind it is already in bg, and text that
+	// inherits no colour at all is drawn in tx1.
+	grounded bool
 }
 
 // inkKept reports whether a foreground already meets the bar against the

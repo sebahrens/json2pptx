@@ -197,7 +197,7 @@ func sampleOverlappedImages(images []nativeImageFrame, text types.BoundingBox) (
 // palette (go-slide-creator-soa4b). A shape with an entry in regions also has to
 // read across all of it: its ink is kept only if it does and is otherwise the
 // one the planner verified (go-slide-creator-0bjr3).
-func enforceTextContrastOverPictures(slide *slideXML, judged map[int]svggen.Color, regions map[int]*inkRegion, themeColors []types.ThemeColor, slideIndex int, override map[string]string, styles *template.InheritedTextStyles) []ContrastSwap {
+func enforceTextContrastOverPictures(slide *slideXML, judged map[int]svggen.Color, regions map[int]*inkRegion, themeColors []types.ThemeColor, slideIndex int, override map[string]string, styles *template.InheritedTextStyles, grounded ...map[int]bool) []ContrastSwap {
 	if slide == nil || len(judged) == 0 {
 		return nil
 	}
@@ -232,6 +232,7 @@ func enforceTextContrastOverPictures(slide *slideXML, judged map[int]svggen.Colo
 			}
 		}
 		env.bg, env.bgHex, env.region = bg, bg.Hex(), regions[i]
+		env.grounded = len(grounded) > 0 && grounded[0][i]
 		swaps = append(swaps, enforceInheritedTextContrastExcept(slide, styles, env, slideIndex, only)...)
 	}
 	return swaps

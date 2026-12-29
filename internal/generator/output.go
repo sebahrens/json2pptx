@@ -1036,6 +1036,7 @@ func (ctx *singlePassContext) insertSlideLayers(slideNum int, slideData []byte, 
 	if ctx.footerConfig != nil && ctx.footerConfig.Enabled && !lay.skipFooter {
 		slideData = ctx.insertEngineFooters(slideNum, slideData)
 	}
+	slideData = ctx.fixEngineTextOnGround(slideNum, slideData)
 	return slideData, nil
 }
 
@@ -1071,12 +1072,14 @@ func (ctx *singlePassContext) insertGridRawShapes(slideNum int, slideData []byte
 		slideIndex := slideNum - ctx.calculateStartingSlideNum()
 		layoutTheme := ctx.themeForLayout(spec.LayoutID)
 		var gridSwaps []ContrastSwap
+		original := slices.Clone(shapes)
 		shapes, gridSwaps = enforceShapeGridContrast(shapes, layoutTheme.colors, layoutTheme.whiteTextSafeHex, slideIndex, canvasOf(ctx.shapeGridBackgrounds[slideNum]))
 		// Cells on a picture background (an unknown canvas) were left alone;
 		// each is judged against the artwork under its own frame.
 		if ctx.shapeGridBackgrounds[slideNum] == "" && spec.Background == nil {
 			gridSwaps = append(gridSwaps, ctx.fixGridTextOverLayoutArt(shapes, spec.LayoutID, slideIndex)...)
 		}
+		shapes, gridSwaps = ctx.fixGridTextOnGround(original, shapes, gridSwaps, spec, slideIndex, ctx.shapeGridBackgrounds[slideNum])
 		AttributeGridSwaps(gridSwaps, spec.RawShapeSources, slideIndex)
 		ctx.contrastSwaps = append(ctx.contrastSwaps, gridSwaps...)
 	}

@@ -35,6 +35,8 @@ type TitleFitContext struct {
 	// pictureInk are the regions the ink over a picture must read across, by
 	// slide and shape index.
 	pictureInk map[int]map[int]*inkRegion
+	// groundCache holds each layout's composited ground (ground_contrast.go).
+	groundCache map[string]*template.Ground
 }
 
 // masterPathForLayout returns the ZIP path of the slide master a layout

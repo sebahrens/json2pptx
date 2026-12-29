@@ -72,6 +72,11 @@ type artPaint struct {
 	embed string
 	duo   []rgbF
 	crop  [4]float64
+	// Compositing only (Ground): see is the transparency (0 opaque), stopSee
+	// the per-stop transparency of a gradient, ellipse an elliptical outline.
+	see     float64
+	stopSee []float64
+	ellipse bool
 }
 
 // LayoutArt is the flattened artwork of one layout and its master.
@@ -262,12 +267,13 @@ type artShapeXML struct {
 		SolidFill *artFillXML `xml:"solidFill"`
 		GradFill  *artFillXML `xml:"gradFill"`
 		BlipFill  *artFillXML `xml:"blipFill"`
-		PattFill  *struct{}   `xml:"pattFill"`
+		PattFill  *artFillXML `xml:"pattFill"`
 		GrpFill   *struct{}   `xml:"grpFill"`
 	} `xml:"spPr"`
 	Style *struct {
 		FillRef struct {
-			Idx string `xml:"idx,attr"`
+			Idx   string `xml:"idx,attr"`
+			Inner []byte `xml:",innerxml"`
 		} `xml:"fillRef"`
 	} `xml:"style"`
 }
@@ -304,6 +310,9 @@ type artWalker struct {
 	colors       []types.ThemeColor
 	paints       []artPaint
 	inSlideGroup bool
+	// composite records what Ground can blend (translucency, ellipses,
+	// patterns, theme-style fills) instead of calling it unknown.
+	composite bool
 }
 
 func artPaintsOf(data []byte, part string, slideW, slideH int64, clrMap map[string]string, colors []types.ThemeColor) []artPaint {
@@ -415,10 +424,16 @@ func (w *artWalker) addShape(sp artShapeXML, tf artAffine) {
 		return
 	}
 	switch {
-	case sp.SpPr.Xfrm.Rot != 0:
+	case sp.SpPr.Xfrm.Rot != 0 && (!w.composite || sp.SpPr.Xfrm.Rot%10800000 != 0):
 		p.kind = artUnknown
+	case w.composite && sp.SpPr.Geom != nil && sp.SpPr.Geom.Prst == "ellipse":
+		p.ellipse = true
 	case sp.SpPr.Cust != nil:
-		poly, ok := customOutline(sp.SpPr.Cust.Inner, x, y, cx, cy)
+		inner := sp.SpPr.Cust.Inner
+		if w.composite {
+			inner = artCurveRE.ReplaceAll(inner, []byte("${1}lnTo>"))
+		}
+		poly, ok := customOutline(inner, x, y, cx, cy)
 		if !ok {
 			p.kind = artUnknown
 		}
@@ -451,6 +466,10 @@ func (w *artWalker) addPicture(pic artPicXML, tf artAffine) {
 	spans := fx <= tolW && fy <= tolH && fx+fcx >= w.slideW-tolW && fy+fcy >= w.slideH-tolH
 	p := artPaint{x: fx, y: fy, cx: fcx, cy: fcy, covering: w.inSlideGroup || spans, part: w.part}
 	w.pictureFill(pic.BlipFill.Inner, &p)
+	if w.composite {
+		w.compositePicture(pic, &p)
+		return
+	}
 	notRect := pic.SpPr.Cust != nil || (pic.SpPr.Geom != nil && pic.SpPr.Geom.Prst != "rect")
 	if x.Rot != 0 || notRect || artPictureUnmodelledRE.Match(artOpaqueAlphaRE.ReplaceAll(pic.BlipFill.Inner, nil)) {
 		p.kind = artUnknown
@@ -516,6 +535,8 @@ func (w *artWalker) fillPaint(sp artShapeXML, p *artPaint) bool {
 	switch {
 	case f.NoFill != nil:
 		return false
+	case w.composite && w.compositeFill(sp, p):
+		return p.kind != 0
 	case f.SolidFill != nil:
 		invisible, see := fillOpacity(f.SolidFill.Inner)
 		if invisible {

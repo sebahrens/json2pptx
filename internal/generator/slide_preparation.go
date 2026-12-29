@@ -220,6 +220,10 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 		// colors too, not just its background (go-slide-creator-hln7).
 		override := template.EffectiveColorMap(layoutData, masterData)
 		textStyles := ctx.inheritedTextStylesForLayout(input.slideSpec.LayoutID, layoutData)
+		var grounded map[int]bool
+		if input.slideSpec.Background == nil {
+			grounded = ctx.judgeTextOnGround(slide, input.slideSpec, input.slideIndex+ctx.calculateStartingSlideNum(), bgHex, textStyles, imageExclusions, imageJudged)
+		}
 		swaps := enforceTextContrastInSlideExcept(slide, bgHex, layoutTheme.colors, input.slideIndex, override, authorBackground, imageExclusions, textStyles)
 		ctx.contrastSwaps = append(ctx.contrastSwaps, swaps...)
 
@@ -232,7 +236,7 @@ func (ctx *singlePassContext) prepareSingleSlide(input slidePreparationInput) (s
 			input.slideIndex, imageExclusions,
 		)...)
 		ctx.contrastSwaps = append(ctx.contrastSwaps, enforceTextContrastOverPictures(
-			slide, imageJudged, ctx.pictureInk[input.slideIndex+ctx.calculateStartingSlideNum()], layoutTheme.colors, input.slideIndex, override, textStyles,
+			slide, imageJudged, ctx.pictureInk[input.slideIndex+ctx.calculateStartingSlideNum()], layoutTheme.colors, input.slideIndex, override, textStyles, grounded,
 		)...)
 	}
 
