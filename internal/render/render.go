@@ -550,7 +550,7 @@ func rasterizeWithImageMagick(ctx context.Context, bin, pdfPath, outDir string, 
 func rasterizeWithPdftoppm(ctx context.Context, bin, pdfPath, outDir string, density int) error {
 	prefix := filepath.Join(outDir, "page")
 	_, stderr, err := runBounded(ctx, toolPdftoppm, pdfPath, imageMagickTimeout,
-		bin, "-r", fmt.Sprintf("%d", density), "-png", pdfPath, prefix)
+		tools.PopplerRenderer(bin), "-r", fmt.Sprintf("%d", density), "-png", pdfPath, prefix)
 	if err != nil {
 		return rasterErr("pdftoppm", err, stderr)
 	}

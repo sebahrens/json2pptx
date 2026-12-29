@@ -127,3 +127,25 @@ func TestPanelBarsValidation(t *testing.T) {
 		}
 	}
 }
+
+// The delta pills take the theme's dark fill, not dk1, which is pure black on
+// many themes (go-slide-creator-fi4yi).
+func TestPanelBarsPillsUseThemeDarkFill(t *testing.T) {
+	input, _ := compileOne(t, KindPanelBars, panelBarsBody())
+	rows := input.Slides[0].ShapeGrid.Rows
+	pills := 0
+	for _, c := range rows[len(rows)-1].Cells {
+		for _, l := range c.Layers {
+			pills++
+			if got := string(l.Shape.Fill); got != `"dk2"` {
+				t.Errorf("pill fill = %s, want \"dk2\"", got)
+			}
+			if !strings.Contains(string(l.Shape.Text), `"color":"lt1"`) {
+				t.Errorf("pill text is not lt1: %s", l.Shape.Text)
+			}
+		}
+	}
+	if pills != 2 {
+		t.Fatalf("pills = %d, want 2", pills)
+	}
+}

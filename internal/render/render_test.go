@@ -645,3 +645,30 @@ func TestOfficeCommandHonoursEnvOverride(t *testing.T) {
 		t.Fatalf("OfficeCommand() = %q, %v; want %q", got, err, custom)
 	}
 }
+
+// pdftoppm's Splash backend cuts glyph tops off small text, so the pdftocairo
+// installed beside it draws the pages (go-slide-creator-clw2z).
+func TestPdfToPNGsDrawsWithPdftocairo(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("fake shell scripts")
+	}
+	defer tools.SetWellKnown(false)()
+	binDir := t.TempDir()
+	for name, body := range map[string]string{
+		"pdftoppm":   "#!/bin/sh\nexit 9\n",
+		"pdftocairo": "#!/bin/sh\nfor a; do prefix=$a; done\nprintf png > \"$prefix-1.png\"\n",
+	} {
+		if err := os.WriteFile(filepath.Join(binDir, name), []byte(body), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("PATH", binDir)
+	out := t.TempDir()
+	files, err := pdfToPNGs(context.Background(), filepath.Join(out, "x.pdf"), out, 50)
+	if err != nil {
+		t.Fatalf("pdfToPNGs: %v", err)
+	}
+	if len(files) != 1 || filepath.Base(files[0]) != "slide-0.png" {
+		t.Fatalf("files = %v, want slide-0.png", files)
+	}
+}

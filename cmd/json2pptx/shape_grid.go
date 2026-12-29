@@ -372,16 +372,17 @@ func prepareShapeGrid(input *ShapeGridInput, overrideBounds *pptx.RectEmu, zone 
 	}
 
 	grid := &shapegrid.Grid{
-		ColRule:   input.ColRule,
-		Bounds:    bounds,
-		TypeScale: input.TypeScale,
-		Columns:   colWidths,
-		Rows:      rows,
-		ColGap:    colGap,
-		RowGap:    rowGap,
-		VAlign:    vAlign,
-		GrowFill:  input.GrowFill,
-		BodyPt:    input.BodyPt,
+		ColRule:      input.ColRule,
+		SideRuleFill: sideRuleFill(input, zone, diagCtx),
+		Bounds:       bounds,
+		TypeScale:    input.TypeScale,
+		Columns:      colWidths,
+		Rows:         rows,
+		ColGap:       colGap,
+		RowGap:       rowGap,
+		VAlign:       vAlign,
+		GrowFill:     input.GrowFill,
+		BodyPt:       input.BodyPt,
 	}
 	if zone != nil {
 		grid.AnchorY = zone.BodyTop
@@ -805,9 +806,6 @@ func generateGridOutput(result *shapegrid.ResolveResult, alloc *pptx.ShapeIDAllo
 
 	// Generate XML for accent bars
 	for _, bar := range result.AccentBars {
-		if bar.SideRule {
-			bar.Spec = sideRuleSpec(bar.Spec, overlayThemeColors(diagCtx))
-		}
 		xml, err := shapegrid.GenerateAccentBarXML(&bar)
 		if err != nil {
 			return nil, fmt.Errorf("accent bar id %d: %w", bar.ID, err)
@@ -826,18 +824,6 @@ func generateGridOutput(result *shapegrid.ResolveResult, alloc *pptx.ShapeIDAllo
 		Warnings:     warnings,
 		FitFindings:  fitFindings,
 	}, nil
-}
-
-// sideRuleSpec keeps a panel's side rule readable on a theme whose second
-// text colour is pale (patterns.SideRuleInk).
-func sideRuleSpec(spec *shapegrid.AccentBarSpec, themeColors []types.ThemeColor) *shapegrid.AccentBarSpec {
-	ink := patterns.SideRuleInk(themeColors)
-	if ink == "tx2" {
-		return spec
-	}
-	out := *spec
-	out.Fill = json.RawMessage(`"` + ink + `"`)
-	return &out
 }
 
 // unionRectEMU is the smallest rectangle that holds a and b.

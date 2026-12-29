@@ -52,7 +52,7 @@ func isLibreOfficeCommand(name string) bool {
 
 func isRasterizerCommand(name string) bool {
 	base := strings.TrimSuffix(strings.ToLower(filepath.Base(name)), ".exe")
-	return base == "pdftoppm" || base == "magick" || base == "convert"
+	return base == "pdftoppm" || base == "pdftocairo" || base == "magick" || base == "convert"
 }
 
 // Run executes the command with the given name and arguments.
@@ -288,7 +288,7 @@ func convertPPTXToJPGWithRunner(pptxPath, outputDir string, density int, runner 
 func rasterizePDF(runner CommandRunner, tc toolchain, pdfPath, outputDir, baseName string, density int) error {
 	if tc.rasterKind == rasterPdftoppm {
 		prefix := filepath.Join(outputDir, baseName+"-slide")
-		if err := runner.Run(tc.raster,
+		if err := runner.Run(tools.PopplerRenderer(tc.raster),
 			"-r", strconv.Itoa(density),
 			"-jpeg", "-jpegopt", "quality=90",
 			pdfPath, prefix,
