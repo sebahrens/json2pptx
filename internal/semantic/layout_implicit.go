@@ -146,13 +146,14 @@ func ImplicitKindCatalog(analysis *types.TemplateAnalysis) slides.KindLayouts {
 	}
 	// One master family per deck (go-slide-creator-ff73t): a layout on another
 	// master would alternate the deck between differently styled backgrounds.
-	onPrimary := layout.PrimaryMasterTest(analysis.Layouts)
+	primary := layout.PrimaryMasterTest(analysis.Layouts)
+	onPrimary := func(lm types.LayoutMetadata) bool { return !lm.OffDesign && primary(lm) }
 	sameFamily := secondaryFamilyTest(analysis, onPrimary)
 	return deriveImplicitCatalog(analysis, false, onPrimary, onPrimary, func(lm types.LayoutMetadata) (admit, secondary bool) {
 		if onPrimary(lm) {
 			return true, false
 		}
-		return sameFamily(lm), true
+		return !lm.OffDesign && sameFamily(lm), true
 	})
 }
 

@@ -387,6 +387,12 @@ type LayoutMetadata struct {
 	// CanonicalConfidence is the 0.0–1.0 confidence of CanonicalType.
 	CanonicalConfidence float64
 
+	// OffDesign marks a layout that would break the deck's one look: it sits
+	// on a master of another design, or paints a flat page over a template
+	// whose pages are artwork (MarkOffDesign). Automatic selection skips it;
+	// naming it still takes it.
+	OffDesign bool `json:"-"`
+
 	// MasterPath and ThemePath identify the actual OOXML inheritance chain for
 	// this layout. Theme is the effective theme reached through that chain.
 	// They are populated by template profiling and left empty by older callers.
@@ -1099,7 +1105,7 @@ func (l *LayoutMetadata) AutoSelectable() bool {
 	// A vertical-text layout rotates Latin text a quarter turn: it is chosen
 	// by naming it, never by selection or as a fallback
 	// (go-slide-creator-km48k).
-	if l.IsVerticalText() {
+	if l.IsVerticalText() || l.OffDesign {
 		return false
 	}
 	if l.Hint == nil {

@@ -225,7 +225,7 @@ func unverifiableBackground(lm *types.LayoutMetadata) bool {
 }
 
 func layoutNeverChosen(lm *types.LayoutMetadata) bool {
-	return lm.Hint != nil && (lm.Hint.Deprecated || lm.Hint.Selection == types.LayoutSelectionNever)
+	return lm.OffDesign || lm.Hint != nil && (lm.Hint.Deprecated || lm.Hint.Selection == types.LayoutSelectionNever)
 }
 
 // proposeLayouts names up to layoutBreadthNamedSlides body slides, each with a
