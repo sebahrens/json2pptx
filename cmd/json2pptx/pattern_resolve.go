@@ -583,7 +583,7 @@ func nestedPatternCellBounds(grid *jsonschema.ShapeGridInput, ctx patterns.Expan
 	scaled := &shapegrid.Grid{
 		ColRule: grid.ColRule, BodyPt: max(grid.BodyPt, ctx.TemplateBodyPt()),
 		Bounds: bounds, TypeScale: grid.TypeScale, Columns: cols, Rows: rows, ColGap: colGap, RowGap: rowGap, VAlign: align, GrowFill: grid.GrowFill,
-		Compose: slideBlock && composesSlideBlock(grid), ComposeGrow: slideBlock && growsLoneRow(grid), ComposeBand: slideBlock && scalesToBand(grid), ComposeBandSquare: slideBlock && scalesToBand(grid) && bandScalesToSquare(grid), ComposeZoom: slideBlock && zoomsSlideBlock(grid), KeepTextSizes: grid.KeepTextSizes,
+		Compose: slideBlock && composesSlideBlock(grid), ComposeGrow: slideBlock && growsLoneRow(grid), ComposeBand: slideBlock && scalesToBand(grid), ComposeBandSquare: slideBlock && scalesToBand(grid) && bandScalesToSquare(grid), ComposeZoom: slideBlock && zoomsSlideBlock(grid), ComposeZoomTight: gridgeom.ZoomsTight(grid), KeepTextSizes: grid.KeepTextSizes,
 		FitPolicy: fitPolicyOfInput(grid),
 	}
 	setGridScale(scaled, grid, ctx.SlideWidth, ctx.SlideHeight)

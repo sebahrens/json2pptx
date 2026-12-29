@@ -190,6 +190,7 @@ func resolveCapacityGrid(grid *jsonschema.ShapeGridInput, ctx patterns.ExpandCon
 		ComposeBand:       scalesToBand(grid),
 		ComposeBandSquare: scalesToBand(grid) && bandScalesToSquare(grid),
 		ComposeZoom:       zoomsSlideBlock(grid),
+		ComposeZoomTight:  gridgeom.ZoomsTight(grid),
 		KeepTextSizes:     grid.KeepTextSizes,
 		FitTree:           gridgeom.FitTreeForced(),
 		FitPolicy:         fitPolicyOfInput(grid),

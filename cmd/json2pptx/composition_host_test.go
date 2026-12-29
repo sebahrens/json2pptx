@@ -3,6 +3,9 @@ package main
 import (
 	"testing"
 
+	"github.com/sebahrens/json2pptx/internal/gridgeom"
+	"github.com/sebahrens/json2pptx/internal/slideinfer"
+	"github.com/sebahrens/json2pptx/internal/testutil"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -81,5 +84,22 @@ func TestCompositionLeavesTitleRailForSmallerTopHost(t *testing.T) {
 	top.ContentAreaPt2 = 100000
 	if got := resolve([]types.LayoutMetadata{rail, top}); got != "slideLayout6" {
 		t.Errorf("layout = %q, want the rail when the top host is cramped", got)
+	}
+}
+
+// A grid the author drew by hand keeps the side-rail page when the top-title
+// one is much smaller: its diagrams cannot refit the way a pattern does, and
+// template-qa-deck was refused on studio-rail once it moved.
+func TestDrawnGridStaysOnRailWhenTopHostIsMuchSmaller(t *testing.T) {
+	layouts, _, _, _ := fitReportGeometry("studio-rail", testutil.TemplatesDir())
+	drawn := []SlideInput{{LayoutID: "blank-title", ShapeGrid: &ShapeGridInput{}}}
+	pattern := []SlideInput{{LayoutID: "blank-title", Pattern: &PatternInput{Name: "labeled-rows"}}}
+	resolveCanonicalLayoutIDs(drawn, layouts)
+	resolveCanonicalLayoutIDs(pattern, layouts)
+	if l := slideinfer.FindLayoutByID(layouts, pattern[0].LayoutID); !gridgeom.LayoutTitleAbove(l, 0, 0) {
+		t.Errorf("pattern on %q, want a title-above page", pattern[0].LayoutID)
+	}
+	if l := slideinfer.FindLayoutByID(layouts, drawn[0].LayoutID); gridgeom.LayoutTitleAbove(l, 0, 0) {
+		t.Errorf("hand-drawn grid moved to %q, want the roomier rail page", drawn[0].LayoutID)
 	}
 }

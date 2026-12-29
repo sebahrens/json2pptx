@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"maps"
 	"math"
+	"slices"
 	"sort"
 	"strings"
 
@@ -401,6 +402,9 @@ func zoomScaled(grid, chosen *Grid, plan *composePlan, fill float64) (*Grid, *co
 	}
 	for _, s := range steps {
 		if len(s.sizes) > 0 && fits(k, s.sizes, s.figures, words(s.sizes)) {
+			if grid.ComposeZoomTight {
+				k = tightestZoom(grid, k, composePlan{sizes: s.sizes, figureScale: s.figures, labelWords: words(s.sizes)})
+			}
 			return scaledGrid(grid, k), &composePlan{place: true, sizes: s.sizes, rowScale: k, figureScale: s.figures}
 		}
 	}
@@ -410,6 +414,10 @@ func zoomScaled(grid, chosen *Grid, plan *composePlan, fill float64) (*Grid, *co
 		if s := steps[len(steps)-1]; len(s.sizes) > 0 && fits(top, s.sizes, s.figures, composeZoomLabelWords) {
 			return scaledGrid(grid, top), &composePlan{place: true, sizes: s.sizes, rowScale: top, figureScale: s.figures}
 		}
+	}
+	if grid.ComposeZoomTight {
+		k = tightestZoom(grid, k, composePlan{sizes: plan.sizes, figureScale: plan.figureScale})
+		return scaledGrid(grid, k), &composePlan{place: true, sizes: plan.sizes, rowScale: k, figureScale: plan.figureScale}
 	}
 	air := composeZoomAirMax
 	if len(wordLevels(grid)) == 0 {
@@ -434,6 +442,23 @@ func zoomScaled(grid, chosen *Grid, plan *composePlan, fill float64) (*Grid, *co
 		return chosen, plan
 	}
 	return scaledGrid(grid, k), &composePlan{place: true, sizes: plan.sizes, rowScale: k, figureScale: plan.figureScale}
+}
+
+// tightestZoom is the smallest row scale up to k, in twentieths, at which the
+// type of plan fits its cells with no autofit shrink; k when none does.
+func tightestZoom(grid *Grid, k float64, plan composePlan) float64 {
+	for t := 1.0; t < k; t += 0.05 {
+		trial := plan
+		trial.place, trial.rowScale = true, t
+		res, err := resolveGrid(scaledGrid(grid, t), pptx.NewShapeIDAllocator(nil), &trial)
+		if err != nil || trial.brokenToken || trial.worst > composeFitMargin {
+			continue
+		}
+		if !slices.ContainsFunc(res.Cells, func(c ResolvedCell) bool { return c.AutofitScale > 0 && c.AutofitScale < 1 }) {
+			return t
+		}
+	}
+	return k
 }
 
 // bandedRuledGrid reports whether grid stacks bands of ruled items: a

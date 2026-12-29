@@ -64,8 +64,10 @@ var sparseFillCases = []sparseFillCase{
 		values:   `[{"big":"$4.2M","small":"ARR"},{"big":"127%","small":"NRR"},{"big":"12d","small":"Sales cycle"}]`,
 		minShare: 0.5, minSpanY: 0.5, maxAbove: 0.25, minTextPt: 14},
 	{name: "decision-tree of three", pattern: "decision-tree",
-		values:   `{"nodes":[{"id":"root","label":"What drives the gap?"},{"edge":"Market","id":"demand","label":"Demand","parent":"root","status":"open"},{"edge":"Execution","id":"delivery","label":"Delivery","parent":"root","status":"confirmed"}]}`,
-		minShare: 0.45, minSpanY: 0.6, maxAbove: 0.2, minTextPt: 12},
+		values: `{"nodes":[{"id":"root","label":"What drives the gap?"},{"edge":"Market","id":"demand","label":"Demand","parent":"root","status":"open"},{"edge":"Execution","id":"delivery","label":"Delivery","parent":"root","status":"confirmed"}]}`,
+		// The boxes follow their text (go-slide-creator-mvziq): the tree spreads
+		// over the frame's height, its boxes are not stretched to fill it.
+		minShare: 0.33, minSpanY: 0.6, maxAbove: 0.2, minTextPt: 12},
 	{name: "arch-stack of three tiers", pattern: "arch-stack",
 		values:   `{"tiers":[{"label":"Channels","components":["Web","Mobile app"]},{"label":"Services","components":["Orders","Pricing","Billing"]},{"label":"Data","components":["Operational DB","Lakehouse"]}]}`,
 		minShare: 0.55, minSpanY: 0.6, maxAbove: 0.2, minTextPt: 14},

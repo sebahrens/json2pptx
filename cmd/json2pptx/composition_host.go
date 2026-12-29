@@ -4,6 +4,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/gridgeom"
 	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -58,6 +59,30 @@ const roomierHostHeightGain = 1.12
 // title-above host must keep to replace it.
 const railHostRoomPct = 50
 
+// drawnRailHostRoomPct is that share for a grid the author drew by hand: its
+// cells and diagrams have the sizes they were given, so it cannot refit a much
+// smaller page the way a named pattern does.
+const drawnRailHostRoomPct = 85
+
+// railHostHolds reports whether the title-above layout l keeps enough of the
+// side-rail page rail's room for slide to move there.
+func railHostHolds(slide SlideInput, l, rail *types.LayoutMetadata) bool {
+	if rail == nil {
+		return true
+	}
+	if slide.Pattern != nil || slide.Compose != nil {
+		return l.ContentAreaPt2 <= 0 || l.ContentAreaPt2*100 >= rail.ContentAreaPt2*railHostRoomPct
+	}
+	lz, rz := gridgeom.ContentZoneFromLayout(l, 0, 0), gridgeom.ContentZoneFromLayout(rail, 0, 0)
+	if !layout.RoomyCanvas(l, rail.ContentAreaPt2) || lz == nil || rz == nil {
+		return false
+	}
+	area := func(z *shapegrid.ContentZone) int64 {
+		return (z.RightEdge - z.LeftMargin) * (z.FooterTop - z.TitleBottom)
+	}
+	return area(lz)*100 >= area(rz)*drawnRailHostRoomPct
+}
+
 // roomierCompositionHost is the layout a composition slide (pattern, compose or
 // shape_grid) lands on when the layout its canonical name resolved to leaves a
 // body frame shorter than another content layout of the same template does:
@@ -87,8 +112,7 @@ func roomierCompositionHost(slide SlideInput, resolved string, layouts []types.L
 	curW, curH := cur.RightEdge-cur.LeftMargin, cur.FooterTop-cur.TitleBottom
 	// A title in a side rail wraps a headline into a column a seventh of the
 	// slide wide: a drawn composition takes a title-above host whenever the
-	// template has one that can hold an exhibit (railHostRoomPct of the rail
-	// page's content area), and stays on the rail only otherwise
+	// template has one that can hold it (railHostHolds), and stays on the rail only otherwise
 	// (go-slide-creator-40rym, go-slide-creator-27fuv). The rule reads the
 	// template alone, so sibling slides land on the same canvas whatever their
 	// titles. A slide that named its layout never reaches here.
@@ -107,7 +131,7 @@ func roomierCompositionHost(slide SlideInput, resolved string, layouts []types.L
 			// A zone read off the title alone is wider than what side
 			// artwork leaves free (go-slide-creator-wuls3).
 			curLayout != nil && !railHost && !layout.RoomyCanvas(l, curLayout.ContentAreaPt2) ||
-			curLayout != nil && railHost && l.ContentAreaPt2 > 0 && l.ContentAreaPt2*100 < curLayout.ContentAreaPt2*railHostRoomPct {
+			railHost && !railHostHolds(slide, l, curLayout) {
 			continue
 		}
 		z := gridgeom.ContentZoneFromLayout(l, 0, 0)

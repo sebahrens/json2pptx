@@ -441,7 +441,7 @@ or `columns` region is therefore ~400–410pt after the gap and insets; 60% is
 | `concentric-rings` | rings + side ladder | labels only in a half-width cell | labels only | avoid |
 | `chart` (bar / line / waterfall) | — | the exhibit's natural home | fine for ≤6 categories | sparkline-sized; one series |
 | `kpis` region / `kpi-Nup` | 2–6 | 2–4 | 2–3 | one `stat` instead |
-| `kpi-5up` / `kpi-6up` values | 11 / 9 digits on the narrowest template | do not place in a segment | — | — |
+| `kpi-5up` / `kpi-6up` values | 9 / 7 digits on the narrowest template | do not place in a segment | — | — |
 | `table` region | — | 4 × 5 | 3 × 5 | 2 × 4 |
 | `text` region | — | 400 runes / 6 bullets | 2–3 bullets or 2 sentences | one number + one line |
 | `chart-insights-split` | 65/35 (75/25 when sparse) | — | — | — |

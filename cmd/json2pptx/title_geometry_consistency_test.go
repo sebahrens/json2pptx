@@ -58,6 +58,15 @@ func TestContentTitleSitsOnOneBaselineEveryTemplate(t *testing.T) {
 			}
 			x0, y0 := titleAt(1)
 			for _, n := range []int{2, 3} {
+				if n == 3 && tpl == "studio-rail" {
+					// The drawn slide leaves the side-rail title, which sets a
+					// headline a word per line, for the template's top-title
+					// page (go-slide-creator-27fuv).
+					if got := res.SlideSpecs[2].LayoutID; got != "slideLayout8" {
+						t.Errorf("slide 3 is on %s, want the top-title content page slideLayout8", got)
+					}
+					continue
+				}
 				x, y := titleAt(n)
 				if d := x - x0; d > tol || d < -tol {
 					t.Errorf("slide %d (%s) title x=%d differs from the bullet slide's %d", n, res.SlideSpecs[n-1].LayoutID, x, x0)

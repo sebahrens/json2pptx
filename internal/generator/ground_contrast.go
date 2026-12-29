@@ -173,17 +173,23 @@ func (ctx *singlePassContext) fixGridTextOnPanels(original, shapes [][]byte, swa
 	if spec.Background == nil {
 		ground = ctx.groundForLayout(spec.LayoutID)
 	}
+	return repairTextOnPanels(original, shapes, swaps, theme.colors, theme.whiteTextSafeHex, ground, slideIndex, canvasHex)
+}
+
+// repairTextOnPanels is fixGridTextOnPanels for a stated theme and ground, so
+// validate predicts the repair generation makes (PredictCompiledGridContrast).
+func repairTextOnPanels(original, shapes [][]byte, swaps []ContrastSwap, colors []types.ThemeColor, whiteTextSafeHex map[string]bool, ground *template.Ground, slideIndex int, canvasHex string) ([][]byte, []ContrastSwap) {
 	out := shapes
 	cloned := false
 	for i, shape := range original {
-		if !shapeXMLHasText(shape) || extractShapeFillHex(shape, theme.colors, canvasOf("#000000")) != "" {
+		if !shapeXMLHasText(shape) || extractShapeFillHex(shape, colors, canvasOf("#000000")) != "" {
 			continue
 		}
-		panelHex := panelUnder(original[:i], shape, theme.colors, ground, canvasHex)
+		panelHex := panelUnder(original[:i], shape, colors, ground, canvasHex)
 		if panelHex == "" {
 			continue
 		}
-		fixed, cell := fixShapeXMLContrast(shape, theme.colors, theme.whiteTextSafeHex, canvasOf(panelHex))
+		fixed, cell := fixShapeXMLContrast(shape, colors, whiteTextSafeHex, canvasOf(panelHex))
 		if !cloned {
 			out, cloned = slices.Clone(shapes), true
 		}

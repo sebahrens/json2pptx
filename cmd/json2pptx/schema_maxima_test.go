@@ -568,7 +568,7 @@ var schemaMaximaShrinkPt = map[string]float64{
 	"kpi-inline":                   0,
 	"labeled-rows":                 4.3,
 	"matrix-2x2":                   8.6,
-	"metric-list":                  7.4,
+	"metric-list":                  7.2, // was 7.4: one 2% autofit step since the takeaway became one bold band (go-slide-creator-kcqsd); refused either way
 	"next-steps":                   4.5, // six actions plus five 200-char decisions with details: the cards at their maxima exceed any content area; the pattern refuses it (BODY_TOO_LONG) rather than rendering it
 	"numbered-step-strip":          4.3,
 	"phase-roadmap":                6.5, // midnight-blue edge-art clearance narrows the column (oa0ru)

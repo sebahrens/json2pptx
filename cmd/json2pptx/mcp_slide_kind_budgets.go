@@ -536,6 +536,9 @@ func patternSlideBounds(analysis *types.TemplateAnalysis) patterns.LayoutBounds 
 // blank-title falls back to every content-role layout.
 func patternHostLayouts(layouts []types.LayoutMetadata) []*types.LayoutMetadata {
 	if id, ok := layout.ResolveCanonicalLayoutID("blank-title", layouts); ok {
+		// Generation moves a pattern off a rail or a short body
+		// (roomierCompositionHost): the budget reads the page it lands on.
+		id = roomierCompositionHost(SlideInput{LayoutID: id, Pattern: &PatternInput{Name: "kpi-6up"}}, id, layouts)
 		if l := slideinfer.FindLayoutByID(layouts, id); l != nil {
 			return []*types.LayoutMetadata{l}
 		}

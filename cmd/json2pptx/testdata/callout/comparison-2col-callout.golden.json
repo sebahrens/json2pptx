@@ -224,7 +224,7 @@
                           }
                         ],
                         "align": "l",
-                        "vertical_align": "t",
+                        "vertical_align": "ctr",
                         "inset_left": 10,
                         "inset_right": 10,
                         "inset_top": 6,

@@ -225,6 +225,7 @@ func structuralGrid(grid *jsonschema.ShapeGridInput, overrideBounds *pptx.RectEm
 		sgGrid.ComposeBand = ScalesToBand(grid)
 		sgGrid.ComposeBandSquare = sgGrid.ComposeBand && BandScalesToSquare(grid)
 		sgGrid.ComposeZoom = ZoomsSlideBlock(grid)
+		sgGrid.ComposeZoomTight = ZoomsTight(grid)
 		sgGrid.FitTree = fit
 		sgGrid.TakeawayBelow = zone.TakeawayBelow
 		sgGrid.FitZone = FitZoneOf(grid, vAlign, bounds, ContentRelativeBoundsBase(overrideBounds, zone, slideWidth, slideHeight))
@@ -804,8 +805,7 @@ func ScalesToBand(input *jsonschema.ShapeGridInput) bool {
 // their own — the kpi-Nup rows (GrowsLoneRow) and the single-band flows
 // (bandScaledPatterns) — the supporting bands, which stay a band and report
 // (SupportingBandPatterns), and the hero statements, whose white space is
-// the composition (HeroStatementPatterns). A one-row quote cluster is left
-// unzoomed too.
+// the composition (HeroStatementPatterns).
 func ZoomsSlideBlock(input *jsonschema.ShapeGridInput) bool {
 	if !ComposesSlideBlock(input) || !strings.HasPrefix(input.Source, PatternSourcePrefix) {
 		return false
@@ -814,13 +814,14 @@ func ZoomsSlideBlock(input *jsonschema.ShapeGridInput) bool {
 	if zoomedBandPatterns[name] {
 		return true
 	}
-	// One row of quotes sets its own display type; zoomed, its top-anchored
-	// cells grew to the foot of the area and left the lower half empty
-	// (go-slide-creator-kfmgb).
-	if name == "quote-cluster" && len(input.Rows) == 1 {
-		return false
-	}
 	return !IsKPINupPattern(name) && !bandScaledPatterns[name] && SupportingBandPatterns[name] == "" && !HeroStatementPatterns[name]
+}
+
+// ZoomsTight reports a zoomed block that takes the zoom's type step without
+// its air: one row of quotes, whose top-anchored cells grown to the foot of
+// the area left the lower half empty (go-slide-creator-kfmgb).
+func ZoomsTight(input *jsonschema.ShapeGridInput) bool {
+	return input.Source == PatternSourcePrefix+"quote-cluster" && len(input.Rows) == 1
 }
 
 // zoomedBandPatterns are supporting bands that, alone on a slide, are scaled

@@ -47,8 +47,8 @@ func TestMCPPatternSegmentFitDiscovery(t *testing.T) {
 		{"kpi-inline", "none", true, 0, 0, 0, 0},
 		{"before-after-compact", "none", true, 0, 0, 0, 0},
 		{"process-flow-compact", "none", true, 0, 0, 0, 0},
-		{"kpi-5up", "none", false, 0, 0, 0, 11},
-		{"kpi-6up", "none", false, 0, 0, 0, 9},
+		{"kpi-5up", "none", false, 0, 0, 0, 9},
+		{"kpi-6up", "none", false, 0, 0, 0, 7},
 		{"card-grid", "none", false, 0, 0, 0, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

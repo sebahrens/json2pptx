@@ -42,14 +42,17 @@ func TestRotatingPatternAccentIsReadableAndStableAfterInsertion(t *testing.T) {
 		if finding := patternWarningAsFinding(slideIndex, p.Name, warnings[0]); finding == nil || finding.Code != patterns.ErrCodeRotatedAccentUnreadable {
 			t.Errorf("slide position %d: warning did not become a fit finding", slideIndex)
 		}
-		// Peer cards carry the rotated accent as their top rule over a
-		// neutral surface (go-slide-creator-8xsj3).
-		for _, cell := range grid.Rows[0].Cells {
-			if cell.AccentBar == nil || cell.AccentBar.Color != "accent1" {
-				t.Errorf("slide position %d: rotating cell accent rule = %+v, want certified accent1", slideIndex, cell.AccentBar)
+		// Peer tiles carry the rotated accent in their icon, over a neutral
+		// surface with no edge strip (go-slide-creator-cpqzp).
+		for i, cell := range grid.Rows[0].Cells {
+			if cell.AccentBar != nil {
+				t.Errorf("slide position %d: tile %d has an edge strip %+v", slideIndex, i, cell.AccentBar)
+			}
+			if cell.Shape == nil || cell.Shape.Icon == nil || cell.Shape.Icon.Fill != "accent1" {
+				t.Fatalf("slide position %d: tile %d does not carry the certified accent1 in its icon: %+v", slideIndex, i, cell.Shape)
 			}
 		}
-		fill := grid.Rows[0].Cells[0].AccentBar.Color
+		fill := grid.Rows[0].Cells[0].Shape.Icon.Fill
 		if firstFill != "" && fill != firstFill {
 			t.Errorf("inserting earlier slides changed this pattern's accent: %s -> %s", firstFill, fill)
 		}
@@ -92,7 +95,7 @@ func TestRotateNegativeAccentParityBetweenPreflightAndGenerate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	reserved := base.Rows[0].Cells[0].AccentBar.Color // peer cards carry the accent as their rule
+	reserved := base.Rows[0].Cells[0].Shape.Icon.Fill // peer tiles carry the accent in their icon
 	theme := types.ThemeInfo{Colors: colors, SemanticAccents: map[string]string{"negative": reserved}}
 	input := &PresentationInput{AccentStrategy: "rotate", Slides: []SlideInput{{SlideType: "content", Pattern: p}}}
 	layouts, _, sw, sh := fitReportGeometry("midnight-blue", testutil.TemplatesDir())

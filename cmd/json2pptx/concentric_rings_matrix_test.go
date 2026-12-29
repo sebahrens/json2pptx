@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -262,11 +263,22 @@ func TestConcentricRingsSplitLayoutsAcrossTemplates(t *testing.T) {
 		for n := 3; n <= 5; n++ {
 			t.Run(fmt.Sprintf("compose/%s/%d", tpl, n), func(t *testing.T) {
 				t.Parallel()
+				values, texts := crMatrixValues(n, false), crTexts(n, false)
+				if tpl == "studio-rail" {
+					// A composition leaves the side rail for the 9% narrower
+					// top-title page (go-slide-creator-27fuv), where half the
+					// slide holds about 16 characters of Poppins per label
+					// beside five rings; a longer one is refused by name.
+					values = bytes.ReplaceAll(values, []byte("Customers and partners"), []byte("Customers"))
+					if n == 5 {
+						texts[4] = "Customers"
+					}
+				}
 				out := crGenerate(t, tpl, PresentationInput{Slides: []SlideInput{{
 					LayoutID: "content",
 					Content:  []ContentInput{{PlaceholderID: "title", Type: "text", TextValue: &title}},
 					Compose: &ComposeInput{Direction: "horizontal", Segments: []SegmentInput{
-						{SizePct: 50, Pattern: PatternInput{Name: "concentric-rings", Values: crMatrixValues(n, false)}},
+						{SizePct: 50, Pattern: PatternInput{Name: "concentric-rings", Values: values}},
 						{SizePct: 50, Pattern: PatternInput{Name: "labeled-rows", Values: bullets}},
 					}},
 				}}})
@@ -275,7 +287,7 @@ func TestConcentricRingsSplitLayoutsAcrossTemplates(t *testing.T) {
 				if rings[0].cx < 120*12700 {
 					t.Errorf("outer ring is %.0fpt across in a half-width segment", float64(rings[0].cx)/12700)
 				}
-				crAssertTextAtFloor(t, out, crTexts(n, false)...)
+				crAssertTextAtFloor(t, out, texts...)
 			})
 		}
 		t.Run("nested-cell/"+tpl, func(t *testing.T) {

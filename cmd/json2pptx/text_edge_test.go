@@ -49,6 +49,8 @@ func TestPatternTextSharesTitleLeftEdge(t *testing.T) {
 					Pattern:  &PatternInput{Name: name, Values: values, Overrides: overridesFor(name)},
 					Takeaway: "The bottom line.",
 				}
+				// Generation may move a composition off a side-rail page.
+				resolveSlideCanonicalLayout(&slide, tctx.layouts)
 				geom := resolveGridGeometry(slide, tctx.layouts, tctx.slideWidth, tctx.slideHeight)
 				if geom.Zone == nil || geom.Zone.TextLeft == 0 {
 					t.Skip("no title text edge resolved")

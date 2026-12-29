@@ -175,6 +175,10 @@ type Grid struct {
 	// pattern exhibit (go-slide-creator-cyyiy); a compose segment, a nested
 	// cell and a supporting band keep their content size.
 	ComposeZoom bool
+	// ComposeZoomTight has the zoom take its type step and only the row height
+	// that type needs: a row of top-anchored text grown for air alone leaves
+	// its lower half empty (go-slide-creator-kfmgb).
+	ComposeZoomTight bool
 	// DefaultGapPt is the column / row gap (points) used when ColGap / RowGap
 	// are unset: the template grid's gutter_pt (ContentZone.GutterPt), else
 	// the built-in 8pt (go-slide-creator-5ms8c).

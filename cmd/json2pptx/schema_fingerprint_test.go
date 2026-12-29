@@ -166,7 +166,9 @@ func TestSchemaFingerprintMatchesVersion(t *testing.T) {
 	// d3188623948a1a7e.
 	// The raw table field `header_groups` and the timeline stop field `phase`
 	// (go-slide-creator-v2vu8) restamped it from 2405f34d29169895.
-	const wantFingerprint = "e6c4e1c07040b677"
+	// The raw image field `caption` (go-slide-creator-qcxei) restamped it from
+	// e6c4e1c07040b677.
+	const wantFingerprint = "9aad039741127f55"
 
 	got := schemaFingerprint()
 
