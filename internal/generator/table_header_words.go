@@ -28,7 +28,7 @@ func headerWordCapFor(headers []string, colWidths []int64, config TableRenderCon
 				if err != nil {
 					return true
 				}
-				if w*103/100 > colWidths[i]-2*cellMargin {
+				if w*103/100 > colWidths[i]-2*tableCellSideInset {
 					return false
 				}
 			}

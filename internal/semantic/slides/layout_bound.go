@@ -1518,6 +1518,12 @@ func comparisonSlots(in Input) ([]slotField, int, bool) {
 		}
 		fs = append(fs, columnField(i, fmt.Sprintf(".columns[%d]", i), header, items))
 	}
+	// A takeaway set beside the columns narrows only the column under it on a
+	// two-placeholder layout, so the two columns come out unequal: the drawn
+	// comparison shares the narrowed width instead (go-slide-creator-vb65n).
+	if takeawaySetBeside("comparison", in.Body) {
+		return nil, 0, false
+	}
 	if ComparisonConnectors(in.Body) {
 		fs = append(fs, slotField{Slot: "connectors", Sem: ".connectors", Text: "true"})
 	}
@@ -1588,15 +1594,8 @@ func tableSlots(in Input) ([]slotField, int, bool) {
 	// (grid_violation), so the slide keeps its drawn table.
 	// The default placement counts too: an exhibit that narrows well draws
 	// its takeaway beside unless the author chose the band.
-	if strField(in.Body, "takeaway") != "" {
-		switch RequestedTakeawayPlacement(in.Body) {
-		case PlacementBeside:
-			return nil, 0, false
-		case "":
-			if DefaultBesideProblem("table", in.Body) == "" && BesideProblem("table", in.Body) == "" {
-				return nil, 0, false
-			}
-		}
+	if takeawaySetBeside("table", in.Body) {
+		return nil, 0, false
 	}
 	table := &deckinput.TableInput{Headers: headers, Rows: rows, ColumnWidths: TableColumnWidths(in.Body), Alt: visualAltText(in)}
 	if alignments := tableColumnAlignments(in.Body, len(headers)); len(alignments) > 0 {
@@ -1608,6 +1607,21 @@ func tableSlots(in Input) ([]slotField, int, bool) {
 	table.HeaderGroups = tableHeaderGroups(in.Body)
 	fs := []slotField{{Slot: "table", Sem: ".rows", Table: table, ExtraSem: []string{"." + tableHeadersField(in.Body)}}}
 	return fs, 0, true
+}
+
+// takeawaySetBeside reports whether a slide of this kind draws its takeaway
+// beside the exhibit, asked for or by default.
+func takeawaySetBeside(kind string, body map[string]any) bool {
+	if strField(body, "takeaway") == "" {
+		return false
+	}
+	switch RequestedTakeawayPlacement(body) {
+	case PlacementBeside:
+		return true
+	case "":
+		return DefaultBesideProblem(kind, body) == "" && BesideProblem(kind, body) == ""
+	}
+	return false
 }
 
 // proseSlots maps a two-column prose slide onto a layout's two body

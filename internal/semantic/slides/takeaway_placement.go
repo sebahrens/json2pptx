@@ -372,7 +372,33 @@ func DefaultBesideProblem(kind string, body map[string]any) string {
 			break
 		}
 	}
+	if kind == "comparison" && comparisonTextSqueezed(body) {
+		return "the text columns would be squeezed beside the takeaway"
+	}
 	return ""
+}
+
+// comparisonBesideMaxItems and comparisonBesideMaxChars bound the columns of a
+// comparison whose takeaway goes beside them by default: beyond either, two
+// columns of prose in three quarters of the width wrap into a wall of small
+// type, so the takeaway goes below (go-slide-creator-vb65n).
+const (
+	comparisonBesideMaxItems = 4
+	comparisonBesideMaxChars = 240
+)
+
+func comparisonTextSqueezed(body map[string]any) bool {
+	total := 0
+	for _, col := range mapList(body, "columns") {
+		items := columnItems(col)
+		if len(items) > comparisonBesideMaxItems {
+			return true
+		}
+		for _, item := range items {
+			total += utf8.RuneCountInString(item)
+		}
+	}
+	return total > comparisonBesideMaxChars
 }
 
 // BesideProblem says why a slide of this kind cannot set its takeaway beside

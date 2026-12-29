@@ -10,6 +10,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/gridgeom"
+	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/layout"
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/placeholderrole"
@@ -420,6 +421,15 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo // one pass per s
 	}
 
 	// Resolve shape_grid into raw p:sp XML fragments
+	// A grid the semantic compiler built (a regions slide) is sized by the
+	// engine, so its stored shrink is measured in the theme faces it renders
+	// in, as a pattern's is: a Poppins bullet list measured in the narrower
+	// stand-in was written unshrunk and ran its lines into each other
+	// (go-slide-creator-vb65n).
+	if g := slide.ShapeGrid; g != nil && diagCtx != nil && strings.HasPrefix(g.Source, jsonschema.CompilerSourcePrefix) {
+		stampPatternMeasureFonts(g, jsonschema.MeasureFonts{Major: diagCtx.TitleFont, Minor: diagCtx.FontFamily})
+	}
+
 	if slide.ShapeGrid != nil {
 		// Virtual layout resolution: derive layout and bounds from template
 		overrideBounds := geom.OverrideBounds

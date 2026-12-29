@@ -105,6 +105,40 @@ func SideTitleRoomEMU(layout *types.LayoutMetadata, title types.BoundingBox) (in
 	return max(room, 0), true
 }
 
+// RailDividerTitleBox is where a divider title stands when its rail box cannot
+// hold its longest word at the 28pt floor ("Append / ix"): past the rail, in
+// the open field, up to whatever the layout puts there (the section number).
+// false when the layout's title is not in a left rail, every word fits where
+// it is, or the field is no wider than the rail (go-slide-creator-vb65n).
+func RailDividerTitleBox(layout *types.LayoutMetadata, ph *types.PlaceholderInfo, title string) (types.BoundingBox, bool) {
+	if ph == nil || !IsSideTitle(layout) {
+		return types.BoundingBox{}, false
+	}
+	slideW := layout.SlideWidth
+	if slideW <= 0 {
+		slideW = sideTitleSlideWidth
+	}
+	box := ph.Bounds
+	if box.X+box.Width > slideW/4 || SectionTitleWordBrokenAtFloor(TitleFitInputForPlaceholder(title, ph)) == "" {
+		return types.BoundingBox{}, false
+	}
+	left := box.X + box.Width + 2*box.X
+	right := slideW - box.X
+	for i := range layout.Placeholders {
+		o := layout.Placeholders[i]
+		if o.Type == types.PlaceholderTitle || o.Bounds.Width <= 0 || o.Bounds.X < left ||
+			o.Bounds.Y >= box.Y+box.Height || o.Bounds.Y+o.Bounds.Height <= box.Y {
+			continue
+		}
+		right = min(right, o.Bounds.X-box.X/2)
+	}
+	if right-left <= box.Width {
+		return types.BoundingBox{}, false
+	}
+	box.X, box.Width = left, right-left
+	return box, true
+}
+
 // titleYieldShare is the share of a stacked body box's height it may give up to
 // a title that grows past the gap: the body is top-anchored and its own fit
 // absorbs the lost height.
