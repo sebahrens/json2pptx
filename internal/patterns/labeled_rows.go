@@ -56,7 +56,8 @@ const (
 	labeledRowsMinLabelPct     = 12.0
 	labeledRowsMaxLabelPct     = 40.0
 	// The label column widens on its own up to this share, in these steps,
-	// when a keyword does not fit it at the smallest label size.
+	// when a keyword does not fit it at the smallest label size, or when the
+	// wrapped labels make the block taller than its area.
 	labeledRowsAutoLabelMaxPct  = 32.0
 	labeledRowsAutoLabelStepPct = 2.0
 
@@ -300,6 +301,22 @@ func layoutLabeledRows(ctx ExpandContext, vals *LabeledRowsValues, ovr *LabeledR
 		lay.areaH = areaH
 		if lay.natural() <= areaH {
 			break
+		}
+	}
+	if ovr.LabelWidthPct <= 0 && lay.natural() > lay.areaH {
+		// The block is too tall at the smallest scale. A sublabel or a
+		// two-word keyword that wraps in the narrow label column is often
+		// what makes the rows tall, while the body column has width to
+		// spare: try the wider column before reporting that the text does
+		// not fit (go-slide-creator-j9px6).
+		last := scales[len(scales)-1]
+		for pct := lay.cols[0]; pct < labeledRowsAutoLabelMaxPct; {
+			pct = math.Min(pct+labeledRowsAutoLabelStepPct, labeledRowsAutoLabelMaxPct)
+			wide := measureLabeledRows(ctx, vals, []float64{pct, 100 - pct}, filled, last[0], last[1], areaW)
+			wide.areaH = areaH
+			if wide.natural() <= areaH && len(wide.unfitLabels) == 0 {
+				return wide
+			}
 		}
 	}
 	return lay
