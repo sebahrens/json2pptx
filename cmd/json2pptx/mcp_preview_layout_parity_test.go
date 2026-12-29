@@ -71,7 +71,7 @@ func TestPreviewAutoCompositionMatchesGeneration(t *testing.T) {
 					t.Fatalf("preview returned %d slides", len(preview.ResolvedSlides))
 				}
 				rs := preview.ResolvedSlides[0]
-				diagCtx := &GridDiagramContext{ThemeColors: tctx.theme.Colors, FontFamily: tctx.theme.BodyFont}
+				diagCtx := &GridDiagramContext{ThemeColors: tctx.theme.Colors, ColorMap: tctx.theme.ColorMap, FontFamily: tctx.theme.BodyFont, TitleFont: tctx.theme.TitleFont}
 				specs, _, _, err := convertPresentationSlides([]SlideInput{tc.slide}, slideConversion{Layouts: tctx.layouts, SlideWidth: tctx.slideWidth, SlideHeight: tctx.slideHeight, Metadata: tctx.metadata, RhythmGrid: rhythm, DiagCtx: diagCtx})
 				if err != nil {
 					t.Fatal(err)
@@ -199,7 +199,7 @@ func TestPreviewThemeMatchesGenerationForFontSensitivePatterns(t *testing.T) {
 	if tctx.theme == nil || tctx.theme.BodyFont == "" || tctx.theme.BodyFont == "Arial" {
 		t.Fatalf("expected a non-default template body font, got %+v", tctx.theme)
 	}
-	diagCtx := &GridDiagramContext{ThemeColors: tctx.theme.Colors, FontFamily: tctx.theme.BodyFont}
+	diagCtx := &GridDiagramContext{ThemeColors: tctx.theme.Colors, ColorMap: tctx.theme.ColorMap, FontFamily: tctx.theme.BodyFont, TitleFont: tctx.theme.TitleFont}
 	if got := patternThemeFromDiag(diagCtx).BodyFont; got != tctx.theme.BodyFont {
 		t.Fatalf("generation theme body font = %q, want %q", got, tctx.theme.BodyFont)
 	}
