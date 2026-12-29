@@ -4571,6 +4571,14 @@ The template's layouts were drawn for a canvas far smaller than its slide size a
 - **When emitted:** Template analysis finds masters and layouts whose shapes fill a standard design canvas (for example 10 x 7.5 in) that is at most 60% of the slide's width and 80% of its height (p:sldSz, for example 20 x 11.25 in). Read as authored, every frame the engine builds content in would sit in the slide's top-left corner; the engine scales the layouts' geometry, indents and text sizes to the slide instead, in memory and in the written deck (the template file is not changed).
 - **Action:** No action is needed to render: content fills the slide. Check the first render for pictures in layouts, which are scaled with the layout and may be stretched. To remove the finding, re-save the template in its design tool at the slide size it declares, or set the slide size to the layouts' canvas.
 
+### `TEMPLATE_CHECK_WARNING`
+
+A template-check WARN: the template works, but a convention or quality check did not pass.
+
+- **Severity:** review
+- **When emitted:** validate-template folds each template-check WARN into its findings (message prefixed template-check WARN:); a FAIL stays TEMPLATE_ERROR.
+- **Action:** Read the check named in details.check and fix the template if the behaviour it describes matters. Silence an accepted warning with validate-template --allow; --strict fails on any warning left.
+
 ### `TEMPLATE_ERROR`
 
 The template could not be parsed or is structurally invalid.

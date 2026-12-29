@@ -608,6 +608,17 @@ var codeMetas = []patterns.FindingMeta{
 		RelatedCodes: []string{CodeTemplateNotFound, CodeTemplateMetadataParse},
 	},
 	{
+		Code:        CodeTemplateCheckWarning,
+		Summary:     "A template-check WARN: the template works, but a convention or quality check did not pass.",
+		Severity:    describeSeverityReview,
+		WhenEmitted: "validate-template folds each template-check WARN into its findings (message prefixed template-check WARN:); a FAIL stays TEMPLATE_ERROR.",
+		RemediationSteps: []string{
+			"Read the check named in details.check and fix the template if the behaviour it describes matters.",
+			"Silence an accepted warning with validate-template --allow; --strict fails on any warning left.",
+		},
+		RelatedCodes: []string{CodeTemplateError},
+	},
+	{
 		Code:        CodeTemplatesDir,
 		Summary:     "The templates directory is missing or unreadable.",
 		Severity:    describeSeverityRefuse,

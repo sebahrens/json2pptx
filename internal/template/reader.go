@@ -118,6 +118,10 @@ func openTemplate(path string, guardSlideSize bool) (*Reader, error) {
 	sidecars := ReadMetadataSidecars(path)
 	hash = sidecars.TemplateHash(hash)
 
+	if err := utils.CheckNotCompoundFile(path); err != nil {
+		return nil, fmt.Errorf("invalid PPTX format: %w", err)
+	}
+
 	// Open as ZIP archive
 	zipReader, err := zip.OpenReader(path)
 	if err != nil {
@@ -126,6 +130,19 @@ func openTemplate(path string, guardSlideSize bool) (*Reader, error) {
 	if err := utils.CheckZipLimits(zipReader.File); err != nil {
 		_ = zipReader.Close()
 		return nil, fmt.Errorf("invalid PPTX: %w", err)
+	}
+
+	// UTF-16 XML parts are read as UTF-8, by the same conversion the generator
+	// applies (go-slide-creator-y8zu0).
+	if pptx.NeedsNormalizing(&zipReader.Reader) {
+		data, err := pptx.NormalizePackage(&zipReader.Reader)
+		_ = zipReader.Close()
+		if err != nil {
+			return nil, fmt.Errorf("invalid PPTX: %w", err)
+		}
+		if zipReader, err = pptx.OpenPackageBytes(data); err != nil {
+			return nil, fmt.Errorf("invalid PPTX: %w", err)
+		}
 	}
 
 	reader := &Reader{

@@ -559,11 +559,16 @@ are gate-only (the report surfaces missing coverage as a *warning*), the next
 check folds in any error-severity finding the report already carries, and the last
 two fold in every `template-check` FAIL and every error-severity profile diagnostic.
 
+A template's XML parts may be UTF-8 or UTF-16 (with a byte order mark), and a
+`.potx` / `.potm` package is accepted like a `.pptx`. An OLE compound file (a
+password-protected document or a binary `.ppt`) is refused with a message that
+says so: save it without a password as `.pptx`.
+
 `validate-template` likewise folds every `template-check` FAIL into its findings
 as an error-severity `TPL.TEMPLATE_ERROR` (message prefixed `template-check FAIL:`),
 so `valid` is `false` and the command exits non-zero for a template that cannot
 generate; `valid` no longer reflects only the optional metadata JSON. Every WARN
-is folded in too, as a warning-severity `TPL.TEMPLATE_ERROR` (prefix
+is folded in too, as a warning-severity `TPL.TEMPLATE_CHECK_WARNING` (prefix
 `template-check WARN:`), so its warning count matches `template-check`;
 `validate-template --strict` sets `valid` to `false` and exits non-zero while any
 unsuppressed conformance WARN remains (`--allow` suppresses as above).

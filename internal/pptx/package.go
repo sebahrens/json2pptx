@@ -35,6 +35,9 @@ func Open(r io.ReaderAt, size int64) (*Package, error) {
 
 // openWithLimits opens a package, judging its archive by check.
 func openWithLimits(r io.ReaderAt, size int64, check func([]*zip.File) error) (*Package, error) {
+	if utils.IsCompoundFile(r) {
+		return nil, utils.ErrCompoundFile
+	}
 	zr, err := zip.NewReader(r, size)
 	if err != nil {
 		return nil, fmt.Errorf("failed to open ZIP: %w", err)
@@ -198,7 +201,11 @@ func (p *Package) ReadEntry(path string) ([]byte, error) {
 	}
 	defer func() { _ = rc.Close() }()
 
-	return utils.ReadZipEntryLimited(rc, path)
+	data, err := utils.ReadZipEntryLimited(rc, path)
+	if err == nil && utils.IsXMLPartName(path) {
+		data = utils.DecodeXMLPart(data)
+	}
+	return data, err
 }
 
 // OpenFromBytes opens a PPTX package from a byte slice.

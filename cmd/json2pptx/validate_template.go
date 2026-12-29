@@ -336,16 +336,16 @@ func buildLayoutsOutput(layouts []types.LayoutMetadata, verbose bool, shapeNames
 }
 
 // conformanceDiagnostics converts every template-check FAIL into an
-// error-severity and every WARN into a warning-severity TEMPLATE_ERROR
-// diagnostic, so validate-template and template-check report the same set.
+// error-severity TEMPLATE_ERROR and every WARN into a warning-severity
+// TEMPLATE_CHECK_WARNING diagnostic, so validate-template and template-check report the same set.
 func conformanceDiagnostics(report *template.ConformanceReport) []diagnostics.Diagnostic {
 	var ds []diagnostics.Diagnostic
 	for _, c := range report.Checks {
-		sev, label := diagnostics.SeverityError, "FAIL"
+		code, sev, label := diagnostics.CodeTemplateError, diagnostics.SeverityError, "FAIL"
 		switch c.Status {
 		case template.ConformanceStatusFail:
 		case template.ConformanceStatusWarn:
-			sev, label = diagnostics.SeverityWarning, "WARN"
+			code, sev, label = diagnostics.CodeTemplateCheckWarning, diagnostics.SeverityWarning, "WARN"
 		default:
 			continue
 		}
@@ -354,7 +354,7 @@ func conformanceDiagnostics(report *template.ConformanceReport) []diagnostics.Di
 			msg += " — " + c.Detail
 		}
 		ds = append(ds, diagnostics.Diagnostic{
-			Code:     diagnostics.CodeTemplateError,
+			Code:     code,
 			Severity: sev,
 			Message:  msg,
 			Details:  map[string]any{"category": c.Category, "check": c.Check},

@@ -9,6 +9,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/sebahrens/json2pptx/internal/utils"
 )
 
 // ISO 29500 Strict packages spell every namespace and relationship type with
@@ -90,15 +92,40 @@ func IsStrictPackage(zr *zip.Reader) bool {
 		}
 		data, err := io.ReadAll(io.LimitReader(rc, 1<<20))
 		_ = rc.Close()
-		return err == nil && IsStrictXML(data)
+		return err == nil && IsStrictXML(utils.DecodeXMLPart(data))
 	}
 	return false
 }
 
-// TransitionalPackage rewrites a Strict package as a Transitional one: every
-// XML and .rels part goes through TransitionalXML, other parts are copied
-// byte for byte. It returns the new package bytes.
-func TransitionalPackage(zr *zip.Reader) ([]byte, error) {
+// NeedsNormalizing reports whether a package must be converted before it can
+// be read: it is ISO 29500 Strict, or any XML part is UTF-16.
+func NeedsNormalizing(zr *zip.Reader) bool {
+	if IsStrictPackage(zr) {
+		return true
+	}
+	for _, f := range zr.File {
+		if !utils.IsXMLPartName(f.Name) {
+			continue
+		}
+		rc, err := f.Open()
+		if err != nil {
+			continue
+		}
+		var head [2]byte
+		_, err = io.ReadFull(rc, head[:])
+		_ = rc.Close()
+		if err == nil && utils.HasUTF16BOM(head[:]) {
+			return true
+		}
+	}
+	return false
+}
+
+// NormalizePackage rewrites a package in the one form the generator reads and
+// writes: every XML and .rels part as UTF-8 (go-slide-creator-y8zu0) in the
+// Transitional vocabulary (go-slide-creator-mmwxx). Other parts are copied byte
+// for byte. It returns the new package bytes.
+func NormalizePackage(zr *zip.Reader) ([]byte, error) {
 	var buf bytes.Buffer
 	zw := zip.NewWriter(&buf)
 	for _, f := range zr.File {
@@ -107,15 +134,15 @@ func TransitionalPackage(zr *zip.Reader) ([]byte, error) {
 		}
 		rc, err := f.Open()
 		if err != nil {
-			return nil, fmt.Errorf("strict package: open %s: %w", f.Name, err)
+			return nil, fmt.Errorf("normalize package: open %s: %w", f.Name, err)
 		}
-		data, err := io.ReadAll(rc)
+		data, err := utils.ReadZipEntryLimited(rc, f.Name)
 		_ = rc.Close()
 		if err != nil {
-			return nil, fmt.Errorf("strict package: read %s: %w", f.Name, err)
+			return nil, fmt.Errorf("normalize package: read %s: %w", f.Name, err)
 		}
-		if strings.HasSuffix(f.Name, ".xml") || strings.HasSuffix(f.Name, ".rels") {
-			data = TransitionalXML(data)
+		if utils.IsXMLPartName(f.Name) {
+			data = TransitionalXML(utils.DecodeXMLPart(data))
 		}
 		w, err := zw.Create(f.Name)
 		if err != nil {
