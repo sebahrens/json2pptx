@@ -114,7 +114,7 @@ func drawConsultingHeatmap(c *consultingCanvas, v map[string]any) error {
 		}
 	}
 	for j, label := range cols {
-		if err := c.textTight(labelW+float64(j)*cellW, 0, cellW, headerH, []textPara{visualP(label, 12, true)}); err != nil {
+		if err := c.textTightAligned(labelW+float64(j)*cellW, 0, cellW-1, headerH, "ctr", []textPara{visualP(label, 12, true)}); err != nil {
 			return err
 		}
 	}
@@ -184,7 +184,7 @@ func drawHeatmapCells(c *consultingCanvas, rows []string, values []any, directio
 			}
 			value := visualP(text, 10, false)
 			value.Color = heatmapInk(c.ctx, tone, intensity)
-			if err := c.textTight(x, y, cellW-1, cellH-1, []textPara{value}); err != nil {
+			if err := c.textTightAligned(x, y, cellW-1, cellH-1, "ctr", []textPara{value}); err != nil {
 				return err
 			}
 		}

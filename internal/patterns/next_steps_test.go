@@ -2,6 +2,7 @@ package patterns
 
 import (
 	"encoding/json"
+	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"strings"
 	"testing"
 )
@@ -224,5 +225,21 @@ func TestNextStepsSingleDecisionAndActionUseCompactBlocks(t *testing.T) {
 		if !strings.Contains(action, want) {
 			t.Errorf("action block missing %q: %s", want, action)
 		}
+	}
+}
+
+// An owner that wraps keeps its column's full margins, so it starts under the
+// header: the column widens to hold its longest word (go-slide-creator-lhfc0).
+func TestNextStepsOwnerWordKeepsColumnMargins(t *testing.T) {
+	ctx := themeCtx()
+	owners := []string{"CIO / Procurement", "Head of Data Platform"}
+	const areaW = 424.0
+	cell := func(s string) *jsonschema.GridCellInput { return nextStepsOwnerCell(s, scaleSubheadPt, 0) }
+	pct := nextStepsMetaColPct(ctx, areaW, nextStepsOwnerPct, nextStepsOwnerMaxPct, owners, cell)
+	if !wordKeepsMargins(ctx.themeFonts(), cell("Procurement").Shape.Text, areaW*pct/100) {
+		t.Errorf("owner column %v%% narrows the margins of \"Procurement\"", pct)
+	}
+	if wordKeepsMargins(ctx.themeFonts(), cell("Procurement").Shape.Text, 80) {
+		t.Error("an 80pt column cannot keep full margins around \"Procurement\"")
 	}
 }
