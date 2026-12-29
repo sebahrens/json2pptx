@@ -192,7 +192,7 @@ func (bc *BarChart) planLayout(data ChartData) barPlan {
 	b := bc.builder
 	style := b.StyleGuide()
 	p := barPlan{style: style}
-	p.colors = seriesHighlightColors(style.Palette, resolveColors(bc.config.Colors, style, len(data.Series)), data)
+	p.colors = seriesHighlightColors(emphasisPalette(style.Palette, bc.config.Colors), resolveColors(bc.config.Colors, style, len(data.Series)), data)
 
 	b.CheckChartCapacity(len(data.Series), len(data.Categories))
 
@@ -1215,7 +1215,8 @@ func (bc *BarChart) highlightFills(data ChartData, colors []Color) ([]Color, []b
 		// that one as data.highlight (generator, go-slide-creator-pe5c2).
 		return nil, nil
 	}
-	return barHighlightColors(bc.builder.StyleGuide().Palette, colors[0], len(data.Series[0].Values), data.Highlight)
+	palette := emphasisPalette(bc.builder.StyleGuide().Palette, bc.config.Colors)
+	return barHighlightColors(palette, palette.EmphasisOr(colors[0]), len(data.Series[0].Values), data.Highlight)
 }
 
 // drawStackedBars draws stacked bar segments where each series is stacked on top

@@ -7,6 +7,7 @@ import (
 	"reflect"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/svggen"
@@ -204,6 +205,7 @@ func diagramSpecToSVGGen(spec *types.DiagramSpec, themeColors []types.ThemeColor
 	}
 
 	applyChartPalette(&style, spec, contrastBackground)
+	applyChartHighlight(&style, spec, contrastBackground)
 
 	// Forward per-slide chart_style token overrides (vertical gridlines,
 	// single-series legend, etc.) into the svggen StyleSpec. The two structs
@@ -439,6 +441,23 @@ func applyChartPalette(style *svggen.StyleSpec, spec *types.DiagramSpec, contras
 			swapIndistinguishablePalette(style, spec, contrastBackground)
 		}
 	}
+}
+
+// applyChartHighlight names the colour of the chart's emphasised element: the
+// template's primary fill, the slot patterns, tables and native diagrams
+// emphasise in (color_roles.primary_fill), judged against the page the chart
+// is drawn on as a pattern's default accent is (go-slide-creator-2dy9q). A
+// chart with authored colours keeps them.
+func applyChartHighlight(style *svggen.StyleSpec, spec *types.DiagramSpec, background string) {
+	if len(style.ThemeColors) == 0 || (spec.Style != nil && len(spec.Style.Colors) > 0) {
+		return
+	}
+	theme := make([]types.ThemeColor, len(style.ThemeColors))
+	for i, c := range style.ThemeColors {
+		theme[i] = types.ThemeColor{Name: c.Name, RGB: c.RGB}
+	}
+	slot := patterns.PrimaryFillOnCanvas(theme, background)
+	style.HighlightColor = resolveSchemeColorToHex(slot, theme)
 }
 
 // diagramOutputSpec builds the svggen output spec: size, fit mode and scale.

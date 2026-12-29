@@ -892,13 +892,16 @@ func (d *WaterfallDiagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder,
 		// decreases its tint, while the totals stand back in the neutral bar
 		// grey (go-slide-creator-n978t).
 		style := builder.StyleGuide()
-		config.TotalColor = waterfallTotalInk(style.Palette)
-		config.IncreaseColor = style.Palette.Accent1
-		config.DecreaseColor = waterfallDecreaseInk(style.Palette, config.TotalColor)
+		// The deltas' accent is the deck's highlight colour when one is set.
+		palette := style.Palette.Clone()
+		palette.Accent1 = palette.EmphasisOr(palette.Accent1)
+		config.TotalColor = waterfallTotalInk(palette)
+		config.IncreaseColor = palette.Accent1
+		config.DecreaseColor = waterfallDecreaseInk(palette, config.TotalColor)
 		// A bridge that only steps down has nothing to tell its decreases
 		// apart from: they are the whole story and take the accent itself.
 		if !waterfallHasIncrease(data.Points) {
-			config.DecreaseColor = style.Palette.Accent1
+			config.DecreaseColor = palette.Accent1
 		}
 		config.ConnectorColor = style.Palette.TextMuted
 

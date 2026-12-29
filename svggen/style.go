@@ -97,6 +97,10 @@ type Palette struct {
 	Accent4 Color
 	Accent5 Color
 	Accent6 Color
+	// Highlight is the fill of the one emphasised element when the caller
+	// names it (StyleSpec.HighlightColor); zero means none. Read it through
+	// EmphasisOr.
+	Highlight Color
 	// ExtraAccents preserves explicitly authored series colors beyond the six
 	// theme slots. Theme-derived palettes leave it empty.
 	ExtraAccents []Color
@@ -250,6 +254,15 @@ func (p *Palette) AccentColors() []Color {
 func (p *Palette) AccentColor(index int) Color {
 	accents := p.AccentColors()
 	return accents[index%len(accents)]
+}
+
+// EmphasisOr is the fill of the one emphasised element: the palette's Highlight
+// when the caller set one, else fallback.
+func (p *Palette) EmphasisOr(fallback Color) Color {
+	if p == nil || p.Highlight == (Color{}) {
+		return fallback
+	}
+	return p.Highlight
 }
 
 // Clone creates a copy of the palette.
@@ -840,6 +853,10 @@ func StyleGuideFromSpec(spec StyleSpec) *StyleGuide {
 				guide.Palette = CustomPalette(colors)
 			}
 		}
+	}
+
+	if c, err := ParseColor(spec.HighlightColor); err == nil && spec.HighlightColor != "" {
+		guide.Palette.Highlight = c
 	}
 
 	// Handle font family

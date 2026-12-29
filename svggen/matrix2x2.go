@@ -1424,7 +1424,7 @@ func (d *Matrix2x2Diagram) RenderWithBuilder(req *RequestEnvelope) (*SVGBuilder,
 		if hi, ok := matrixHighlightQuadrant(req.Data, config.QuadrantLabels); ok {
 			config.QuadrantColors[hi] = deep
 			if data.HasQuadrantItems() {
-				config.QuadrantColors[hi] = style.Palette.Accent1.Opaque()
+				config.QuadrantColors[hi] = style.Palette.EmphasisOr(style.Palette.Accent1).Opaque()
 			}
 		}
 

@@ -15,10 +15,12 @@ import (
 type SurfaceTone struct {
 	Color                       string
 	LumMod, LumOff, Tint, Shade int
+	// Alpha is the opacity in percent; 0 is opaque.
+	Alpha float64
 }
 
 func (t SurfaceTone) tone() fillTone {
-	return fillTone{Color: t.Color, LumMod: t.LumMod, LumOff: t.LumOff, Tint: t.Tint, Shade: t.Shade}
+	return fillTone{Color: t.Color, LumMod: t.LumMod, LumOff: t.LumOff, Tint: t.Tint, Shade: t.Shade, Alpha: t.Alpha}
 }
 
 // DarkCanvas re-resolves surfaces and ink for a page that is dark.
@@ -48,7 +50,7 @@ func (d *DarkCanvas) Page() svggen.Color { return d.page }
 
 // Resolve returns the colour a viewer sees for t.
 func (d *DarkCanvas) Resolve(t SurfaceTone) (svggen.Color, bool) {
-	return effectiveFillColor(d.ctx, t.tone())
+	return pageFillColor(d.ctx, d.page, t.tone())
 }
 
 // Surface returns the dark counterpart of a paper-coloured surface, or t and
@@ -60,7 +62,12 @@ func (d *DarkCanvas) Surface(t SurfaceTone, hasText bool) (SurfaceTone, bool) {
 		return t, false
 	}
 	if repl, replaced := darkReplacement(d.ctx, d.page, t.tone(), eff); replaced {
-		return SurfaceTone{Color: repl.Color, LumMod: repl.LumMod, LumOff: repl.LumOff, Tint: repl.Tint, Shade: repl.Shade}, true
+		return SurfaceTone{Color: repl.Color, LumMod: repl.LumMod, LumOff: repl.LumOff, Tint: repl.Tint, Shade: repl.Shade, Alpha: repl.Alpha}, true
+	}
+	if hasText {
+		if repl, replaced := quietStructure(d.ctx, d.page, t.tone()); replaced {
+			return SurfaceTone{Color: repl.Color, LumMod: repl.LumMod, LumOff: repl.LumOff, Alpha: repl.Alpha}, true
+		}
 	}
 	if !hasText && inkFill(t.tone()) {
 		return SurfaceTone{Color: "lt1"}, true
