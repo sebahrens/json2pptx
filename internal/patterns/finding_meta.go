@@ -636,7 +636,7 @@ var findingMetas = []FindingMeta{
 		Code:        ErrCodeTakeawayBesideNoFit,
 		Summary:     "A takeaway asked for beside the exhibit does not fit its side panel, so it is drawn as the band.",
 		Severity:    "info",
-		WhenEmitted: "A slide sets takeaway_placement \"beside\" and the layout's side panel (the content width the exhibit does not keep) is narrower than a 14pt bold line reads in, or the takeaway would wrap past 7 lines or the content height there. The slide renders with the band under the content instead.",
+		WhenEmitted: "A slide sets takeaway_placement \"beside\" and the layout's side panel (the content width the exhibit does not keep) is under 130pt, or the takeaway set at 16pt is taller than the content area there. The slide renders with the band under the content instead.",
 		RemediationSteps: []string{
 			"Shorten the takeaway so it fits the side panel, or",
 			"set takeaway_placement to \"band\" (or drop the field) to accept the band and clear the note.",

@@ -4,7 +4,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/template"
 )
 
@@ -32,30 +31,48 @@ func itoa(n int64) string {
 	return string(b)
 }
 
-// Beside the exhibit the takeaway is the same tinted slab as under it, sized
-// to its text, its top edge on the exhibit's; it is never a half-empty tall box
-// (go-slide-creator-gh5tj, go-slide-creator-kcqsd).
-func TestBesideTakeawayPanelIsContentSizedAndTopAligned(t *testing.T) {
+// Beside the exhibit the takeaway is one tinted panel on the exhibit's top and
+// bottom edges, its text centred (go-slide-creator-d4qrt).
+func TestBesideTakeawayPanelSpansTheExhibit(t *testing.T) {
 	frame := besideTestFrame()
 	const text = "EMEA is now the cheapest region to serve."
-	want := template.LayoutBesidePanel(text, "", frame.Takeaway.CX, 1).HeightEMU
-
-	tall := besideTakeawayBounds(exhibitXML(4000000), text, frame, takeawayStyle{})
-	short := besideTakeawayBounds(exhibitXML(1200000), text, frame, takeawayStyle{})
-	for _, p := range []pptx.RectEmu{tall, short} {
-		if p.CY != want || p.Y != 1500000 {
-			t.Errorf("panel = %+v, want the text's height %d at the exhibit's top 1500000", p, want)
+	for _, cy := range []int64{3600000, 2400000} {
+		p := besideTakeawayBounds(exhibitXML(cy), text, frame, takeawayStyle{})
+		if p.Y != 1500000 || p.CY != cy {
+			t.Errorf("panel = %+v, want the exhibit's 1500000 + %d", p, cy)
 		}
 	}
-	if tall.CY > frame.Content.CY/2 {
-		t.Errorf("panel height %d fills over half the content rows for one sentence", tall.CY)
+
+	// An exhibit shorter than the words: the panel still holds them.
+	want := template.LayoutBesidePanel(text, "", frame.Takeaway.CX, 1).HeightEMU
+	if p := besideTakeawayBounds(exhibitXML(200000), text, frame, takeawayStyle{}); p.CY != want {
+		t.Errorf("panel height %d, want the text's %d", p.CY, want)
 	}
 
-	xml := generateBesideTakeawayShapes(text, 100, tall, takeawayStyle{})
-	for _, want := range []string{`name="Takeaway"`, `<a:alpha val="5000"/>`, `anchor="t"`, text, `sz="1400"`} {
+	xml := generateBesideTakeawayShapes(text, 100, besideTakeawayBounds(exhibitXML(3000000), text, frame, takeawayStyle{}), takeawayStyle{})
+	for _, want := range []string{`name="Takeaway"`, `<a:alpha val="5000"/>`, `anchor="ctr"`, text, `sz="1800"`} {
 		if !strings.Contains(xml, want) {
 			t.Errorf("panel XML missing %q", want)
 		}
+	}
+}
+
+// An unfilled text box paints only its lines, a filled one its whole box, and a
+// backdrop reaching into the side panel's column is not the exhibit.
+func TestBesideTakeawayPanelFollowsPaintedEdges(t *testing.T) {
+	frame := besideTestFrame()
+	sp := func(y, cx, cy int64, fill, body string) string {
+		return `<p:sp><p:spPr><a:xfrm><a:off x="800000" y="` + itoa(y) + `"/><a:ext cx="` + itoa(cx) + `" cy="` + itoa(cy) + `"/></a:xfrm>` + fill +
+			`</p:spPr>` + body + `</p:sp>`
+	}
+	const solid = `<a:solidFill><a:schemeClr val="accent1"/></a:solidFill>`
+	label := `<p:txBody><a:bodyPr anchor="ctr" tIns="0" bIns="0"/><a:p><a:r><a:rPr sz="1000"/><a:t>Q1</a:t></a:r></a:p></p:txBody>`
+	slide := []byte(sp(1500000, 10400000, 4000000, solid, "") + sp(1800000, 1000000, 2000000, solid, "") + sp(3800000, 1000000, 600000, `<a:solidFill><a:schemeClr val="lt1"><a:alpha val="0"/></a:schemeClr></a:solidFill>`, label))
+	got := besideTakeawayBounds(slide, "Short.", frame, takeawayStyle{})
+	const line = int64(10 * 1.2 * 12700)
+	wantBottom := 3800000 + (600000-line)/2 + line
+	if got.Y != 1800000 || got.Y+got.CY != wantBottom {
+		t.Errorf("panel rows %d..%d, want 1800000..%d", got.Y, got.Y+got.CY, wantBottom)
 	}
 }
 
@@ -66,7 +83,7 @@ func TestBesideTakeawayPanelFillsWithSupportPoints(t *testing.T) {
 	const one = "Labour savings drive the case."
 	const many = one + "\nMaintenance adds EUR 2m a year.\nPayback comes in year four.\nThe risk is the 2027 tender."
 	xml := generateBesideTakeawayShapes(many, 100, besideTakeawayBounds(exhibitXML(3000000), many, frame, takeawayStyle{}), takeawayStyle{})
-	for _, want := range []string{`sz="1400"`, `Maintenance adds EUR 2m a year.`, `Payback comes in year four.`, `The risk is the 2027 tender.`, `<a:buChar char="`} {
+	for _, want := range []string{`sz="1600"`, `Maintenance adds EUR 2m a year.`, `Payback comes in year four.`, `The risk is the 2027 tender.`, `<a:buChar char="`} {
 		if !strings.Contains(xml, want) {
 			t.Errorf("panel XML missing %q", want)
 		}
@@ -74,15 +91,14 @@ func TestBesideTakeawayPanelFillsWithSupportPoints(t *testing.T) {
 	if strings.Count(xml, `<a:buChar`) != 3 {
 		t.Errorf("want 3 support bullets, got %d", strings.Count(xml, `<a:buChar`))
 	}
-	oneH := besideTakeawayBounds(exhibitXML(3000000), one, frame, takeawayStyle{}).CY
-	manyH := besideTakeawayBounds(exhibitXML(3000000), many, frame, takeawayStyle{}).CY
+	oneH := template.LayoutBesidePanel(one, "", frame.Takeaway.CX, 1).HeightEMU
+	manyH := template.LayoutBesidePanel(many, "", frame.Takeaway.CX, 1).HeightEMU
 	if manyH <= oneH {
 		t.Errorf("a lead with 3 points is %d tall, not taller than the lead alone (%d)", manyH, oneH)
 	}
-	if strings.Contains(xml, `sz="1200"`) || strings.Contains(xml, `sz="1800"`) {
+	if strings.Contains(xml, `sz="1800"`) || strings.Count(xml, `sz="1600"`) != 4 {
 		t.Errorf("the panel must use one size:\n%s", xml)
 	}
-	// The points are not the panel's emptiness: the text fills most of the panel.
 	if manyH > frame.Content.CY {
 		t.Errorf("panel %d taller than the content area %d", manyH, frame.Content.CY)
 	}

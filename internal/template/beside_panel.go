@@ -10,16 +10,16 @@ import (
 )
 
 // BesidePanel is the laid-out text of a takeaway set beside the exhibit: the
-// lead sentence, its support points, the sizes they are set in and the
-// height the panel needs. The frame (does it fit?) and the generator (draw
+// lead sentence, its support points, the size they are set in and the
+// least height the panel needs. The frame (does it fit?) and the generator (draw
 // it) read the same layout, so what is measured is what is drawn
 // (go-slide-creator-gh5tj).
 type BesidePanel struct {
 	Lead    string
 	Support []string
-	// LeadPt is the lead's size in points at frame scale 1.
+	// LeadPt is the text's size in points at frame scale 1.
 	LeadPt float64
-	// HeightEMU is the panel's height: its text with the air above and below.
+	// HeightEMU is the height of its text with the air above and below.
 	HeightEMU int64
 }
 
@@ -49,27 +49,35 @@ func besideLines(text, font string, bold bool, pt float64, widthEMU int64, k flo
 }
 
 // LayoutBesidePanel lays a takeaway out in a side panel panelCX wide, set in
-// font at frame scale k, at the takeaway's one size.
+// font at frame scale k: at TakeawayBesideLargePt when the whole text stays
+// within TakeawayBesideLargeMaxLines lines, else at TakeawayBesideLeadPt.
 func LayoutBesidePanel(text, font string, panelCX int64, k float64) BesidePanel {
 	if k <= 0 {
 		k = 1
 	}
 	lead, support := patterns.SplitBesideTakeaway(text)
 	width := besideTextWidthEMU(panelCX, k)
-	leadPt := patterns.TakeawayBesideLeadPt
-	leadLines := besideLines(lead, font, true, leadPt, width, k)
-	h := 2*patterns.TakeawayPadPt + float64(leadLines)*leadPt*besideLineHeight
 	indent := int64(patterns.TakeawayBesideIndentPt * k * types.EMUPerPoint)
-	for i, point := range support {
-		if i == 0 {
-			h += patterns.TakeawayBesideLeadGapPt
-		} else {
-			h += patterns.TakeawayBesidePointGapPt
+	measure := func(pt float64) (int, float64) {
+		lines := besideLines(lead, font, true, pt, width, k)
+		h := 2 * patterns.TakeawayPadPt
+		for i, point := range support {
+			if i == 0 {
+				h += patterns.TakeawayBesideLeadGapPt
+			} else {
+				h += patterns.TakeawayBesidePointGapPt
+			}
+			lines += besideLines(point, font, false, pt, width-indent, k)
 		}
-		h += float64(besideLines(point, font, false, patterns.TakeawayBesideSupportPt, width-indent, k)) * patterns.TakeawayBesideSupportPt * besideLineHeight
+		return lines, h + float64(lines)*pt*besideLineHeight + takeawaySafetyPt
 	}
-	h += takeawaySafetyPt
-	return BesidePanel{Lead: lead, Support: support, LeadPt: leadPt, HeightEMU: int64(math.Ceil(h*k)) * types.EMUPerPoint}
+	pt := patterns.TakeawayBesideLargePt
+	lines, h := measure(pt)
+	if lines > patterns.TakeawayBesideLargeMaxLines {
+		pt = patterns.TakeawayBesideLeadPt
+		_, h = measure(pt)
+	}
+	return BesidePanel{Lead: lead, Support: support, LeadPt: pt, HeightEMU: int64(math.Ceil(h*k)) * types.EMUPerPoint}
 }
 
 // takeawaySafetyPt is the slack so a renderer that sets the text a little

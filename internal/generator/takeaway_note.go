@@ -2,8 +2,6 @@ package generator
 
 import (
 	"math"
-	"regexp"
-	"strconv"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -115,9 +113,6 @@ func generateTakeawayShapesInBounds(takeawayText string, firstID uint32, bounds 
 	return string(text)
 }
 
-// xfrmRE reads the offset and extent of a shape transform in slide XML.
-var xfrmRE = regexp.MustCompile(`<a:off x="(-?\d+)" y="(-?\d+)"\s*/>\s*<a:ext cx="(\d+)" cy="(\d+)"\s*/>`)
-
 // takeawayFill is the slab behind the takeaway, below or beside the exhibit.
 func takeawayFill(style takeawayStyle) pptx.Fill {
 	tint := int(patterns.TakeawaySubtleTint * 1000)
@@ -127,42 +122,27 @@ func takeawayFill(style takeawayStyle) pptx.Fill {
 	return pptx.SchemeFill(patterns.TakeawayInk, pptx.Alpha(tint))
 }
 
-// Beside the exhibit the takeaway is a "what it means" panel: the same tinted
-// slab, the lead sentence and up to three support points under it, as tall as
-// that text needs and no taller (go-slide-creator-gh5tj; the layout is
-// template.LayoutBesidePanel, which the chrome frame measures with), its top
-// edge on the exhibit's (go-slide-creator-kcqsd).
+// Beside the exhibit the takeaway is one panel spanning the exhibit's painted
+// height: the same tinted slab, the text centred in it, its top and bottom
+// edges on the exhibit's (go-slide-creator-kcqsd, go-slide-creator-d4qrt).
 
 // besideTakeawayBounds is the rectangle of a takeaway panel set beside the
-// exhibit: the frame's side panel, content-sized (the height its text needs),
-// level with the top of what the slide actually draws in the exhibit column.
-// With nothing measurable in the column it starts at the content area's top.
+// exhibit: the frame's side panel, from the top to the bottom of what the
+// slide paints in the exhibit column, and never shorter than its text
+// (template.LayoutBesidePanel) or outside the content rows, so it stays above
+// the source line. With nothing measurable in the column it is the text's
+// height at the content area's top.
 func besideTakeawayBounds(slideData []byte, text string, frame template.ChromeFrame, style takeawayStyle) pptx.RectEmu {
 	panel := frame.Takeaway.Rect()
 	h := min(template.LayoutBesidePanel(text, style.FontName, panel.CX, style.k()).HeightEMU, frame.Content.CY)
 	top, bottom := frame.Content.Y, frame.Content.Bottom()
-	exTop, found := int64(0), false
-	left, right := frame.Content.X, frame.Content.X+frame.Content.CX
-	for _, m := range xfrmRE.FindAllSubmatch(slideData, -1) {
-		x, _ := strconv.ParseInt(string(m[1]), 10, 64)
-		y, _ := strconv.ParseInt(string(m[2]), 10, 64)
-		cx, _ := strconv.ParseInt(string(m[3]), 10, 64)
-		cy, _ := strconv.ParseInt(string(m[4]), 10, 64)
-		// Only shapes of the exhibit: inside the column and the content
-		// rows (the title, footers and source line sit outside them).
-		if cx <= 0 || cy <= 0 || x+cx <= left || x >= right || y+cy <= top || y >= bottom {
-			continue
-		}
-		if !found || y < exTop {
-			exTop = y
-		}
-		found = true
-	}
+	exTop, exBottom, found := paintedSpan(slideData, frame.Content, panel.X, style.FontName)
 	if !found {
-		exTop = top
+		return pptx.RectEmu{X: panel.X, Y: top, CX: panel.CX, CY: h}
 	}
-	y := max(top, min(exTop, bottom-h))
-	return pptx.RectEmu{X: panel.X, Y: y, CX: panel.CX, CY: h}
+	exTop, exBottom = max(top, exTop), min(bottom, exBottom)
+	h = max(h, exBottom-exTop)
+	return pptx.RectEmu{X: panel.X, Y: max(top, min(exTop, bottom-h)), CX: panel.CX, CY: h}
 }
 
 // generateBesideTakeawayShapes returns the panel: a tinted text shape with the
@@ -176,7 +156,7 @@ func generateBesideTakeawayShapes(takeawayText string, firstID uint32, panel ppt
 	if style.InkHex != "" {
 		ink = pptx.SolidFill(strings.TrimPrefix(style.InkHex, "#"))
 	}
-	// The lead's size is the one the chrome frame measured the panel with.
+	// The size is the one the chrome frame measured the panel with.
 	layout := template.LayoutBesidePanel(takeawayText, style.FontName, panel.CX, k)
 	run := func(text string, pt float64, bold bool) pptx.Run {
 		return pptx.Run{Text: text, Lang: "en-US", FontSize: framedHPt(int(math.Round(pt*100)), k), Bold: bold, Dirty: true, Color: ink}
@@ -190,7 +170,7 @@ func generateBesideTakeawayShapes(takeawayText string, firstID uint32, panel ppt
 		p := pptx.Paragraph{
 			Align: "l", MarginL: indent, Indent: -indent,
 			Bullet: &pptx.BulletDef{Char: "•", Color: style.accentFill()},
-			Runs:   []pptx.Run{run(point, patterns.TakeawayBesideSupportPt, false)},
+			Runs:   []pptx.Run{run(point, layout.LeadPt, false)},
 		}
 		if i < len(layout.Support)-1 {
 			p.SpaceAfter = int(patterns.TakeawayBesidePointGapPt * k * 100)
@@ -207,7 +187,7 @@ func generateBesideTakeawayShapes(takeawayText string, firstID uint32, panel ppt
 		TxBox:    true,
 		Text: &pptx.TextBody{
 			Wrap:       "square",
-			Anchor:     "t",
+			Anchor:     "ctr",
 			Insets:     [4]int64{pad, vpad, pad, vpad},
 			Paragraphs: paras,
 		},
