@@ -3,6 +3,7 @@ package main
 import (
 	"github.com/sebahrens/json2pptx/internal/gridgeom"
 	"github.com/sebahrens/json2pptx/internal/layout"
+	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/slideinfer"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
@@ -92,6 +93,12 @@ func roomierCompositionHost(slide SlideInput, resolved string, layouts []types.L
 	// template alone, so sibling slides land on the same canvas whatever their
 	// titles. A slide that named its layout never reaches here.
 	railHost := !gridgeom.LayoutTitleAbove(curLayout, 0, 0)
+	// One row of quotes is a statement set in the middle of the page: it has
+	// no use for a taller body, and moving it only lifts its title away from
+	// where the deck's other content titles sit (go-slide-creator-kfmgb).
+	if !railHost && isOneRowOfQuotes(slide) {
+		return resolved
+	}
 	best, bestH := resolved, int64(float64(curH)*roomierHostHeightGain)
 	bestArea := int64(0)
 	for i := range layouts {
@@ -119,6 +126,46 @@ func roomierCompositionHost(slide SlideInput, resolved string, layouts []types.L
 		}
 	}
 	return best
+}
+
+// quoteRowTitleShift is how far (EMU, a tenth of an inch) a blank-title
+// layout's title may sit from the content layout's before one row of quotes
+// takes the content layout instead.
+const quoteRowTitleShift = 91440
+
+// quoteRowHost is the layout one row of quotes addressed as "blank-title"
+// lands on: the template's content layout when the blank-title canvas sets its
+// title elsewhere (a short-title page) and the content page is a plain
+// title-above host at least as wide, so the title does not jump between the
+// quote slide and the content slides around it (go-slide-creator-kfmgb).
+func quoteRowHost(slide SlideInput, resolved string, layouts []types.LayoutMetadata) string {
+	if !isOneRowOfQuotes(slide) {
+		return resolved
+	}
+	id, ok := layout.ResolveCanonicalLayoutID("content", layouts)
+	if !ok || id == resolved {
+		return resolved
+	}
+	cur, host := slideinfer.FindLayoutByID(layouts, resolved), slideinfer.FindLayoutByID(layouts, id)
+	if cur == nil || host == nil || !plainContentHost(host) || !gridgeom.LayoutTitleAbove(host, 0, 0) {
+		return resolved
+	}
+	curTitle, hostTitle := gridgeom.LayoutTitlePlaceholder(cur), gridgeom.LayoutTitlePlaceholder(host)
+	curZone, hostZone := gridgeom.ContentZoneFromLayout(cur, 0, 0), gridgeom.ContentZoneFromLayout(host, 0, 0)
+	if curTitle == nil || hostTitle == nil || curZone == nil || hostZone == nil ||
+		hostZone.RightEdge-hostZone.LeftMargin < curZone.RightEdge-curZone.LeftMargin {
+		return resolved
+	}
+	shift := (hostTitle.Bounds.Y + hostTitle.Bounds.Height/2) - (curTitle.Bounds.Y + curTitle.Bounds.Height/2)
+	if shift <= quoteRowTitleShift && shift >= -quoteRowTitleShift {
+		return resolved
+	}
+	return id
+}
+
+// isOneRowOfQuotes reports a slide drawing one row of quotes.
+func isOneRowOfQuotes(slide SlideInput) bool {
+	return slide.Pattern != nil && patterns.IsQuoteRow(slide.Pattern.Name, slide.Pattern.Values)
 }
 
 // plainContentHost reports a title-above layout a composition can fill: a

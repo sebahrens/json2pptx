@@ -1074,7 +1074,7 @@ func reserveGridSideDecor(g GridGeometry, slide deckinput.SlideInput, layouts []
 		bareRef = &copy
 	}
 	bare := template.ResolveChromeFrame(bareLayout, bareRef, slideWidth, slideHeight, false, false)
-	if frame.Content.X == bare.Content.X && frame.Content.CX == bare.Content.CX {
+	if frame.Content.X == bare.Content.X && frame.Content.CX == bare.Content.CX && !zoneOnEdgeArt(*g.Zone, layout, frame.Content) {
 		return g
 	}
 	g.Zone.SideDecor = true
@@ -1099,6 +1099,32 @@ func reserveGridSideDecor(g GridGeometry, slide deckinput.SlideInput, layouts []
 		}
 	}
 	return g
+}
+
+// zoneOnEdgeArt reports a content zone that starts (or ends) on artwork
+// standing along that side of the slide, while the chrome frame clears it: a
+// thin edge stripe the frame's own margin already stands past narrows no frame,
+// so the side-art comparison above saw no difference, yet a zone read off a
+// side title reached the page edge and drew the exhibit over the stripe, left
+// of its own takeaway and source (go-slide-creator-shunc).
+func zoneOnEdgeArt(z shapegrid.ContentZone, layout *types.LayoutMetadata, content template.ChromeRect) bool {
+	if layout == nil || content.CX <= 0 {
+		return false
+	}
+	for _, d := range layout.DecorRegions {
+		overlap := min(z.FooterTop, d.Y+d.Height) - max(z.TitleBottom, d.Y)
+		if d.Width <= 0 || d.Width*5 >= z.SlideWidth*2 || overlap*2 < z.FooterTop-z.TitleBottom {
+			continue
+		}
+		end := d.X + d.Width
+		if d.X <= z.LeftMargin && end > z.LeftMargin && content.X >= end {
+			return true
+		}
+		if d.X < z.RightEdge && end >= z.RightEdge && content.X+content.CX <= d.X {
+			return true
+		}
+	}
+	return false
 }
 
 // ReserveTakeawayBand pulls the content zone's FooterTop above the takeaway /
