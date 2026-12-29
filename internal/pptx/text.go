@@ -3,6 +3,7 @@ package pptx
 import (
 	"bytes"
 	"fmt"
+	"strings"
 )
 
 // TextBody represents a DrawingML text body (a:txBody).
@@ -246,26 +247,37 @@ func (b BulletDef) marshalXML(buf *bytes.Buffer) {
 	}
 }
 
+// marshalXML writes the run. A newline in a run's text is a line break: it is
+// written as <a:br/>, because PowerPoint does not promise to break a line at a
+// line feed inside <a:t>, and layouts that pad with blank lines depend on the
+// break (go-slide-creator-llg26).
 func (r Run) marshalXML(buf *bytes.Buffer) {
 	// Use <a:fld> for field elements (e.g. slidenum), <a:r> for normal runs
-	isField := r.FieldType != ""
-	if isField {
+	if r.FieldType != "" {
 		fmt.Fprintf(buf, `<a:fld id="%s" type="%s">`, escapeXMLAttr(r.FieldID), escapeXMLAttr(r.FieldType))
-	} else {
-		buf.WriteString(`<a:r>`)
+		r.writeRunProperties(buf)
+		r.writeText(buf, r.Text)
+		buf.WriteString(`</a:fld>`)
+		return
 	}
 
-	r.writeRunProperties(buf)
-
-	buf.WriteString(`<a:t>`)
-	buf.WriteString(escapeXMLText(r.Text))
-	buf.WriteString(`</a:t>`)
-
-	if isField {
-		buf.WriteString(`</a:fld>`)
-	} else {
+	for i, line := range strings.Split(r.Text, "\n") {
+		if i > 0 {
+			buf.WriteString(`<a:br>`)
+			r.writeRunProperties(buf)
+			buf.WriteString(`</a:br>`)
+		}
+		buf.WriteString(`<a:r>`)
+		r.writeRunProperties(buf)
+		r.writeText(buf, line)
 		buf.WriteString(`</a:r>`)
 	}
+}
+
+func (r Run) writeText(buf *bytes.Buffer, text string) {
+	buf.WriteString(`<a:t>`)
+	buf.WriteString(escapeXMLText(text))
+	buf.WriteString(`</a:t>`)
 }
 
 func (r Run) writeRunProperties(buf *bytes.Buffer) {

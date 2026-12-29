@@ -21,8 +21,14 @@ const (
 	openDividerMaxPt = 1.0
 	// openDividerPadPt is how far a divider runs past the row's text.
 	openDividerPadPt = 12.0
-	// openDividerLineFactor is a line's height over its size.
-	openDividerLineFactor = 1.2
+	// openDividerMeasureMargin is the side margin (7.2pt) the text measurer
+	// removes from the width it is given.
+	openDividerMeasureMargin = 91440
+	// openDividerInkTop and openDividerInkBottom are the shares of a line's
+	// size that are empty above its capitals and figures and below its
+	// baseline, across the shipped faces.
+	openDividerInkTop    = 0.3
+	openDividerInkBottom = 0.2
 )
 
 // trimTreeDividers trims the dividers of every grid of the tree.
@@ -107,32 +113,27 @@ func openCellTextSpan(c ResolvedCell) (top, bottom int64, isText, open bool) {
 	}
 	insets := pptx.EffectiveTextInsets(&body, c.Bounds)
 	// The reserved blank lines of a row (a missing delta or comparator) are
-	// not text a divider has to part.
-	visible := *tb
-	visible.Paragraphs = nil
+	// not text a divider has to part, but they are set: a centred or bottom
+	// anchored block is placed with them in it (go-slide-creator-ldgb9).
+	// The measurer takes a box width and removes the default side margins
+	// itself; adding them back keeps a fitted figure on its one line.
+	width := c.Bounds.CX - insets[0] - insets[2] + 2*openDividerMeasureMargin
+	total, first, last := 0.0, -1.0, 0.0
+	firstPt, lastPt := 0.0, 0.0
 	for _, p := range tb.Paragraphs {
-		var text strings.Builder
-		for _, run := range p.Runs {
-			text.WriteString(run.Text)
+		height, fontPt, visible := openParagraphHeight(tb, p, width, c.ShapeSpec.ThemeFonts)
+		if visible {
+			if first < 0 {
+				first, firstPt = total, fontPt
+			}
+			last, lastPt = total+height, fontPt
 		}
-		if strings.TrimSpace(text.String()) != "" {
-			visible.Paragraphs = append(visible.Paragraphs, p)
-		}
+		total += height
 	}
-	paras := scaleParagraphs(&visible, c.ShapeSpec.ThemeFonts)
-	if len(paras) == 0 {
+	if first < 0 {
 		return 0, 0, false, false
 	}
-	block := blockHeightPt(paras, c.Bounds.CX-insets[0]-insets[2])
-	if math.IsInf(block, 1) {
-		// A display figure the estimate would break mid-token: the pattern
-		// fitted it to its line, so it takes one.
-		block = 0
-		for _, p := range paras {
-			block += p.fontPt*openDividerLineFactor + p.spaceAfter
-		}
-	}
-	h := int64(block * types.EMUPerPoint)
+	h := int64(total * types.EMUPerPoint)
 	inner := c.Bounds.CY - insets[1] - insets[3]
 	top = c.Bounds.Y + insets[1]
 	switch tb.Anchor {
@@ -141,5 +142,32 @@ func openCellTextSpan(c ResolvedCell) (top, bottom int64, isText, open bool) {
 	case "b":
 		top += inner - h
 	}
-	return top, top + h, true, true
+	// What the eye centres on is the ink: from the first line's cap height to
+	// the last line's baseline, both inside their line boxes.
+	first += firstPt * openDividerInkTop
+	last -= lastPt * openDividerInkBottom
+	return top + int64(first*types.EMUPerPoint), top + int64(last*types.EMUPerPoint), true, true
+}
+
+// openParagraphHeight is the height one paragraph sets in a box of width, its
+// font size, and whether it shows any text.
+func openParagraphHeight(tb *pptx.TextBody, p pptx.Paragraph, width int64, fonts pptx.ThemeFonts) (float64, float64, bool) {
+	one := *tb
+	one.Paragraphs = []pptx.Paragraph{p}
+	paras := scaleParagraphs(&one, fonts)
+	if len(paras) == 0 {
+		size := 0
+		for _, run := range p.Runs {
+			size = max(size, run.FontSize)
+		}
+		pt := float64(size) / 100
+		return pt*textLineHeightFactor + float64(p.SpaceAfter)/100, pt, false
+	}
+	block := blockHeightPt(paras, width)
+	// A display figure the estimate would break mid-token: the pattern fitted
+	// it to its line, so it takes one.
+	if math.IsInf(block, 1) || len(strings.Fields(paras[0].text)) == 1 {
+		block = paras[0].fontPt*textLineHeightFactor + paras[0].spaceAfter
+	}
+	return block, paras[0].fontPt, true
 }

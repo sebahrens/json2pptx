@@ -95,10 +95,17 @@ func FitTree(root *FitNode, p FitParams) (FitResult, error) {
 	if best == base {
 		return out, nil
 	}
-	// No re-placement: the block stays where its own alignment and body line put
-	// it, except a content-sized box fitted in the slide's free zone, which sits
-	// at the zone's optical centre instead of hanging from the title.
-	_ = run.place
+	// A block the composition policy set at the optical centre stays there
+	// when the pass grows it: a trial resolves without the policy and hangs
+	// from the body line, which placed one exhibit differently from template
+	// to template by whether its face had room to grow
+	// (go-slide-creator-lwxly). Any other block stays where its own alignment
+	// and body line put it, except a content-sized box fitted in the slide's
+	// free zone, which sits at the zone's optical centre.
+	if root.Res.Composed {
+		run.place(best)
+		best.tree.Res.Composed = true
+	}
 	run.centerBox(best)
 	centerOpenRows(best.tree)
 	trimTreeDividers(best.tree)

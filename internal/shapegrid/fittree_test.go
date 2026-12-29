@@ -427,3 +427,29 @@ func TestPeerMarkerHoldsUnderPerCellGrowth(t *testing.T) {
 		}
 	}
 }
+
+// A block the composition policy set at the optical centre stays there when the
+// pass grows it, instead of hanging from the body line
+// (go-slide-creator-lwxly).
+func TestFitTreeKeepsAComposedBlockCentred(t *testing.T) {
+	g := fitGrid([]float64{50, 50}, Row{MaxHeight: 80, Cells: []Cell{
+		panel(fitText(para("Request", 12))), panel(fitText(para("Deploy", 12))),
+	}})
+	g.Compose, g.AnchorY = true, g.Bounds.Y+PtToEMU(1)
+	root := buildTree(t, g, nil)
+	if !root.Res.Composed {
+		t.Fatal("block is not composed")
+	}
+	res, err := FitTree(root, DefaultFitParams(g.Bounds))
+	if err != nil || !res.Accepted {
+		t.Fatalf("fit: %+v, %v", res, err)
+	}
+	top, bottom, _ := treeExtent(root)
+	want := g.Bounds.Y + ComposedTopOffset(bottom-top, g.Bounds.CY, g.AnchorY-g.Bounds.Y)
+	if d := top - want; d < -PtToEMU(1) || d > PtToEMU(1) {
+		t.Errorf("block top = %d, want the optical centre %d", top, want)
+	}
+	if !root.Res.Composed {
+		t.Error("the fitted result lost its Composed mark")
+	}
+}
