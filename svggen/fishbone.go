@@ -372,7 +372,9 @@ func (fc *FishboneChart) layoutEffect(text string, plot Rect, spineY float64, fi
 func (fc *FishboneChart) drawEffect(e fishboneEffect) {
 	b := fc.builder
 	style := b.StyleGuide()
-	fill := diagramAccent(style)
+	// The effect is the slide's emphasised element: the template's primary
+	// fill when the engine names one (go-slide-creator-mvziq).
+	fill := style.Palette.EmphasisOr(diagramAccent(style)).Opaque()
 	r := e.rect
 	b.Push()
 	b.SetFillColor(fill)

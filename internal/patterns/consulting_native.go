@@ -148,6 +148,8 @@ type consultingCanvas struct {
 	image       *jsonschema.GridImageInput
 	table       *jsonschema.TableInput
 	tableLegend string
+	// statusKeys is the status board's colour key (statusKeyRow).
+	statusKeys []statusKey
 	// tablePreferPt asks tableGrid for a larger body size than the 12pt floor
 	// when the measured rows still fit the frame.
 	tablePreferPt float64
@@ -485,7 +487,12 @@ func (c *consultingCanvas) fitColumnWeights(pt float64) ([]float64, bool) {
 				words = append([]string{words[0] + " " + words[1]}, words[2:]...)
 			}
 			for _, w := range words {
-				minW[col] = math.Max(minW[col], c.raciWordWidth(w, pt, col == 0))
+				need := c.raciWordWidth(w, pt, col == 0)
+				if strings.HasPrefix(w, "●") {
+					// The writer sets the dot larger than its words.
+					need += (tokens.TableMarkScale - 1) * 0.6 * pt * types.EMUPerPoint
+				}
+				minW[col] = math.Max(minW[col], need)
 			}
 		}
 	}
@@ -646,6 +653,9 @@ func (c *consultingCanvas) tableGrid() (*jsonschema.ShapeGridInput, error) {
 func (c *consultingCanvas) legendRow(legendH float64) (jsonschema.GridRowInput, bool) {
 	if c.tableLegend == "" {
 		return jsonschema.GridRowInput{}, false
+	}
+	if row, ok := c.statusKeyRow(legendH); ok {
+		return row, true
 	}
 	legend := textOf("left", "t", visualP(c.tableLegend, scaleCaptionPt, false))
 	return jsonschema.GridRowInput{MinHeight: legendH, MaxHeight: legendH, Cells: []*jsonschema.GridCellInput{{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", TypeScale: "compact", Fill: visualRaw("none"), Text: legend}}}}, true

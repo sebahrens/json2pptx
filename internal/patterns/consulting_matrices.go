@@ -1,6 +1,7 @@
 package patterns
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -250,6 +251,9 @@ func drawStatusBoard(c *consultingCanvas, v map[string]any) error {
 	case wordy:
 	default:
 		c.tableLegend = statusBoardLegend(v, trend)
+		if err := c.setStatusKey(v, trend); err != nil {
+			return err
+		}
 	}
 	return nil
 }
@@ -264,19 +268,83 @@ func statusBoardLegend(v map[string]any, trend bool) string {
 		}
 	}
 	var parts []string
-	for _, e := range [][2]string{{"red", "● Red: off track"}, {"amber", "● Amber: at risk"}, {"green", "● Green: on track"}, {"grey", "● Grey: not assessed"}} {
+	for _, e := range statusKeyEntries {
 		if used[e[0]] {
-			parts = append(parts, e[1])
+			parts = append(parts, "● "+e[1])
 		}
 	}
 	if len(parts) == 0 {
-		parts = []string{"● Red: off track", "● Amber: at risk", "● Green: on track"}
+		for _, e := range statusKeyEntries[:3] {
+			parts = append(parts, "● "+e[1])
+		}
 	}
 	legend := strings.Join(parts, "   ")
 	if trend {
-		legend += "   ↑ Improving  → Stable  ↓ Deteriorating"
+		legend += "   " + statusTrendKey
 	}
 	return legend
+}
+
+// statusKeyEntries are the key's ratings, worst first.
+var statusKeyEntries = [][2]string{{"red", "Red: off track"}, {"amber", "Amber: at risk"}, {"green", "Green: on track"}, {"grey", "Grey: not assessed"}}
+
+const statusTrendKey = "↑ Improving  → Stable  ↓ Deteriorating"
+
+// statusKey is one rating of the key: its dot colour and words.
+type statusKey struct{ ink, words string }
+
+// setStatusKey names the ratings the board's key draws, each in its own
+// colour: a key of black dots does not say which dot is which
+// (go-slide-creator-73kyc).
+func (c *consultingCanvas) setStatusKey(v map[string]any, trend bool) error {
+	legend := c.tableLegend
+	for _, e := range statusKeyEntries {
+		if !strings.Contains(legend, "● "+e[1]) {
+			continue
+		}
+		ink, err := consultingStatusInk(c.ctx, e[0], visualObj(v["rag_colors"]))
+		if err != nil {
+			return err
+		}
+		c.statusKeys = append(c.statusKeys, statusKey{ink: ink, words: e[1]})
+	}
+	if trend {
+		c.statusKeys = append(c.statusKeys, statusKey{words: statusTrendKey})
+	}
+	return nil
+}
+
+// statusKeyRow draws the key as coloured dots beside their words. It reports
+// false when there is no coloured key or one line cannot hold it, and the
+// plain text legend is drawn instead.
+func (c *consultingCanvas) statusKeyRow(legendH float64) (jsonschema.GridRowInput, bool) {
+	const dot, dotGap, itemGap, topPt = 10.0, 3.0, 8.0, 3.6
+	if len(c.statusKeys) == 0 {
+		return jsonschema.GridRowInput{}, false
+	}
+	// The key holds the renderer's 12pt floor; each box keeps slack for a
+	// renderer whose face runs wider.
+	const widthSlack = 1.2
+	lineH := scaleBodyPt * contentLineHeight
+	var layers []jsonschema.LayerInput
+	add := func(x, y, w, h float64, geometry string, fill, text json.RawMessage) {
+		layers = append(layers, jsonschema.LayerInput{Name: fmt.Sprintf("%s-key-%d", c.name, len(layers)), Frame: jsonschema.LayerFrameInput{X: x / c.w, Y: y / legendH, W: w / c.w, H: h / legendH}, Shape: &jsonschema.ShapeSpecInput{Geometry: geometry, Fill: fill, Text: text, TypeScale: "compact"}})
+	}
+	x := 0.0
+	for _, k := range c.statusKeys {
+		if k.ink != "" {
+			add(x, topPt+(lineH-dot)/2, dot, dot, "ellipse", visualRaw(k.ink), nil)
+			x += dot + dotGap
+		}
+		w := c.raciWordWidth(k.words, scaleBodyPt, false) / types.EMUPerPoint * widthSlack
+		if x+w > c.w {
+			return jsonschema.GridRowInput{}, false
+		}
+		text := textBox{Paragraphs: []textPara{visualP(k.words, scaleBodyPt, false)}, Align: "l", VerticalAlign: "t"}.withInsets(topPt).json()
+		add(x, 0, w, lineH+2*topPt, "rect", visualRaw("none"), text)
+		x += w + itemGap
+	}
+	return jsonschema.GridRowInput{MinHeight: legendH, MaxHeight: legendH, Cells: []*jsonschema.GridCellInput{{Layers: layers}}}, true
 }
 
 // statusBoardRow is one workstream's table row: its name, optional value,

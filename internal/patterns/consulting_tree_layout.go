@@ -17,7 +17,19 @@ import (
 const (
 	treeBoxGapPt   = 8 // vertical gap between two boxes of one column
 	treeRuleWeight = 1.25
-	treeInsetPt    = 6 // text inset of a node box and a branch label
+	treeInsetPt    = 6 // top and bottom text inset of a node box; all sides of an org box and a branch label
+	// treeSideInsetPt is the left and right inset of an issue- or
+	// decision-tree node: the standard shape margin, so a left-aligned label
+	// does not sit on the box edge (go-slide-creator-mvziq).
+	treeSideInsetPt = defaultShapeInsetLRPt
+	// A leaf box follows its text (treeBoxPadPt of air round it) and is never
+	// shorter than treeMinBoxPt.
+	treeBoxPadPt = 12.0
+	treeMinBoxPt = 44.0
+	// A tree of at most treeSparseLeaves leaves is set at the display step
+	// first, its boxes with treeSparseBoxPadPt of air.
+	treeSparseLeaves   = 3
+	treeSparseBoxPadPt = 28.0
 	// treeSparsePitchFrac is how tall a leaf row of a sparse tree (two or three
 	// leaves) may stand, as a share of the frame: two leaves then take about
 	// two thirds of it instead of a band (go-slide-creator-yuw4b).
@@ -81,7 +93,8 @@ func treeText(n *treeNode, pt float64, ink string, boldLabel bool) json.RawMessa
 	if n.val != "" {
 		paras = append(paras, textPara{Content: n.val, Size: pt, Bold: true, Color: ink})
 	}
-	return textBox{Paragraphs: paras, Align: "l", VerticalAlign: "ctr"}.withInsets(treeInsetPt).json()
+	raw := textBox{Paragraphs: paras, Align: "l", VerticalAlign: "ctr"}.withInsets(treeInsetPt).json()
+	return withTextInsetSides(raw, treeSideInsetPt, "inset_left", "inset_right")
 }
 
 func treeStatusWord(status string) string {
@@ -98,7 +111,7 @@ func treeStatusWord(status string) string {
 
 func (c *consultingCanvas) treeNeed(n *treeNode, pt float64, w float64) float64 {
 	raw := treeText(n, pt, "dk1", true)
-	return shapeTextHeightPt(c.ctx.Theme.BodyFont, raw, w-2*treeInsetPt) + 2*treeInsetPt
+	return shapeTextHeightPt(c.ctx.Theme.BodyFont, raw, w-2*treeSideInsetPt) + 2*treeInsetPt
 }
 
 // treeParse reads {id, parent, label|name, ...} items into nodes. Parents may
@@ -187,7 +200,13 @@ func drawConsultingTree(c *consultingCanvas, v map[string]any) error {
 		return err
 	}
 	var last error
-	for _, pt := range []float64{scaleLeadPt, scaleSubheadPt, scaleBodyPt} {
+	sizes := []float64{scaleLeadPt, scaleSubheadPt, scaleBodyPt}
+	if _, leaves := treeLeafRows(ns); leaves <= treeSparseLeaves {
+		// A tree of two or three leaves fills the frame with larger type, not
+		// with boxes taller than their text (go-slide-creator-mvziq).
+		sizes = append([]float64{scaleDisplayPt}, sizes...)
+	}
+	for _, pt := range sizes {
 		if last = drawTreeLTR(c, ns, pt); last == nil {
 			return nil
 		}
@@ -325,7 +344,12 @@ func drawTreeLTR(c *consultingCanvas, ns []treeNode, pt float64) error {
 		return c.refusePath(fmt.Sprintf(".nodes[%d]", worst), fmt.Sprintf("node %q needs %.0fpt at %.0fpt type but each of the %d rows holds %.0fpt; shorten it or draw fewer leaves", ns[worst].label, leafNeed, pt, L, pitch-treeBoxGapPt))
 	}
 	pitch = math.Min(pitch, math.Max(leafNeed+treeBoxGapPt, math.Max(112, treeSparsePitchFrac*c.h)))
-	H := pitch - treeBoxGapPt
+	// Rows may spread over the frame; the boxes follow their text.
+	pad := treeBoxPadPt
+	if L <= treeSparseLeaves {
+		pad = treeSparseBoxPadPt
+	}
+	H := math.Min(pitch-treeBoxGapPt, math.Max(treeMinBoxPt, leafNeed+pad))
 	y0 := (c.h - (float64(L)*pitch - treeBoxGapPt)) / 2
 	for i := range ns {
 		n := &ns[i]
@@ -351,13 +375,14 @@ func drawTreeLTR(c *consultingCanvas, ns []treeNode, pt float64) error {
 	if err := drawTreeConnectors(c, ns); err != nil {
 		return err
 	}
+	accent := c.ctx.DefaultAccent()
 	for i := range ns {
 		n := &ns[i]
-		fill, ink := treeFill("accent1", 12000, 88000), "dk1"
+		fill, ink := treeFill(accent, 12000, 88000), "dk1"
 		var line json.RawMessage
 		switch {
 		case n.root():
-			fill, ink = visualRaw("accent1"), "lt1"
+			fill, ink = visualRaw(accent), readableTextOn(c.ctx, fillTone{Color: accent}, "lt1")
 		case len(n.kids) == 0:
 			fill = visualRaw("lt2")
 		}
@@ -376,8 +401,8 @@ func drawTreeLTR(c *consultingCanvas, ns []treeNode, pt float64) error {
 		para := textPara{Content: n.edge, Size: scaleBodyPt, Italic: true, Color: "dk1"}
 		raw := textBox{Paragraphs: []textPara{para}, Align: "l", VerticalAlign: "b"}.withInsets(treeInsetPt).json()
 		h := shapeTextHeightPt(c.ctx.Theme.BodyFont, raw, lw-2*treeInsetPt) + 2*treeInsetPt
-		if h > H/2+treeBoxGapPt {
-			return c.refusePath(fmt.Sprintf(".nodes[%d].edge", i), fmt.Sprintf("branch label %q needs %.0fpt but the connector leaves %.0fpt; shorten it", n.edge, h, H/2+treeBoxGapPt))
+		if h > (pitch-treeBoxGapPt)/2+treeBoxGapPt {
+			return c.refusePath(fmt.Sprintf(".nodes[%d].edge", i), fmt.Sprintf("branch label %q needs %.0fpt but the connector leaves %.0fpt; shorten it", n.edge, h, (pitch-treeBoxGapPt)/2+treeBoxGapPt))
 		}
 		if err := c.treeBoxFor(fmt.Sprintf(".nodes[%d].edge", i), fmt.Sprintf("branch label %q", n.edge), lx, n.y+n.h/2-h-1, lw, h, visualRaw("none"), nil, raw); err != nil {
 			return err

@@ -47,6 +47,11 @@ const (
 	// data column. Without this, a "Revenue" header sits left-aligned over
 	// a column of right-aligned dollar figures.
 	TableNumericHeaderAlignRight = true
+
+	// TableMarkScale is how much larger than its cell text a coloured rating
+	// dot (●) is set, so the mark stands about as tall as the capitals beside
+	// it instead of reading as a bullet.
+	TableMarkScale = 1.5
 )
 
 // NumericColumnType reports whether a table column_type string identifies a
