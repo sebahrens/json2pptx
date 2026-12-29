@@ -458,6 +458,7 @@ func (ctx *singlePassContext) loadTemplateTheme() {
 		themeInfo, _ = themeInfo.ApplyOverride(ctx.themeOverride)
 	}
 	ctx.themeColors = themeInfo.Colors
+	ctx.corners = themeInfo.Corners
 	ctx.whiteTextSafeHex = computeWhiteTextSafeHex(themeInfo.Colors)
 	ctx.themeFontName = themeInfo.BodyFont
 	ctx.titleFontName = themeInfo.TitleFont

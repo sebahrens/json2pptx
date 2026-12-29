@@ -3,6 +3,7 @@ package types
 import (
 	"fmt"
 	"maps"
+	"math"
 	"slices"
 	"sort"
 	"strings"
@@ -891,6 +892,30 @@ type ThemeInfo struct {
 	// the slide's own master takes tx1 from it; when it disagrees with
 	// ColorMap on tx1, text that names no colour can draw in the wrong ink.
 	DefaultColorMap map[string]string `json:"-" yaml:"-"`
+	// Corners is how the template draws its boxes, read from the geometry of
+	// its own shapes; generated cards and panels follow it. It is not an
+	// OOXML theme slot (go-slide-creator-rvb5m).
+	Corners CornerStyle `json:"-" yaml:"-"`
+}
+
+// CornerStyle is a template's box corner style: sharp (the zero value) or
+// rounded with a corner radius in EMU.
+type CornerStyle struct {
+	Rounded   bool
+	RadiusEMU int64
+}
+
+// Name is the style as template reports spell it.
+func (c CornerStyle) Name() string {
+	if c.Rounded {
+		return "rounded"
+	}
+	return "sharp"
+}
+
+// RadiusPt is the corner radius in points, 0 for a sharp template.
+func (c CornerStyle) RadiusPt() float64 {
+	return math.Round(float64(c.RadiusEMU)/float64(EMUPerPoint)*10) / 10
 }
 
 // ThemeColor represents a single color in the theme.
@@ -925,6 +950,7 @@ func (t ThemeInfo) ForLayout(l *LayoutMetadata) ThemeInfo {
 	if len(l.Theme.Colors) != 0 && (!sameThemeSlots(t, l.Theme) || !sameColorMap(t.ColorMap, l.Theme.ColorMap)) {
 		out = l.Theme
 		out.SemanticAccents, out.SurfaceTints, out.Metadata = t.SemanticAccents, t.SurfaceTints, t.Metadata
+		out.Corners = t.Corners
 	}
 	if l.HasColorMap {
 		out.ColorMap = l.ColorMap
@@ -1024,6 +1050,7 @@ func (t ThemeInfo) ApplyOverride(o *ThemeOverride) (ThemeInfo, []string) {
 		SurfaceTints:    t.SurfaceTints,
 		Metadata:        t.Metadata,
 		ColorMap:        t.ColorMap,
+		Corners:         t.Corners,
 	}
 	copy(result.Colors, t.Colors)
 

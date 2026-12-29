@@ -679,9 +679,10 @@ func mergeVertical(grids []*jsonschema.ShapeGridInput, sizes []float64, gap floa
 	}
 
 	return &jsonschema.ShapeGridInput{
-		Columns: json.RawMessage(`1`),
-		Rows:    mergedRows,
-		RowGap:  resolvedGap,
+		Columns:     json.RawMessage(`1`),
+		Rows:        mergedRows,
+		RowGap:      resolvedGap,
+		EngineBuilt: true,
 	}
 }
 
@@ -741,6 +742,8 @@ func mergeHorizontalIn(grids []*jsonschema.ShapeGridInput, sizes []float64, gap 
 		Columns: colJSON,
 		Rows:    []jsonschema.GridRowInput{{Cells: rowCells}},
 		ColGap:  resolvedGap,
+		// The envelope's own frame around the segments' grids.
+		EngineBuilt: true,
 	}
 
 	return merged, warnings, nil

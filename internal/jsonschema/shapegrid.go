@@ -58,6 +58,10 @@ type ShapeGridInput struct {
 	// "" (full), "type-only" or "none". Never read from JSON; stamped from the
 	// expanding pattern's FitPolicy (cmd/json2pptx/pattern_resolve.go).
 	FitPolicy string `json:"-"`
+	// EngineBuilt marks a grid the engine assembled that carries no Source (a
+	// compose envelope's merge of its segments): its boxes follow the
+	// template's corner style like a pattern grid's.
+	EngineBuilt bool `json:"-"`
 	// VerifiedMatrixPattern is set only by a measured native matrix expansion.
 	VerifiedMatrixPattern string `json:"-"`
 

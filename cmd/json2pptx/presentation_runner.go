@@ -337,6 +337,7 @@ func RunPresentation(ctx context.Context, input *PresentationInput, opts RenderO
 		DataPalette:        dataPalette,
 		FontFamily:         templateTheme.BodyFont,
 		TitleFont:          templateTheme.TitleFont,
+		Corners:            templateTheme.Corners,
 		ViewingMode:        tokens.ParseViewingMode(input.ViewingMode),
 		ThemeOverride:      input.ThemeOverride.ToThemeOverride(),
 		ChartOutput:        input.ChartOutput,

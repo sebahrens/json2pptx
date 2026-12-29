@@ -38,7 +38,14 @@ func ParseTheme(reader *Reader) types.ThemeInfo {
 		return withTemplateMetadata(getDefaultTheme(), reader)
 	}
 
-	return withTemplateMetadata(parseThemeData(data), reader)
+	theme := parseThemeData(data)
+	var names []string
+	for _, pattern := range []string{"ppt/slideMasters/*.xml", "ppt/slideLayouts/*.xml"} {
+		files, _ := reader.ListFiles(pattern)
+		names = append(names, files...)
+	}
+	theme.Corners = packageCornerStyle(themeFile, names, reader.ReadFile)
+	return withTemplateMetadata(theme, reader)
 }
 
 // withTemplateMetadata attaches the template's metadata to its theme. Pattern
@@ -272,11 +279,18 @@ func ParseThemeFromZip(zipReader *zip.Reader) types.ThemeInfo {
 		bodyFont = theme.ThemeElements.FontScheme.MinorFont.Latin.Typeface
 	}
 
+	names := make([]string, 0, len(byName))
+	for n := range byName {
+		names = append(names, n)
+	}
+	slices.Sort(names)
+
 	return types.ThemeInfo{
 		Name:      name,
 		Colors:    colors,
 		TitleFont: titleFont,
 		BodyFont:  bodyFont,
+		Corners:   packageCornerStyle(themePath, names, zipParts{byName}.read),
 	}
 }
 

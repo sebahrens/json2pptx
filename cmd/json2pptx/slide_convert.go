@@ -456,6 +456,7 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo // one pass per s
 				TitleFont:          diagCtx.TitleFont,
 				ViewingMode:        diagCtx.ViewingMode,
 				SlideNum:           i + 1,
+				Corners:            diagCtx.Corners,
 				SeriesSlots:        diagCtx.SeriesSlots,
 				// chart_output native reaches the charts of a pattern that
 				// hosts one (chart-insights-split) and of a slide that is a
@@ -516,6 +517,7 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo // one pass per s
 			if err != nil {
 				return generator.SlideSpec{}, nil, nil, cliSlideErrorAt(slidepath.SlideField(i, "overlays"), "slide %d: overlays: %w", i+1, err)
 			}
+			cornerOverlayShapes(overlayShapes, diagCtx)
 			spec.OverlayShapeXML = append(spec.OverlayShapeXML, overlayShapes...)
 			slideFitFindings = append(slideFitFindings, overlayFindings...)
 		}
@@ -527,6 +529,7 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo // one pass per s
 		if err != nil {
 			return generator.SlideSpec{}, nil, nil, cliSlideErrorAt(slidepath.SlideField(i, "overlays"), "slide %d: overlays: %w", i+1, err)
 		}
+		cornerOverlayShapes(overlayShapes, diagCtx)
 		spec.OverlayShapeXML = append(spec.OverlayShapeXML, overlayShapes...)
 	}
 	for idx, overlay := range slide.Overlays {

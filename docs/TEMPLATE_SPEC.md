@@ -223,6 +223,17 @@ Every template's theme (`ppt/theme/theme1.xml`) must define:
 - `lt1` and `lt2` must be light colors (luminance > 50%)
 - The generator enforces WCAG AA contrast between text and backgrounds; templates with poor scheme-color contrast will trigger automatic adjustments.
 
+## Corner Style
+
+The engine reads from the template whether its boxes are **sharp** or **rounded**, and every box it generates (pattern and DeckSpec cards and panels, native diagram boxes, the side takeaway panel, overlay badges and callouts, the navigator) follows. There is no setting; draw the template the way the output should look.
+
+A template is rounded when either:
+
+- the theme's default shape (`a:objectDefaults/a:spDef`) is `roundRect`, or
+- the visible boxes, picture frames and shaped placeholders on its masters and layouts include at least as many rounded rectangles as square ones. Unfilled text boxes, square pictures, rules under 0.3in, page-sized panels and pills (`adj` of 40000 or more) do not count.
+
+The radius is the median radius of the template's rounded boxes, held to 3-9pt (0.08in when none has a size). All shipped templates are sharp. `examine-template` reports `theme.corner_style` / `theme.corner_radius_pt`; `skill-info` and `list_templates` report `corner_style` / `corner_radius_pt`.
+
 ## Aspect Ratio
 
 - Common **16:9** canvas: 12,192,000 × 6,858,000 EMU

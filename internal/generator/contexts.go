@@ -290,6 +290,10 @@ type singlePassContext struct {
 	// place of the default on every part the generator builds.
 	lang string
 
+	// corners is the template's box corner style, applied to the boxes of
+	// native diagrams and the other chrome the generator draws.
+	corners types.CornerStyle
+
 	inheritedStyleCache map[string]*template.InheritedTextStyles
 	ctx                 context.Context // propagated from Generate() for cancellation and timeouts
 	ZipContext

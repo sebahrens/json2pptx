@@ -101,6 +101,8 @@ var outputSchemaListTemplates = json.RawMessage(`{
       "layout_index": {"type": "array", "description": "fields=index: one row per layout {id, name, tags, canonical_type, placeholders as id:type:idx strings}.", "items": {"type": "object"}},
       "previews": {"type": "object", "description": "Layout-preview outcome: generated count, failed[{layout_id, reason}] for layouts that could not render, error when none did.", "properties": {"generated": {"type": "integer"}, "failed": {"type": "array", "items": {"type": "object", "properties": {"layout_id": {"type": "string"}, "reason": {"type": "string"}}}}, "error": {"type": "string"}}},
       "canonical_layout_ids": {"type": "object", "description": "Available canonical alias to concrete layout ID in every projection, including compact."},
+      "corner_style": {"type": "string", "enum": ["sharp", "rounded"], "description": "How the template draws boxes, read from its own shapes; generated cards and panels follow it."},
+      "corner_radius_pt": {"type": "number", "description": "Corner radius of generated boxes on a rounded template."},
       "body_font_size_pt": {"type": "number", "description": "Nominal generated body size on the canonical content layout at five paragraphs, before content-specific autofit."},
       "template_body_font_size_pt": {"type": "number", "description": "Original template body size on the canonical content layout before density normalization."},
       "grid": {"type": "object", "description": "Template grid system (go-slide-creator-5ms8c): margin_pct, columns, gutter_pt and title_gap_pt from the template metadata grid block, else engine defaults (declared lists the authored keys), plus the content_frame lines (pt) grid_violation checks rendered content against.", "properties": {
@@ -1131,6 +1133,8 @@ var outputSchemaExamineTemplate = json.RawMessage(`{
         "name":       {"type": "string"},
         "title_font": {"type": "string"},
         "body_font":  {"type": "string"},
+        "corner_style": {"type": "string", "enum": ["sharp", "rounded"]},
+        "corner_radius_pt": {"type": "number"},
         "colors":     {"type": "object", "additionalProperties": {"type": "string"}, "description": "Scheme color name → hex (e.g. {\"accent1\":\"#336699\"})."}
       },
       "required": ["name", "title_font", "body_font", "colors"]

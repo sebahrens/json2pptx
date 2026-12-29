@@ -240,9 +240,11 @@ func generateBesideTakeawayShapes(takeawayText string, firstID uint32, panel ppt
 }
 
 // insertBesideTakeaway inserts the takeaway panel set beside the exhibit.
-func insertBesideTakeaway(slideData []byte, takeawayText string, panel pptx.RectEmu, style takeawayStyle) ([]byte, error) {
-	shapesXML := generateBesideTakeawayShapes(takeawayText, findMaxShapeID(slideData)+1, panel, style)
-	return pptx.InsertIntoSpTree(slideData, []byte(shapesXML), pptx.InsertAtEnd)
+func insertBesideTakeaway(slideData []byte, takeawayText string, panel pptx.RectEmu, style takeawayStyle, corners types.CornerStyle) ([]byte, error) {
+	group := [][]byte{[]byte(generateBesideTakeawayShapes(takeawayText, findMaxShapeID(slideData)+1, panel, style))}
+	pptx.ApplyCornerStyle(group, corners.Rounded, corners.RadiusEMU)
+	shapesXML := group[0]
+	return pptx.InsertIntoSpTree(slideData, shapesXML, pptx.InsertAtEnd)
 }
 
 func insertStyledTakeaway(slideData []byte, takeawayText string, bounds pptx.RectEmu, style takeawayStyle) ([]byte, error) {

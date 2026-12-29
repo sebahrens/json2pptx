@@ -289,10 +289,12 @@ func (ctx *singlePassContext) insertNavigator(slideNum int, slideData []byte) ([
 			fill = pptx.SchemeFill("accent1")
 			name += " (current)"
 		}
-		xml, err := pptx.GenerateShape(pptx.ShapeOptions{
-			ID: alloc.Alloc(), Name: name, Bounds: seg, Geometry: pptx.GeomRoundRect,
-			Adjustments: []pptx.AdjustValue{{Name: "adj", Value: 50000}}, Fill: fill,
-		})
+		opts := pptx.ShapeOptions{ID: alloc.Alloc(), Name: name, Bounds: seg, Geometry: pptx.GeomRect, Fill: fill}
+		if ctx.corners.Rounded {
+			opts.Geometry = pptx.GeomRoundRect
+			opts.Adjustments = []pptx.AdjustValue{{Name: "adj", Value: 50000}}
+		}
+		xml, err := pptx.GenerateShape(opts)
 		if err != nil {
 			return nil, fmt.Errorf("slide %d: navigator: %w", slideNum, err)
 		}

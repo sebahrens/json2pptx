@@ -165,6 +165,10 @@ type ThemeReport struct {
 	TitleFont string            `json:"title_font"`
 	BodyFont  string            `json:"body_font"`
 	Colors    map[string]string `json:"colors"`
+	// CornerStyle ("sharp" or "rounded") is read from the template's own
+	// shapes; generated boxes follow it.
+	CornerStyle    string  `json:"corner_style"`
+	CornerRadiusPt float64 `json:"corner_radius_pt,omitempty"`
 }
 
 // MasterReport names a slide master and where its raw XML lives in the package.
@@ -839,6 +843,9 @@ func buildThemeReport(theme types.ThemeInfo) ThemeReport {
 		TitleFont: theme.TitleFont,
 		BodyFont:  theme.BodyFont,
 		Colors:    colors,
+
+		CornerStyle:    theme.Corners.Name(),
+		CornerRadiusPt: theme.Corners.RadiusPt(),
 	}
 }
 
