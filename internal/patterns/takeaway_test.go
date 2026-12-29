@@ -30,8 +30,8 @@ func assertTakeawayBand(t *testing.T, band jsonschema.GridRowInput, wantText str
 	if strings.ReplaceAll(p.Content, "\u00a0", " ") != wantText || !p.Bold || p.Color != TakeawayInk || p.Size != TakeawaySizePt {
 		t.Errorf("takeaway paragraph = %+v, want %q bold %s", p, wantText, TakeawayInk)
 	}
-	if txt.VerticalAlign != "t" {
-		t.Errorf("vertical_align = %q, want top-anchored", txt.VerticalAlign)
+	if txt.VerticalAlign != "ctr" {
+		t.Errorf("vertical_align = %q, want centred", txt.VerticalAlign)
 	}
 	if txt.InsetLeft == nil || *txt.InsetLeft != TakeawayTextInsetPt || txt.InsetTop == nil || *txt.InsetTop != TakeawayPadPt {
 		t.Errorf("insets = %v / %v, want %v / %v", txt.InsetLeft, txt.InsetTop, TakeawayTextInsetPt, TakeawayPadPt)
