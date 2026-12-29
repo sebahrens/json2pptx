@@ -11,6 +11,11 @@ func init() {
 	image := visualObject(map[string]*Schema{"path": StringSchema(1000), "url": StringSchema(1000), "alt": StringSchema(300)}, nil...)
 	Default().Register(&consultingPattern{name: "image-hero", useWhen: "Prefer this for a full-slide photo opener with a protected headline; use image-text-split instead for a case study with substantial prose.", category: "narrative", keywords: []string{"image hero", "photo opener", "hero image"}, rationale: "Cover image and guaranteed-contrast headline scrim", description: "Cover-cropped image with a black 85% scrim band and measured white headline; top, bottom or left placement", valuesSchema: visualObject(map[string]*Schema{"image": image, "headline": visualString(160), "takeaway": StringSchema(200), "source": StringSchema(200), "eyebrow": StringSchema(60), "title": StringSchema(160), "band": EnumSchema("top", "bottom", "left")}, "image", "headline"), example: map[string]any{"image": map[string]any{"path": "hero.jpg", "alt": "Project site"}, "headline": "A platform for the next stage", "eyebrow": "Strategy 2027", "band": "bottom"}, check: checkConsultingHero, draw: drawConsultingHero})
 }
+
+// ImageHeroBandPct is the share of the picture's height a top or bottom
+// headline band takes.
+const ImageHeroBandPct = 45
+
 func checkConsultingHero(v map[string]any) error {
 	raw, _ := json.Marshal(v["image"])
 	var image jsonschema.GridImageInput
@@ -46,7 +51,7 @@ func drawConsultingHero(c *consultingCanvas, v map[string]any) error {
 	}
 	image.Fit = "cover"
 	c.image = image
-	x, y, w, h := 0.0, 0.0, c.w, c.h*.45
+	x, y, w, h := 0.0, 0.0, c.w, c.h*ImageHeroBandPct/100
 	switch visualStr(v, "band") {
 	case "left":
 		w = c.w * .5

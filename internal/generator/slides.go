@@ -237,9 +237,12 @@ type SlideSpec struct {
 	// OptionalPictureSlots drops an unfilled picture slot without the
 	// PLACEHOLDER_UNFILLED note (the kind never asked for a picture).
 	OptionalPictureSlots bool
-	SkipFooter           bool           // When true, footer/chrome is suppressed on this slide
-	RawShapeXML          [][]byte       // Pre-generated <p:sp> XML fragments to inject into spTree
-	Stencil              *StencilInsert // Stencil of the template's stencil pack to clone onto the slide (nil = none)
+	// PhotoScrim is set on a slide whose picture fills the page behind the
+	// native text (image-hero): that text is set white on a scrim.
+	PhotoScrim  *PhotoScrim
+	SkipFooter  bool           // When true, footer/chrome is suppressed on this slide
+	RawShapeXML [][]byte       // Pre-generated <p:sp> XML fragments to inject into spTree
+	Stencil     *StencilInsert // Stencil of the template's stencil pack to clone onto the slide (nil = none)
 	// RawShapeSources names the authored element behind each RawShapeXML
 	// entry, index for index (nil when the caller does not know). Contrast
 	// repairs on a grid shape are reported at that element

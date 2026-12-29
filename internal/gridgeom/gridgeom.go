@@ -1369,26 +1369,6 @@ func LayoutTitleAbove(layout *types.LayoutMetadata, slideWidth, slideHeight int6
 	return !ok || edge == template.TitleEdgeTop
 }
 
-// topTitleKeepAreaPct is the share of a side-title layout's content area a
-// title-above layout must keep to be preferred over it: a top title costs the
-// height of a title band, and a dense exhibit that fits beside a rail title is
-// refused for being cramped under a top one.
-const topTitleKeepAreaPct = 85
-
-// TopTitleKeepsArea reports whether the content zone of the title-above layout
-// top holds at least topTitleKeepAreaPct of the side-title layout rail's zone.
-// Layouts without a zone keep the preference (true).
-func TopTitleKeepsArea(top, rail *types.LayoutMetadata, slideWidth, slideHeight int64) bool {
-	tz, rz := ContentZoneFromLayout(top, slideWidth, slideHeight), ContentZoneFromLayout(rail, slideWidth, slideHeight)
-	if tz == nil || rz == nil {
-		return true
-	}
-	area := func(z *shapegrid.ContentZone) int64 {
-		return (z.RightEdge - z.LeftMargin) * (z.FooterTop - z.TitleBottom)
-	}
-	return area(tz)*100 >= area(rz)*topTitleKeepAreaPct
-}
-
 // betterBaseLayout reports whether cand replaces cur as the base layout: a
 // top title first, then a plainer canvas wins; among equally plain ones the
 // template's primary master wins over a companion master (a dark one's Title Only must not take over

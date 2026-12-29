@@ -55,3 +55,31 @@ func TestContentCompositionMovesToWideHostOnlyWhenTheColumnIsNarrow(t *testing.T
 		t.Errorf("an explicit concrete layout id is the author's, got %q", got)
 	}
 }
+
+// A composition never keeps a side-rail title while the template has a
+// title-above host that can hold an exhibit, even a clearly smaller one, so
+// sibling slides share one horizontal title (go-slide-creator-27fuv). A host
+// under half the rail page's area cannot, and the rail stays.
+func TestCompositionLeavesTitleRailForSmallerTopHost(t *testing.T) {
+	titled := func(id string, b types.BoundingBox, area int64) types.LayoutMetadata {
+		return types.LayoutMetadata{
+			ID: id, Tags: []string{"blank-title"}, CanonicalType: types.CanonicalLayoutBlankTitle, ContentAreaPt2: area,
+			Placeholders: []types.PlaceholderInfo{{Type: types.PlaceholderTitle, Bounds: b}},
+		}
+	}
+	rail := titled("slideLayout6", types.BoundingBox{X: 274320, Y: 640080, Width: 1463040, Height: 2377440}, 370000)
+	rail.TitleBeside = -1
+	top := titled("slideLayout23", types.BoundingBox{X: 2743200, Y: 457200, Width: 7673645, Height: 914400}, 250000)
+	resolve := func(layouts []types.LayoutMetadata) string {
+		slides := []SlideInput{{LayoutID: "blank-title", Pattern: &PatternInput{Name: "labeled-rows"}}}
+		resolveCanonicalLayoutIDs(slides, layouts)
+		return slides[0].LayoutID
+	}
+	if got := resolve([]types.LayoutMetadata{rail, top}); got != "slideLayout23" {
+		t.Errorf("layout = %q, want the title-above slideLayout23", got)
+	}
+	top.ContentAreaPt2 = 100000
+	if got := resolve([]types.LayoutMetadata{rail, top}); got != "slideLayout6" {
+		t.Errorf("layout = %q, want the rail when the top host is cramped", got)
+	}
+}
