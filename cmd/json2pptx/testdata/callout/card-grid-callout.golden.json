@@ -26,7 +26,7 @@
                   "figure": true
                 }
               ],
-              "vertical_align": "t"
+              "vertical_align": "b"
             }
           }
         },
@@ -49,7 +49,7 @@
                   "figure": true
                 }
               ],
-              "vertical_align": "t"
+              "vertical_align": "b"
             }
           }
         }
