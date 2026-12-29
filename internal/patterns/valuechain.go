@@ -208,17 +208,28 @@ func (vc *valueChain) Expand(ctx ExpandContext, values, overrides any, cellOverr
 	return valueChainFilled(vc.expandAt(ctx, vals, ovr, cellOverrides, bodyPt, headerPt), areaH), nil
 }
 
-// valueChainFilled stretches the description panels down until the chain
-// stands valueChainFillFrac of the content area tall: a band of arrows over
-// two lines of text left the lower third of the slide empty
-// (go-slide-creator-v6uh9). A chain without descriptions is left as it is.
+// valueChainFilled deepens the description panels until the chain stands
+// valueChainFillFrac of the content area tall, enough to clear the lower third
+// (go-slide-creator-v6uh9) and no deeper, so a sentence does not hang at the
+// top of a mostly empty panel. The spare depth is split above and below the
+// tallest description; the shared top margin keeps the first lines level
+// (go-slide-creator-7wv21). A chain without descriptions, or one whose text
+// already needs that depth, is left as it is.
 func valueChainFilled(grid *jsonschema.ShapeGridInput, areaH float64) *jsonschema.ShapeGridInput {
 	if len(grid.Rows) != 2 || grid.Rows[1].MaxHeight <= 0 {
 		return grid
 	}
+	need := grid.Rows[1].MaxHeight
 	panelH := math.Floor(areaH*valueChainFillFrac - grid.Rows[0].MaxHeight - grid.RowGap)
-	if panelH > grid.Rows[1].MaxHeight {
-		grid.Rows[1].MinHeight, grid.Rows[1].MaxHeight = panelH, panelH
+	if panelH <= need {
+		return grid
+	}
+	grid.Rows[1].MinHeight, grid.Rows[1].MaxHeight = panelH, panelH
+	top := valueChainPanelPadPt + math.Floor((panelH-need)/2)
+	for _, c := range grid.Rows[1].Cells {
+		if c != nil && c.Shape != nil && len(c.Shape.Text) > 0 {
+			c.Shape.Text = withTextInsetSides(c.Shape.Text, top, "inset_top")
+		}
 	}
 	return grid
 }
@@ -235,12 +246,13 @@ const (
 	// valueChainGrowMinWordsPerLine keeps a grown description from breaking
 	// into a word or two a line (TEXT_WRAPS_NARROW).
 	valueChainGrowMinWordsPerLine = 1.2
-	// valueChainFillFrac is the share of the content area the chain fills.
-	valueChainFillFrac = 0.8
+	// valueChainFillFrac is the share of the content area the chain fills at
+	// least: just past the two thirds that leave the lower third clear.
+	valueChainFillFrac = 0.7
 	// valueChainLabelRowFrac and valueChainLabelRowMaxPt size the step row
 	// from the area: arrows tall enough to carry a full-height chain.
-	valueChainLabelRowFrac  = 0.2
-	valueChainLabelRowMaxPt = 88.0
+	valueChainLabelRowFrac  = 0.24
+	valueChainLabelRowMaxPt = 96.0
 	// valueChainPanelInsetPt pads the description text left and right of its
 	// panel, narrow so a long word stays whole in an eight-step column;
 	// valueChainPanelPadPt holds it off the panel's top and bottom.
