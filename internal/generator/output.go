@@ -1080,6 +1080,7 @@ func (ctx *singlePassContext) insertGridRawShapes(slideNum int, slideData []byte
 			gridSwaps = append(gridSwaps, ctx.fixGridTextOverLayoutArt(shapes, spec.LayoutID, slideIndex)...)
 		}
 		shapes, gridSwaps = ctx.fixGridTextOnGround(original, shapes, gridSwaps, spec, slideIndex, ctx.shapeGridBackgrounds[slideNum])
+		shapes, gridSwaps = ctx.fixGridTextOnPanels(original, shapes, gridSwaps, spec, slideIndex, ctx.shapeGridBackgrounds[slideNum])
 		AttributeGridSwaps(gridSwaps, spec.RawShapeSources, slideIndex)
 		ctx.contrastSwaps = append(ctx.contrastSwaps, gridSwaps...)
 	}

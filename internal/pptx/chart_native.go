@@ -70,6 +70,11 @@ type NativeChart struct {
 	// YMin / YMax bound the value axis when non-nil.
 	YMin, YMax *float64
 
+	// Accent is the colour element of a single-series column or line chart,
+	// its highlighted bars included: the template's primary fill. Empty keeps
+	// accent1; a dark page takes Dark.Palette.
+	Accent string
+
 	// Dark, when set, draws the chart for a dark page: text, axes and gridlines
 	// in the theme's light ink instead of tx1 (which a layout that paints a dark
 	// background under a light colour map resolves to the page colour), and the
@@ -106,6 +111,9 @@ func (c *NativeChart) textClr() string {
 func (c *NativeChart) fill(i int) string {
 	if c.Dark != nil && len(c.Dark.Palette) > 0 {
 		return c.Dark.Palette[i%len(c.Dark.Palette)]
+	}
+	if c.Accent != "" && len(c.Series) == 1 && c.Type != NativeChartPie {
+		return c.Accent
 	}
 	return schemeFill(i)
 }

@@ -153,6 +153,76 @@ func (ctx *singlePassContext) fixGridTextOnGround(original, shapes [][]byte, swa
 	return out, swaps
 }
 
+// fixGridTextOnPanels repairs the text of unfilled grid cells drawn over an
+// earlier filled shape of the same grid: a step row's words sit in their own
+// text box on top of the row's panel, so neither the page nor the ground under
+// the slide is what they are read against (go-slide-creator-dqtmb). The panel
+// is blended over that ground when it is translucent. original, shapes and
+// swaps are as in fixGridTextOnGround.
+func (ctx *singlePassContext) fixGridTextOnPanels(original, shapes [][]byte, swaps []ContrastSwap, spec SlideSpec, slideIndex int, canvasHex string) ([][]byte, []ContrastSwap) {
+	theme := ctx.themeForLayout(spec.LayoutID)
+	var ground *template.Ground
+	if spec.Background == nil {
+		ground = ctx.groundForLayout(spec.LayoutID)
+	}
+	out := shapes
+	cloned := false
+	for i, shape := range original {
+		if !shapeXMLHasText(shape) || extractShapeFillHex(shape, theme.colors, canvasOf("#000000")) != "" {
+			continue
+		}
+		panelHex := panelUnder(original[:i], shape, theme.colors, ground, canvasHex)
+		if panelHex == "" {
+			continue
+		}
+		fixed, cell := fixShapeXMLContrast(shape, theme.colors, theme.whiteTextSafeHex, canvasOf(panelHex))
+		if !cloned {
+			out, cloned = slices.Clone(shapes), true
+		}
+		out[i] = fixed
+		path := slidepath.Join(slidepath.ShapeGrid(slideIndex), fmt.Sprintf("shapes/%d", i))
+		swaps = slices.DeleteFunc(swaps, func(s ContrastSwap) bool { return s.Cells <= 1 && strings.TrimSuffix(s.Path, "/") == path })
+		annotateContrastSwaps(cell, slideIndex, path, "shape_grid")
+		swaps = append(swaps, cell...)
+	}
+	return out, swaps
+}
+
+// panelUnder is the colour of the topmost filled shape of below that holds the
+// middle of text's frame and most of its area, "" when there is none.
+func panelUnder(below [][]byte, text []byte, colors []types.ThemeColor, ground *template.Ground, canvasHex string) string {
+	r, ok := parseBandRect(bandXfrmRE, string(text))
+	if !ok || r.cx <= 0 || r.cy <= 0 {
+		return ""
+	}
+	for j := len(below) - 1; j >= 0; j-- {
+		p, ok := parseBandRect(bandXfrmRE, string(below[j]))
+		if !ok || !p.contains(r.x+r.cx/2, r.y+r.cy/2) {
+			continue
+		}
+		w := min(r.x+r.cx, p.x+p.cx) - max(r.x, p.x)
+		h := min(r.y+r.cy, p.y+p.cy) - max(r.y, p.y)
+		if float64(w)*float64(h) < 0.9*float64(r.cx)*float64(r.cy) {
+			continue
+		}
+		under := canvasHex
+		if ground != nil {
+			if tone, ok := ground.Under(p.x, p.y, p.cx, p.cy); ok {
+				under = tone.Color.Hex()
+			}
+		}
+		onBlack := extractShapeFillHex(below[j], colors, canvasOf("#000000"))
+		if onBlack == "" || onBlack == extractShapeFillHex(below[j], colors, canvasOf("#FFFFFF")) {
+			if onBlack != "" {
+				return onBlack // opaque
+			}
+			continue
+		}
+		return extractShapeFillHex(below[j], colors, canvasOf(under))
+	}
+	return ""
+}
+
 var groundSpRE = regexp.MustCompile(`(?s)<p:sp>.*?</p:sp>`)
 
 // fixEngineTextOnGround repairs the text the engine draws after the slide's
@@ -173,8 +243,14 @@ func (ctx *singlePassContext) fixEngineTextOnGround(slideNum int, slideData []by
 	theme := ctx.themeForLayout(spec.LayoutID)
 	pageHex, _ := ctx.layoutCanvasHex(spec.LayoutID)
 	slideIndex := slideNum - ctx.calculateStartingSlideNum()
+	var below [][]byte
 	return groundSpRE.ReplaceAllFunc(slideData, func(shape []byte) []byte {
-		if bytes.Contains(shape, []byte("<p:ph")) || hasOpaqueFill(shape, theme.colors) || !shapeXMLHasText(shape) {
+		earlier := below
+		below = append(below, bytes.Clone(shape))
+		// Text over a panel is read against the panel, which the grid pass
+		// judged (fixGridTextOnPanels).
+		if bytes.Contains(shape, []byte("<p:ph")) || hasOpaqueFill(shape, theme.colors) || !shapeXMLHasText(shape) ||
+			panelUnder(earlier, shape, theme.colors, ground, pageHex) != "" {
 			return shape
 		}
 		r, ok := parseBandRect(bandXfrmRE, string(shape))

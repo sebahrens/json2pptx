@@ -645,5 +645,10 @@ func deriveInitials(name string) string {
 	if len(initials) == 0 {
 		return "?"
 	}
+	// A name ending in a number is told apart by it: "Consultant 1" and
+	// "Consultant 2" are C1 and C2, not two C discs (go-slide-creator-dqtmb).
+	if n := len(parts) - 1; len(parts) > 1 && len(parts[n]) <= 2 && strings.Trim(parts[n], "0123456789") == "" {
+		return string(initials) + parts[n]
+	}
 	return string(initials)
 }

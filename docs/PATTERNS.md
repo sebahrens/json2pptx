@@ -519,7 +519,7 @@ Four patterns take a real picture in their `values`, all through the same
 | Pattern | Field | Without it |
 |---------|-------|------------|
 | `image-text-split` | `values.image` | Dashed wireframe placeholder labelled with `image_label` |
-| `team-bios` | `values.members[].photo` | Initials disc (`photo_label`, else initials derived from `name`) |
+| `team-bios` | `values.members[].photo` | Initials disc (`photo_label`, else initials derived from `name`; a name ending in a one- or two-digit number keeps it: `Consultant 2` is `C2`) |
 | `pull-quote` | `values.image` (+ `overrides.image_side`, `overrides.image_width_pct`) | No picture column at all — the quote keeps the full width |
 | `contact-directory` | `values.groups[].people[].photo` | Initials disc (pale accent tint, measured ink) |
 

@@ -417,6 +417,9 @@ func (ctx *singlePassContext) tryNativeChart(slideNum int, contentPath string, i
 		return false
 	}
 	chart.Dark = nativeChartDark(ctx.darkCanvasForSlide(slideNum))
+	if slot := patterns.PrimaryFill(ctx.themeForSlide(slideNum).colors); slot != "" {
+		chart.Accent = `<a:schemeClr val="` + slot + `"/>`
+	}
 	n := ctx.allocChartNumber()
 	ctx.nativeChart.parts = append(ctx.nativeChart.parts, nativeChartPart{n: n, chart: chart})
 	ctx.slideRelUpdates[slideNum] = append(ctx.slideRelUpdates[slideNum], mediaRel{
