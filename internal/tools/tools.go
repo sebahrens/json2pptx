@@ -292,6 +292,24 @@ const (
 	RasterConvert                    // ImageMagick 6
 )
 
+// PopplerRenderer returns the program that turns PDF pages into pictures for a
+// resolved pdftoppm: the pdftocairo installed beside it, else pdftoppm itself.
+// pdftoppm's Splash backend cuts the tops off glyphs in small text of
+// LibreOffice's subset fonts, so a sound slide renders with clipped cells
+// (go-slide-creator-clw2z); pdftocairo takes the same -r / -png / -jpeg
+// arguments and draws them whole.
+func PopplerRenderer(pdftoppm string) string {
+	dir, name := filepath.Split(pdftoppm)
+	if !strings.HasPrefix(name, "pdftoppm") {
+		return pdftoppm
+	}
+	cairo := dir + "pdftocairo" + strings.TrimPrefix(name, "pdftoppm")
+	if info, err := os.Stat(cairo); err != nil || info.IsDir() {
+		return pdftoppm
+	}
+	return cairo
+}
+
 // PDFRasterizer resolves the PDF rasteriser: pdftoppm first (ImageMagick's PDF
 // delegate needs Ghostscript, often absent on macOS and Windows), then magick,
 // then convert.

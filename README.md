@@ -151,7 +151,7 @@ json2pptx ships several install paths. Pick one by what you have and your platfo
 
 #### Where the external tools are found
 
-LibreOffice, `pdftoppm` (poppler), ImageMagick and the SVG rasterisers are located by one finder (`internal/tools`). For each tool it checks, in order: an environment override, `PATH` (honouring `PATHEXT` on Windows), then the usual install locations for the OS, so a tool installed in the default place works even when `PATH` lacks it (a GUI-launched MCP server, a Windows install). PDF pages are rasterised with `pdftoppm` first, then `magick`, then `convert`. On Windows a bare `convert` is never used: it is the system disk converter, not ImageMagick.
+LibreOffice, `pdftoppm` (poppler), ImageMagick and the SVG rasterisers are located by one finder (`internal/tools`). For each tool it checks, in order: an environment override, `PATH` (honouring `PATHEXT` on Windows), then the usual install locations for the OS, so a tool installed in the default place works even when `PATH` lacks it (a GUI-launched MCP server, a Windows install). PDF pages are rasterised with `pdftoppm` first, then `magick`, then `convert`. Where `pdftocairo` is installed beside `pdftoppm`, `render-thumbnails`, the MCP render tools and `pptx2jpg` draw with it, because `pdftoppm` cuts the tops off small glyphs. On Windows a bare `convert` is never used: it is the system disk converter, not ImageMagick.
 
 | Override | Tool |
 |----------|------|
