@@ -26,8 +26,8 @@ import (
 //
 //   - a flat 5% neutral tint, no stroke and no accent bar down any edge;
 //   - 14pt bold text in the theme's dk1 ink, TakeawayTextInsetPt in from the
-//     sides and TakeawayPadPt from top and bottom, top-anchored, budgeted to
-//     two lines;
+//     sides and TakeawayPadPt from top and bottom, centred on the band's
+//     height, budgeted to two lines;
 //   - the content width, so its edges are the exhibit's, never a full bleed;
 //   - at least 16pt of air above it (and 12pt to the footer / source line,
 //     which the chrome frame owns for the slide band).
@@ -93,11 +93,9 @@ type TakeawaySpec struct {
 	Emphasis string
 	// SizePt overrides TakeawaySizePt (a narrow column may step down a point).
 	SizePt float64
-	// Italic sets the text italic; the band is bold unless Regular.
+	// Italic sets the text italic. The band is always bold: one weight on
+	// every surface (go-slide-creator-kt9b4).
 	Italic bool
-	// Regular sets the band in the regular weight: a band under bold leads of
-	// its own size must not outweigh them (go-slide-creator-hlzxw).
-	Regular bool
 }
 
 func (s TakeawaySpec) size() float64 {
@@ -128,7 +126,7 @@ func (s TakeawaySpec) textWidthPt(bandWidthPt float64) float64 {
 func TakeawayLines(ctx ExpandContext, s TakeawaySpec, bandWidthPt float64) int {
 	// paragraphLines subtracts the uniform side insets from the width it is
 	// handed; add them back so it wraps at the band's real text width.
-	return paragraphLines(ctx, sizedPara{text: s.Text, sizePt: s.size(), bold: !s.Regular}, s.textWidthPt(bandWidthPt)+2*defaultShapeInsetLRPt)
+	return paragraphLines(ctx, sizedPara{text: s.Text, sizePt: s.size(), bold: true}, s.textWidthPt(bandWidthPt)+2*defaultShapeInsetLRPt)
 }
 
 // TakeawayBandHeightPt is the band's height (without the air above it) for
@@ -261,9 +259,9 @@ func TakeawayGrid(ctx ExpandContext, s TakeawaySpec, bandWidthPt, spacerPt, band
 	side, pad := TakeawayTextInsetPt, TakeawayPadPt
 	text := textBox{
 		Paragraphs: []textPara{{
-			Content: strings.TrimSpace(s.Text), Size: s.size(), Bold: !s.Regular, Italic: s.Italic, Color: ink, Align: "l",
+			Content: strings.TrimSpace(s.Text), Size: s.size(), Bold: true, Italic: s.Italic, Color: ink, Align: "l",
 		}},
-		Align: "l", VerticalAlign: "t",
+		Align: "l", VerticalAlign: "ctr",
 		InsetLeft: &side, InsetRight: &side, InsetTop: &pad, InsetBottom: &pad,
 	}.json()
 
@@ -329,7 +327,7 @@ func takeawayBandGrid(ctx ExpandContext, s TakeawaySpec, spacerPt, bandPt float6
 	pad, side := TakeawayPadPt, TakeawayTextInsetPt
 	text := textBox{
 		Paragraphs: []textPara{{
-			Content: strings.TrimSpace(s.Text), Size: s.size(), Bold: !s.Regular, Italic: s.Italic, Color: ink, Align: "l",
+			Content: strings.TrimSpace(s.Text), Size: s.size(), Bold: true, Italic: s.Italic, Color: ink, Align: "l",
 		}},
 		Align: "l", VerticalAlign: "ctr",
 		InsetLeft: &side, InsetRight: &side, InsetTop: &pad, InsetBottom: &pad,

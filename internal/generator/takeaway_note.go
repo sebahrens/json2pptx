@@ -92,7 +92,7 @@ func generateTakeawayShapesInBounds(takeawayText string, firstID uint32, bounds 
 		TxBox:    true,
 		Text: &pptx.TextBody{
 			Wrap:   "square",
-			Anchor: "t",
+			Anchor: "ctr",
 			Insets: [4]int64{side, pad, side, pad},
 			Paragraphs: []pptx.Paragraph{{
 				Align: "l",

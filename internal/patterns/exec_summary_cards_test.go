@@ -3,6 +3,8 @@ package patterns
 import (
 	"encoding/json"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/jsonschema"
 )
 
 // go-slide-creator-hlzxw: the list treatments of the exec-summary pattern.
@@ -92,16 +94,26 @@ func TestExecSummaryCardsReportAnOverfullGrid(t *testing.T) {
 	}
 }
 
-// The band under the leads never outweighs them: its size is at most the
-// lead's and, at the 18pt lead step or below, its weight is regular.
+// The band under the leads is never set larger than them, and it keeps the
+// one takeaway weight and anchor at every lead size (go-slide-creator-kt9b4).
 func TestExecSummaryBottomLineNeverOutweighsTheLeads(t *testing.T) {
 	for _, lead := range []float64{14, 16, 18, 22} {
 		spec := execSummaryTakeaway("Approve the plan.", "accent1", "", scaleLeadPt, lead)
 		if spec.SizePt > lead {
 			t.Errorf("lead %vpt: band at %vpt", lead, spec.SizePt)
 		}
-		if want := lead <= scaleLeadPt; spec.Regular != want {
-			t.Errorf("lead %vpt: Regular = %v, want %v", lead, spec.Regular, want)
+		ctx := themeCtx()
+		for _, emphasis := range []string{"", TakeawayEmphasisBand} {
+			spec.Emphasis = emphasis
+			for _, cell := range takeawayCells(TakeawayGrid(ctx, spec, 800, 0, 60)) {
+				var txt textBox
+				if err := json.Unmarshal(cell.Shape.Text, &txt); err != nil {
+					t.Fatal(err)
+				}
+				if !txt.Paragraphs[0].Bold || txt.VerticalAlign != "ctr" {
+					t.Errorf("lead %vpt %q: bold=%v anchor=%q, want bold, centred", lead, emphasis, txt.Paragraphs[0].Bold, txt.VerticalAlign)
+				}
+			}
 		}
 	}
 }
@@ -154,4 +166,16 @@ func TestExecSummaryLeadColumnFollowsTheLongestLead(t *testing.T) {
 	if lead := cols[1]; lead < 32 {
 		t.Errorf("long leads were squeezed into a %v%% column", lead)
 	}
+}
+
+func takeawayCells(g *jsonschema.ShapeGridInput) []*jsonschema.GridCellInput {
+	var out []*jsonschema.GridCellInput
+	for _, row := range g.Rows {
+		for _, c := range row.Cells {
+			if c != nil && c.Shape != nil {
+				out = append(out, c)
+			}
+		}
+	}
+	return out
 }

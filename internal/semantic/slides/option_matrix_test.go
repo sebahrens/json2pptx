@@ -379,3 +379,34 @@ func TestOptionMatrixPatternFeasibleMatchesCompile(t *testing.T) {
 		}
 	}
 }
+
+// Rows flagged by a status badge are not called recommended
+// (go-slide-creator-4666k).
+func TestOptionMatrixFlaggedRowsWriteNoRecommendation(t *testing.T) {
+	for label, want := range map[string]string{
+		"":                "Recommended: Operational and Cyber",
+		"Recommended":     "Recommended: Operational and Cyber",
+		"Preferred":       "Recommended: Operational and Cyber",
+		"Breached":        "",
+		"Red":             "",
+		"Needs decision":  "",
+		"Not recommended": "",
+	} {
+		body := map[string]any{
+			"criteria": []any{"Status", "Trend"}, "scale": "rag", "highlight_label": label,
+			"options": []any{
+				map[string]any{"name": "Credit", "scores": []any{"green", "green"}},
+				map[string]any{"name": "Operational", "scores": []any{"red", "red"}},
+				map[string]any{"name": "Cyber", "scores": []any{"red", "amber"}},
+			},
+			"recommended": []any{"Operational", "Cyber"},
+		}
+		slide, _, err := CompileOptionMatrix(Input{Body: body})
+		if err != nil {
+			t.Fatalf("%q: %v", label, err)
+		}
+		if slide.Takeaway != want {
+			t.Errorf("highlight_label %q: takeaway = %q, want %q", label, slide.Takeaway, want)
+		}
+	}
+}

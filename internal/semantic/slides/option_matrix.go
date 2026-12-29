@@ -3,6 +3,7 @@ package slides
 import (
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -84,7 +85,7 @@ func CompileOptionMatrix(in Input) (*deckinput.SlideInput, []SourceLink, error) 
 		SourceLink{RawPath: in.rawSlide() + ".pattern.values.criteria", SemanticPath: in.semSlide() + ".criteria"},
 		SourceLink{RawPath: in.rawSlide() + ".pattern.values.options", SemanticPath: in.semSlide() + ".options"},
 	)
-	if band := CombinedRecommendation(OptionMatrixRecommendedNames(in.Body)); band != "" && in.Takeaway == "" {
+	if band := CombinedRecommendation(OptionMatrixRecommendedNames(in.Body)); band != "" && in.Takeaway == "" && optionMatrixRecommends(in.Body) {
 		// A combined recommendation with no authored takeaway still says, in
 		// the band, that the highlighted rows go together.
 		slide.Takeaway = band
@@ -92,6 +93,18 @@ func CompileOptionMatrix(in Input) (*deckinput.SlideInput, []SourceLink, error) 
 	}
 	links = append(links, applyTakeaway(slide, in)...)
 	return slide, links, nil
+}
+
+// recommendationLabel matches a row badge that calls the marked rows a choice.
+var recommendationLabel = regexp.MustCompile(`(?i)recommend|prefer|select|chosen|choice|\bpick|propos|\bbest\b`)
+
+// optionMatrixRecommends reports whether the highlighted rows are a
+// recommendation. A highlight_label such as "Breached", "Red" or "Needs
+// decision" says the rows are flagged, not chosen, so no "Recommended: ..."
+// wording may be written for them (go-slide-creator-4666k).
+func optionMatrixRecommends(body map[string]any) bool {
+	label := firstNonEmpty(strField(body, "highlight_label"), strField(body, "recommended_label"))
+	return label == "" || (recommendationLabel.MatchString(label) && !strings.HasPrefix(strings.ToLower(label), "not "))
 }
 
 // OptionMatrixRecommendedField names the field the recommendation was authored

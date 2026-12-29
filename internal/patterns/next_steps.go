@@ -10,7 +10,9 @@ import (
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/tokens"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // ---------------------------------------------------------------------------
@@ -720,7 +722,11 @@ func nextStepsMetaColPct(ctx ExpandContext, areaW, basePct, maxPct float64, labe
 		}
 		for _, word := range strings.Fields(label) {
 			wt := cell(word).Shape.Text
-			for wordPct < maxPct && !labelHoldsLine(ctx.themeFonts(), wt, areaW*wordPct/100) {
+			// labelHoldsLine measures with the margins the writer would leave,
+			// and the writer narrows both margins of a box its word does not
+			// fit: the owner then started left of its header
+			// (go-slide-creator-lhfc0). The column holds the word at full margins.
+			for wordPct < maxPct && (!labelHoldsLine(ctx.themeFonts(), wt, areaW*wordPct/100) || !wordKeepsMargins(ctx.themeFonts(), wt, areaW*wordPct/100)) {
 				wordPct++
 			}
 		}
@@ -737,6 +743,21 @@ func nextStepsMetaColPct(ctx ExpandContext, areaW, basePct, maxPct float64, labe
 		}
 	}
 	return math.Max(pct, wordPct)
+}
+
+// wordKeepsMargins reports whether the writer keeps text's side margins in a
+// shape widthPt wide, i.e. its widest word fits without them being narrowed.
+func wordKeepsMargins(fonts pptx.ThemeFonts, text json.RawMessage, widthPt float64) bool {
+	tb, err := shapegrid.ResolveTextInput(text)
+	if err != nil || tb == nil {
+		return true
+	}
+	tb.ThemeFonts = fonts
+	if tb.Insets == [4]int64{} {
+		tb.Insets = pptx.ShapeTextInsets()
+	}
+	in := pptx.EffectiveTextInsets(tb, pptx.RectEmu{CX: int64(widthPt * types.EMUPerPoint), CY: int64(widthPt * types.EMUPerPoint)})
+	return in[0] >= tb.Insets[0]
 }
 
 // nextStepsNumberColPct is the share of the table the index column takes. A

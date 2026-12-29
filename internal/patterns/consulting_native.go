@@ -208,7 +208,12 @@ const heatmapTextInsetPt = 3.6
 // textTight is text with heatmapTextInsetPt top and bottom margins, measured
 // and written with them.
 func (c *consultingCanvas) textTight(x, y, w, h float64, lines []textPara) error {
-	raw := withTextInsetSides(textOf("l", "ctr", lines...), heatmapTextInsetPt, "inset_top", "inset_bottom")
+	return c.textTightAligned(x, y, w, h, "l", lines)
+}
+
+// textTightAligned is textTight with the given horizontal alignment.
+func (c *consultingCanvas) textTightAligned(x, y, w, h float64, align string, lines []textPara) error {
+	raw := withTextInsetSides(textOf(align, "ctr", lines...), heatmapTextInsetPt, "inset_top", "inset_bottom")
 	need := shapeTextHeightPt(c.ctx.Theme.BodyFont, raw, w-2*defaultShapeInsetLRPt) + 2*heatmapTextInsetPt
 	if need > h+.1 {
 		return c.refuse(fmt.Sprintf("text needs %.0fpt at its written readable size but only %.0fpt is allocated", need, h))

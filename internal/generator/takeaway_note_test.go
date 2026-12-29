@@ -29,7 +29,7 @@ func TestGenerateTakeawayShape(t *testing.T) {
 		`lIns="127000"`,
 		`tIns="76200"`,
 		`<a:alpha val="5000"/>`,
-		`anchor="t"`, // top-anchored
+		`anchor="ctr"`, // centred on the band (go-slide-creator-kt9b4)
 	}
 	for _, want := range wants {
 		if !strings.Contains(xml, want) {

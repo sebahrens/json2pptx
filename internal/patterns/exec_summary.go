@@ -871,12 +871,12 @@ func execSummaryColumnsAt(numbered, support bool, leadPct float64) []float64 {
 
 // execSummaryTakeaway is the bottom line as a takeaway band spec.
 //
-// The band never outweighs the leads above it: its size is at most the lead's
-// and, when the lead is no larger than the 18pt lead step, its weight is
-// regular where the leads are bold (go-slide-creator-hlzxw).
+// The band is never set larger than the leads above it
+// (go-slide-creator-hlzxw); its weight is the one every takeaway band has
+// (go-slide-creator-kt9b4).
 func execSummaryTakeaway(bottomLine, accent, emphasis string, size, leadSize float64) TakeawaySpec {
 	size = math.Min(size, leadSize)
-	return TakeawaySpec{Text: pptx.ConvertMarkdownEmphasis(bottomLine), Accent: accent, Emphasis: emphasis, SizePt: size, Regular: leadSize <= scaleLeadPt}
+	return TakeawaySpec{Text: pptx.ConvertMarkdownEmphasis(bottomLine), Accent: accent, Emphasis: emphasis, SizePt: size}
 }
 
 // execSummaryTextCell builds one unfilled row cell: paragraphs, a top

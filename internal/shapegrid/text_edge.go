@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/pptx"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // One left edge for title, body and exhibit text (go-slide-creator-svrpx).
@@ -27,6 +28,8 @@ func alignFirstColumnText(cells []ResolvedCell, gridX, textLeft int64) {
 		return
 	}
 	def := pptx.ShapeTextInsets()[0]
+	var flushed []*ResolvedCell
+	var tinted []int
 	for i := range cells {
 		c := &cells[i]
 		if c.Layer || c.Kind != CellKindShape || c.ShapeSpec == nil || len(c.ShapeSpec.Text) == 0 {
@@ -35,7 +38,7 @@ func alignFirstColumnText(cells []ResolvedCell, gridX, textLeft int64) {
 		if d := c.CellBounds.X - gridX; d < -1 || d > 1 || c.TextInsets[0] != 0 {
 			continue
 		}
-		if !unpaintedJSON(c.ShapeSpec.Fill) || !unpaintedJSON(c.ShapeSpec.Line) || hasExplicitInsetLeft(c.ShapeSpec.Text) {
+		if !unpaintedJSON(c.ShapeSpec.Line) || hasExplicitInsetLeft(c.ShapeSpec.Text) {
 			continue
 		}
 		tb, err := ResolveTextInput(c.ShapeSpec.Text)
@@ -46,8 +49,44 @@ func alignFirstColumnText(cells []ResolvedCell, gridX, textLeft int64) {
 		if want >= def {
 			continue
 		}
+		if !unpaintedJSON(c.ShapeSpec.Fill) {
+			if isRowBand(cells, c) {
+				tinted = append(tinted, i)
+			}
+			continue
+		}
 		c.TextInsets[0] = want - def
+		flushed = append(flushed, c)
 	}
+	// A tinted table row is not a card: its label keeps the left edge of the
+	// plain rows of the same column (go-slide-creator-4666k).
+	for _, i := range tinted {
+		c := &cells[i]
+		for _, f := range flushed {
+			if f.CellBounds.CX == c.CellBounds.CX {
+				c.TextInsets[0] = f.TextInsets[0]
+				break
+			}
+		}
+	}
+}
+
+// isRowBand reports whether c runs gaplessly into the cell to its right, as
+// a highlighted table row's first cell does and a card does not.
+func isRowBand(cells []ResolvedCell, c *ResolvedCell) bool {
+	right := c.CellBounds.X + c.CellBounds.CX
+	for i := range cells {
+		o := &cells[i]
+		if o.Layer || o.CellBounds.Y != c.CellBounds.Y {
+			continue
+		}
+		// A table writes its columns with a hairline 0.01pt gap; a card
+		// gutter is several points.
+		if d := o.CellBounds.X - right; d >= -1 && d <= types.EMUPerPoint/10 {
+			return true
+		}
+	}
+	return false
 }
 
 // unpaintedJSON reports whether a fill / line value draws nothing: absent,
