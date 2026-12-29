@@ -602,6 +602,7 @@ func fallbackContentZone(layout *types.LayoutMetadata, content pptx.RectEmu, sli
 	}
 	reserveTitleEdgeGridZone(layout, &zone)
 	reserveDisclosureGridZone(layout, &zone)
+	zone.TitleBottom, zone.FooterTop = template.ClearTiledBands(layout, zone.TitleBottom, zone.FooterTop, sw, sh)
 	return zone
 }
 
@@ -1549,6 +1550,7 @@ func TitleOnlyContentZone(layout *types.LayoutMetadata, slideWidth, slideHeight 
 	}
 	reserveTitleEdgeGridZone(layout, zone)
 	reserveDisclosureGridZone(layout, zone)
+	zone.TitleBottom, zone.FooterTop = template.ClearTiledBands(layout, zone.TitleBottom, zone.FooterTop, sw, sh)
 	return zone
 }
 
