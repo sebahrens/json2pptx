@@ -259,18 +259,10 @@ func TestBMCCanvas(t *testing.T) {
 		}
 		// Value Propositions is row 0, cell index 2 (0=KP, 1=KA, 2=VP)
 		vpCell := grid.Rows[0].Cells[2]
-		if vpCell.AccentBar == nil {
-			t.Fatal("value_propositions should have accent bar")
-		}
-		if vpCell.AccentBar.Color != "accent1" {
-			t.Errorf("accent bar color = %q, want %q", vpCell.AccentBar.Color, "accent1")
-		}
-		if vpCell.AccentBar.Position != "top" {
-			t.Errorf("accent bar position = %q, want %q", vpCell.AccentBar.Position, "top")
-		}
-		// Key Partners (cell 0) should NOT have accent bar
-		if grid.Rows[0].Cells[0].AccentBar != nil {
-			t.Error("key_partners should not have accent bar")
+		assertOutlined(t, vpCell, "accent1")
+		// Key Partners (cell 0) should NOT be outlined
+		if isOutlined(grid.Rows[0].Cells[0]) {
+			t.Error("key_partners should not be outlined")
 		}
 	})
 

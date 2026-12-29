@@ -319,7 +319,7 @@ func (q *quoteCluster) Expand(ctx ExpandContext, values, overrides any, cellOver
 				// height is known; the override target is the bubble text.
 				cell = &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Text: buildQuoteClusterBubbleQuote(qt, quoteSize, "dk1")}}
 			}
-			applyCellOverride(cell, cellOverrides, idx, accent, "left", 3)
+			applyCellOverride(cell, cellOverrides, idx, accent)
 			cells[c] = cell
 		}
 		switch style {
@@ -538,7 +538,7 @@ func (q *quoteCluster) expandOpenAt(ctx ExpandContext, v *QuoteClusterValues, ce
 				Geometry: "rect", Fill: fill, Line: noLine,
 				Text: quoteClusterJoinOpen(quote, attr),
 			}}
-			applyCellOverride(cell, cellOverrides, idx, accent, "left", 3)
+			applyCellOverride(cell, cellOverrides, idx, accent)
 			rowH = math.Max(rowH, rowTextNeedPt(fonts, cell.Shape.Text, colW))
 			cells[c] = cell
 		}
@@ -661,12 +661,16 @@ func quoteClusterBubbleRow(ctx ExpandContext, cells []*jsonschema.GridCellInput,
 			fill = tone.fillJSON()
 			text = recolorTextInk(text, "dk1", ink)
 		}
+		// An accent_bar override outlined the measured cell.
+		line := noLine
+		if len(cells[i].Shape.Line) > 0 {
+			line = cells[i].Shape.Line
+		}
 		bubble := &jsonschema.GridCellInput{
-			AccentBar: cells[i].AccentBar,
 			Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "wedgeRoundRectCallout",
 				Fill:     fill,
-				Line:     noLine,
+				Line:     line,
 				Text:     text,
 				Adjustments: map[string]int64{
 					"adj1": quoteClusterTailX,

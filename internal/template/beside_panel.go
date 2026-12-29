@@ -26,9 +26,9 @@ type BesidePanel struct {
 const besideLineHeight = 1.2
 
 // besideTextWidthEMU is the width the panel's text wraps at: the panel minus
-// the accent bar, the bar-to-text inset and the right padding.
+// the padding on both sides.
 func besideTextWidthEMU(panelCX int64, k float64) int64 {
-	return panelCX - int64((patterns.TakeawayBarPt+patterns.TakeawayTextInsetPt+patterns.TakeawayBesidePadPt)*k*types.EMUPerPoint)
+	return panelCX - int64((2*patterns.TakeawayBesidePadPt)*k*types.EMUPerPoint)
 }
 
 func besideLines(text, font string, bold bool, pt float64, widthEMU int64, k float64) int {

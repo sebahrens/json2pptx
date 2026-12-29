@@ -229,26 +229,19 @@ func TestHorizontalBarCallouts_Expand_AccentOverride(t *testing.T) {
 	if !strings.Contains(string(fillCell.Shape.Fill), "accent4") {
 		t.Errorf("expected bar fill to include accent4, got %q", string(fillCell.Shape.Fill))
 	}
-	// Callout accent bar on row 0 should use accent4.
-	if grid.Rows[0].Cells[1].AccentBar == nil {
-		t.Fatal("expected callout accent bar")
-	}
-	if grid.Rows[0].Cells[1].AccentBar.Color != "accent4" {
-		t.Errorf("expected callout accent color accent4, got %q", grid.Rows[0].Cells[1].AccentBar.Color)
+	// The callout panel is neutral: no edge strip.
+	if c := grid.Rows[0].Cells[1]; c.AccentBar != nil || !hbcHasPanel(c) {
+		t.Errorf("callout should be a tinted panel without a strip: %+v", c)
 	}
 }
 
-func TestHorizontalBarCallouts_Expand_CalloutAccentBarPresent(t *testing.T) {
+func TestHorizontalBarCallouts_Expand_CalloutPanelPresent(t *testing.T) {
 	p, _ := Default().Get("horizontal-bar-with-callouts")
 	v := validHBCValues(3)
 	grid := mustExpand(t, p, ExpandContext{}, v, nil)
 	for i, row := range grid.Rows {
-		if row.Cells[1].AccentBar == nil {
-			t.Errorf("row %d: expected callout accent bar", i)
-			continue
-		}
-		if row.Cells[1].AccentBar.Position != "left" {
-			t.Errorf("row %d: expected accent bar position 'left', got %q", i, row.Cells[1].AccentBar.Position)
+		if c := row.Cells[1]; !hbcHasPanel(c) || c.AccentBar != nil {
+			t.Errorf("row %d: expected a tinted callout panel without a strip", i)
 		}
 	}
 }
@@ -476,8 +469,8 @@ func TestHorizontalBarCallouts_SparseCalloutBecomesOneNote(t *testing.T) {
 		}
 	}
 	note := grid.Rows[0].Cells[1]
-	if note.RowSpan != 3 || note.AccentBar == nil {
-		t.Errorf("the note should span all 3 rows with one accent bar, got span %d bar %v", note.RowSpan, note.AccentBar)
+	if note.RowSpan != 3 || !hbcHasPanel(note) || note.AccentBar != nil {
+		t.Errorf("the note should span all 3 rows as one panel, got span %d fill %s", note.RowSpan, note.Shape.Fill)
 	}
 	if !strings.Contains(string(note.Shape.Text), "Vendor A") {
 		t.Errorf("the note should name its bar: %s", note.Shape.Text)
@@ -507,8 +500,8 @@ func TestHorizontalBarCallouts_TickOnlyWhereThereIsACallout(t *testing.T) {
 		if len(row.Cells) != 2 {
 			t.Fatalf("row %d: expected bar + callout cells, got %d", i, len(row.Cells))
 		}
-		if got := row.Cells[1].AccentBar != nil; got != want[i] {
-			t.Errorf("row %d: accent bar present = %v, want %v", i, got, want[i])
+		if got := hbcHasPanel(row.Cells[1]); got != want[i] {
+			t.Errorf("row %d: callout panel present = %v, want %v", i, got, want[i])
 		}
 	}
 }
@@ -556,8 +549,14 @@ func TestHorizontalBarCallouts_CellOverrideKeepsAccentBarUnlessFalse(t *testing.
 	}
 	want := []bool{true, true, false, true}
 	for i, row := range grid.Rows {
-		if got := row.Cells[1].AccentBar != nil; got != want[i] {
-			t.Errorf("row %d: accent bar present = %v, want %v", i, got, want[i])
+		if got := hbcHasPanel(row.Cells[1]); got != want[i] {
+			t.Errorf("row %d: callout panel present = %v, want %v", i, got, want[i])
 		}
 	}
+}
+
+// hbcHasPanel reports the callout's tinted panel, the decoration accent_bar
+// switches.
+func hbcHasPanel(c *jsonschema.GridCellInput) bool {
+	return c != nil && c.Shape != nil && string(c.Shape.Fill) == neutral4JSON
 }

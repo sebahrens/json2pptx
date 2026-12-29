@@ -284,11 +284,11 @@ overrides.style/empty-object	decode: json: cannot unmarshal object into Go struc
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field BeforeAfterOverrides.style of type string
 overrides.style/enum-open	validate=ok expand=grid f1754dcbcbe85962 warnings=[]
 overrides.style/enum-panels	validate=ok expand=grid 1b589cc04f2951e0 warnings=[]
-cell-expand.all[0]	validate=ok expand=grid 14c504c728ec22cd warnings=[]
-cell-expand.all[1]	validate=ok expand=grid b4502ac59c0a3ebe warnings=[]
-cell-expand.all[2]	validate=ok expand=grid 97882e8b24ece2aa warnings=[]
-cell-expand.all[3]	validate=ok expand=grid d98cff6eada28cf0 warnings=[]
-cell-expand.all[4]	validate=ok expand=grid e6106180f4f69177 warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 303fb847e5b910a2 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 519da5553490fdf2 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 720dbc3f10085382 warnings=[]
+cell-expand.all[3]	validate=ok expand=grid 12a9fd119b8b3252 warnings=[]
+cell-expand.all[4]	validate=ok expand=grid dadca26c5cd19868 warnings=[]
 cell-expand.all[5]	validate=VE {"pattern":"before-after","path":"cell_overrides[5]","code":"out_of_range","message":"before-after: cell_overrides key 5 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.all[6]	validate=VE {"pattern":"before-after","path":"cell_overrides[6]","code":"out_of_range","message":"before-after: cell_overrides key 6 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
 cell-expand.all[7]	validate=VE {"pattern":"before-after","path":"cell_overrides[7]","code":"out_of_range","message":"before-after: cell_overrides key 7 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false
@@ -298,11 +298,11 @@ cell-expand.all[10]	validate=VE {"pattern":"before-after","path":"cell_overrides
 cell-expand.all[11]	validate=VE {"pattern":"before-after","path":"cell_overrides[11]","code":"out_of_range","message":"before-after: cell_overrides key 11 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"before-after","path":"cell_overrides[12]","code":"out_of_range","message":"before-after: cell_overrides key 12 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"before-after","path":"cell_overrides[13]","code":"out_of_range","message":"before-after: cell_overrides key 13 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid 2d3b2198793dbef9 warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid b4502ac59c0a3ebe warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid e443adaa3e812748 warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid 6198c41ec18980fa warnings=[]
-cell-expand.bar[4]	validate=ok expand=grid aa140b541f3e17ef warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 1fc7d3f59376ec7a warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 519da5553490fdf2 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid f917c03ef162eb19 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 2111b14dc445beb0 warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid c9b58843471393c3 warnings=[]
 cell-expand.bar[5]	validate=VE {"pattern":"before-after","path":"cell_overrides[5]","code":"out_of_range","message":"before-after: cell_overrides key 5 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.bar[6]	validate=VE {"pattern":"before-after","path":"cell_overrides[6]","code":"out_of_range","message":"before-after: cell_overrides key 6 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
 cell-expand.bar[7]	validate=VE {"pattern":"before-after","path":"cell_overrides[7]","code":"out_of_range","message":"before-after: cell_overrides key 7 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false

@@ -49,9 +49,6 @@ const (
 	journeyMaturityPointerGapPt = 3.0
 	// journeyMaturityMarkerLabelInsetPt is the marker label's text margin.
 	journeyMaturityMarkerLabelInsetPt = 2.0
-	// journeyMaturityAccentBarPt is the width of a cell_overrides accent_bar on
-	// a step.
-	journeyMaturityAccentBarPt = 4.0
 )
 
 // The tonal ladder, as the lumMod of PowerPoint's "Lighter N%" palette
@@ -277,11 +274,7 @@ func journeyMaturitySteps(ctx ExpandContext, vals *JourneyMaturityValues, ovr *J
 			Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: tones[i].fillJSON(), Line: noLine, Text: stepTexts[i]},
 		}}
 		if accentBars[i] {
-			layers = append(layers, jsonschema.LayerInput{
-				Name:  fmt.Sprintf("accent-bar-%d", i+1),
-				Frame: jsonschema.LayerFrameInput{X: 0, Y: top, W: journeyMaturityAccentBarPt / colW, H: 1 - top},
-				Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: marshalRaw(accent), Line: noLine},
-			})
+			layers[0].Shape.Line = marshalRaw(map[string]any{"color": accent, "width": markOutlinePt})
 		}
 		if i == current {
 			pointerW := journeyMaturityPointerWPt / colW

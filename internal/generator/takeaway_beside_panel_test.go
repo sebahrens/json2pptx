@@ -60,7 +60,7 @@ func TestBesideTakeawayPanelIsContentSizedAndCentredOnTheExhibit(t *testing.T) {
 	}
 
 	xml := generateBesideTakeawayShapes(text, 100, tall, takeawayStyle{})
-	for _, want := range []string{`name="Takeaway"`, `name="Takeaway Bar"`, `<a:alpha val="5000"/>`, `anchor="ctr"`, `schemeClr val="accent1"`, text, `sz="1800"`} {
+	for _, want := range []string{`name="Takeaway"`, `<a:alpha val="5000"/>`, `anchor="ctr"`, text, `sz="1800"`} {
 		if !strings.Contains(xml, want) {
 			t.Errorf("panel XML missing %q", want)
 		}

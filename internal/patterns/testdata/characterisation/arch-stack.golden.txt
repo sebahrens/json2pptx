@@ -326,10 +326,10 @@ overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go s
 overrides.semantic_accent/enum-positive	validate=ok expand=grid 62cc3cef3a6cb9b2 warnings=[]
 overrides.semantic_accent/enum-negative	validate=ok expand=grid 62cc3cef3a6cb9b2 warnings=[]
 overrides.semantic_accent/enum-neutral	validate=ok expand=grid 62cc3cef3a6cb9b2 warnings=[]
-cell-expand.all[0]	validate=ok expand=grid 865e3873d4adbea8 warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 6ea3390ed1b7705e warnings=[]
-cell-expand.all[2]	validate=ok expand=grid 97f5c07ebcc90a93 warnings=[]
-cell-expand.all[3]	validate=ok expand=grid 07d99a5b500fa5ce warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 06ffdf8646566ab1 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 8d3f58edd67ebbd4 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 51809b602c83e82c warnings=[]
+cell-expand.all[3]	validate=ok expand=grid a936c04ba523da09 warnings=[]
 cell-expand.all[4]	validate=ok expand=grid 62d3ea13a3abe518 warnings=[]
 cell-expand.all[5]	validate=ok expand=grid b715d86970e74159 warnings=[]
 cell-expand.all[6]	validate=VE {"pattern":"arch-stack","path":"cell_overrides[6]","code":"out_of_range","message":"arch-stack: cell_overrides key 6 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
@@ -340,10 +340,10 @@ cell-expand.all[10]	validate=VE {"pattern":"arch-stack","path":"cell_overrides[1
 cell-expand.all[11]	validate=VE {"pattern":"arch-stack","path":"cell_overrides[11]","code":"out_of_range","message":"arch-stack: cell_overrides key 11 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"arch-stack","path":"cell_overrides[12]","code":"out_of_range","message":"arch-stack: cell_overrides key 12 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"arch-stack","path":"cell_overrides[13]","code":"out_of_range","message":"arch-stack: cell_overrides key 13 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid 5d7bbb9d4953e084 warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid d88c809ba5c1a9c9 warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 7bea211aeff41b11 warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid f229d8739375fa78 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 0138540c46825042 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid a0b8a5be829f5e15 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid 3d9683989202770a warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 49dd3d14e5126d49 warnings=[]
 cell-expand.bar[4]	validate=ok expand=grid 62cc3cef3a6cb9b2 warnings=[]
 cell-expand.bar[5]	validate=ok expand=grid 62cc3cef3a6cb9b2 warnings=[]
 cell-expand.bar[6]	validate=VE {"pattern":"arch-stack","path":"cell_overrides[6]","code":"out_of_range","message":"arch-stack: cell_overrides key 6 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false

@@ -608,25 +608,15 @@ func TestCardGrid(t *testing.T) {
 			t.Errorf("open default: only the rule bleeds, got heading %v body %v", open.Rows[0].Cells[0].BleedTop, open.Rows[2].Cells[0].BleedTop)
 		}
 
-		// A filled tile carries the bar itself.
+		// A filled tile is outlined itself.
 		grid, err := p.Expand(ExpandContext{}, &vals, &CardGridOverrides{Style: "filled"}, cellOvr)
 		if err != nil {
 			t.Fatalf("Expand: %v", err)
 		}
-		// Cell 0 should have accent bar
-		ab := grid.Rows[0].Cells[0].AccentBar
-		if ab == nil {
-			t.Fatal("cell[0] should have accent bar")
-		}
-		if ab.Color != "accent1" {
-			t.Errorf("accent bar color = %q, want %q", ab.Color, "accent1")
-		}
-		if ab.Position != "top" {
-			t.Errorf("accent bar position = %q, want %q", ab.Position, "top")
-		}
+		assertOutlined(t, grid.Rows[0].Cells[0], "accent1")
 		// Cell 1 should not
-		if grid.Rows[0].Cells[1].AccentBar != nil {
-			t.Error("cell[1] should not have accent bar")
+		if isOutlined(grid.Rows[0].Cells[1]) {
+			t.Error("cell[1] should not be outlined")
 		}
 	})
 
@@ -777,15 +767,9 @@ func TestCardGridStyles(t *testing.T) {
 		if got := string(grid.Rows[0].Cells[0].Shape.Fill); got != neutral4JSON {
 			t.Errorf("accent-stripe: fill = %s, want neutral 4%%", got)
 		}
-		ab := grid.Rows[0].Cells[0].AccentBar
-		if ab == nil {
-			t.Fatal("accent-stripe: expected accent bar")
-		}
-		if ab.Position != "left" {
-			t.Errorf("accent-stripe: accent bar position = %q, want %q", ab.Position, "left")
-		}
-		if ab.Color != "accent1" {
-			t.Errorf("accent-stripe: accent bar color = %q, want %q", ab.Color, "accent1")
+		assertOutlined(t, grid.Rows[0].Cells[0], "accent1")
+		if grid.Rows[0].Cells[0].AccentBar != nil {
+			t.Error("accent-stripe: draws an edge strip")
 		}
 	})
 
@@ -823,12 +807,8 @@ func TestCardGridStyles(t *testing.T) {
 		if got := string(grid.Rows[0].Cells[0].Shape.Fill); got != neutral4JSON {
 			t.Errorf("icon-card: fill = %s, want neutral 4%%", got)
 		}
-		ab := grid.Rows[0].Cells[0].AccentBar
-		if ab == nil {
-			t.Fatal("icon-card: expected accent bar")
-		}
-		if ab.Position != "top" {
-			t.Errorf("icon-card: accent bar position = %q, want %q", ab.Position, "top")
+		if grid.Rows[0].Cells[0].AccentBar != nil {
+			t.Error("icon-card: draws an edge strip")
 		}
 		// Cell with bundled icon must have an IconInput overlay (not a text glyph paragraph).
 		shape0 := grid.Rows[0].Cells[0].Shape

@@ -286,7 +286,7 @@ func (a *archStack) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 				Text:     text,
 			},
 		}
-		applyCellOverride(cells[0], cellOverrides, cellIdx, accent, "left", 4)
+		applyCellOverride(cells[0], cellOverrides, cellIdx, accent)
 		cellIdx++
 
 		// Side rail cells: span all rows for visual continuity (we fill them on each row)
@@ -295,7 +295,7 @@ func (a *archStack) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 				// First row: render the side rail label
 				cells[j+1] = archStackRailCell(ctx, vals.SideRails[j], archStackRailLabelSize)
 				cells[j+1].RowSpan = len(vals.Tiers)
-				applyCellOverride(cells[j+1], cellOverrides, len(vals.Tiers)+j, accent, "left", 4)
+				applyCellOverride(cells[j+1], cellOverrides, len(vals.Tiers)+j, accent)
 			} else {
 				// Subsequent rows: nil cell (covered by rowspan)
 				cells[j+1] = nil
@@ -333,7 +333,7 @@ func (a *archStack) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 	}
 	if topBar {
 		bar := archStackRailBar(ctx, vals.SideRails[0], headerSize)
-		applyCellOverride(bar, cellOverrides, len(vals.Tiers), baseAccent, "left", 4)
+		applyCellOverride(bar, cellOverrides, len(vals.Tiers), baseAccent)
 		barH := math.Ceil(writtenFitHeightPt(ctx.themeFonts(), bar.Shape.Text, contentW, 0))
 		rows = append([]jsonschema.GridRowInput{{Cells: []*jsonschema.GridCellInput{bar}, MaxHeight: barH}}, rows...)
 	}

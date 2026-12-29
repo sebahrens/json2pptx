@@ -602,8 +602,7 @@ func itsMetricRow(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout, acc
 			VerticalAlign: "t",
 		}.json()
 		metricCells = append(metricCells, &jsonschema.GridCellInput{
-			Shape:     &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: mJSON},
-			AccentBar: &jsonschema.AccentBarInput{Position: "top", Color: accent, Width: 2},
+			Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: mJSON},
 		})
 	}
 	metricRowPt := itsMetricRowPt(lay)

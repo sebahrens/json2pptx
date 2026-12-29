@@ -265,11 +265,7 @@ func (ir *iconRow) Expand(ctx ExpandContext, values, overrides any, cellOverride
 			}
 			applyCellTextOverride(gc, cellOvr)
 			if cellOvr.AccentBar {
-				gc.AccentBar = &jsonschema.AccentBarInput{
-					Position: "left",
-					Color:    accent,
-					Width:    4,
-				}
+				markOutline(gc, accent)
 			}
 		}
 
@@ -414,7 +410,7 @@ func expandIconRowOpenAt(ctx ExpandContext, items IconRowValues, ovr *IconRowOve
 			Line:     noLine,
 			Text:     buildIconRowOpenText(item, captionSize, descSize),
 		}}
-		applyCellOverride(captionCells[i], cellOverrides, i, accent, "top", peerRuleWidthPt)
+		applyCellOverride(captionCells[i], cellOverrides, i, accent)
 		captionPt = math.Max(captionPt, rowTextNeedPt(ctx.themeFonts(), captionCells[i].Shape.Text, colW))
 	}
 

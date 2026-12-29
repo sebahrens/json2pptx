@@ -190,8 +190,8 @@ func TestHeroDetail_MinimalDefaultTopAnchored(t *testing.T) {
 		if text.VerticalAlign != "t" {
 			t.Errorf("detail %d anchor = %q, want top so the titles align", i, text.VerticalAlign)
 		}
-		if c.AccentBar == nil {
-			t.Errorf("detail %d lost its accent rule", i)
+		if c.AccentBar != nil {
+			t.Errorf("detail %d draws an edge strip", i)
 		}
 	}
 	cards := expandFor(t, "hero-detail", restraintCtx(), heroValues(), &HeroDetailOverrides{Style: "cards"})
@@ -200,8 +200,8 @@ func TestHeroDetail_MinimalDefaultTopAnchored(t *testing.T) {
 	}
 }
 
-// go-slide-creator-061ag: tinted kpi-inline cells are a neutral tint under a
-// thin accent rule; style "solid" restores the accent blocks. Neither is the
+// go-slide-creator-061ag: tinted kpi-inline cells are a neutral tint with no
+// edge strip; style "solid" restores the accent blocks. Neither is the
 // default for plain cells (go-slide-creator-8zles): that is the open strip.
 func TestKPIInline_TintedStyle(t *testing.T) {
 	vals := (&kpiInline{}).ExemplarValues().(*KPINupValues)
@@ -213,8 +213,8 @@ func TestKPIInline_TintedStyle(t *testing.T) {
 		t.Errorf("tinted kpi-inline has %d solid accent cells, want 0", n)
 	}
 	for i, c := range grid.Rows[0].Cells {
-		if c.AccentBar == nil || c.AccentBar.Position != "top" {
-			t.Errorf("cell %d accent bar = %+v, want a top rule", i, c.AccentBar)
+		if c.AccentBar != nil {
+			t.Errorf("cell %d draws an edge strip: %+v", i, c.AccentBar)
 		}
 		if strings.Contains(string(c.Shape.Text), `"color":"lt1"`) {
 			t.Errorf("cell %d keeps lt1 text on the tint: %s", i, c.Shape.Text)

@@ -75,7 +75,6 @@ const (
 	metricListColGapPt    = 0.1
 	metricListRowGapPt    = 2.0
 	metricListRulePt      = 0.75
-	metricListBarPt       = 4.0 // highlight accent bar width
 	metricListMinFillFrac = 0.68
 
 	// metricListAuthoredMinValuePt is the floor an authored
@@ -546,8 +545,8 @@ func (m *metricList) Expand(ctx ExpandContext, values, overrides any, cellOverri
 		}}
 		// The big value is the item's primary text (D15 text keys).
 		applyCellTextOverride(valueCell, co)
-		if it.Highlight || (co != nil && co.AccentBar) {
-			valueCell.AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: metricListBarPt}
+		if co != nil && co.AccentBar {
+			markOutline(valueCell, accent)
 		}
 
 		textCell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{

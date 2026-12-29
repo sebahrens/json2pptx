@@ -230,7 +230,7 @@ overrides.label_style/empty-array	decode: json: cannot unmarshal array into Go s
 overrides.label_style/empty-object	decode: json: cannot unmarshal object into Go struct field LabeledRowsOverrides.label_style of type string
 overrides.label_style/array-3	decode: json: cannot unmarshal array into Go struct field LabeledRowsOverrides.label_style of type string
 overrides.label_style/enum-tab	validate=ok expand=grid d54dc1d23b5d3218 warnings=[]
-overrides.label_style/enum-tinted	validate=ok expand=grid 741276c4b9c97358 warnings=[]
+overrides.label_style/enum-tinted	validate=ok expand=grid e3cf2df34295dd23 warnings=[]
 overrides.label_style/enum-filled	validate=ok expand=grid a38e54471223c873 warnings=[]
 overrides.label_style/enum-text	validate=ok expand=grid af84f7bcdf76803a warnings=[]
 overrides.label_width_pct/bogus	decode: json: cannot unmarshal string into Go struct field LabeledRowsOverrides.label_width_pct of type float64
@@ -262,9 +262,9 @@ overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go s
 overrides.semantic_accent/enum-positive	validate=ok expand=grid d54dc1d23b5d3218 warnings=[]
 overrides.semantic_accent/enum-negative	validate=ok expand=grid d54dc1d23b5d3218 warnings=[]
 overrides.semantic_accent/enum-neutral	validate=ok expand=grid d54dc1d23b5d3218 warnings=[]
-cell-expand.all[0]	validate=ok expand=grid 4167e535499946e9 warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 3e31756f65b94ad4 warnings=[]
-cell-expand.all[2]	validate=ok expand=grid 3728d6f7ae5681fa warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 80aa209950d6b905 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid cf01a38d17169d52 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 5bfeb0b5b6a66bad warnings=[]
 cell-expand.all[3]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides[3]","code":"out_of_range","message":"labeled-rows: cell_overrides key 3 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[3]"}}} src="" authored=false
 cell-expand.all[4]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides[4]","code":"out_of_range","message":"labeled-rows: cell_overrides key 4 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.all[5]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides[5]","code":"out_of_range","message":"labeled-rows: cell_overrides key 5 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
@@ -276,9 +276,9 @@ cell-expand.all[10]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides
 cell-expand.all[11]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides[11]","code":"out_of_range","message":"labeled-rows: cell_overrides key 11 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides[12]","code":"out_of_range","message":"labeled-rows: cell_overrides key 12 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides[13]","code":"out_of_range","message":"labeled-rows: cell_overrides key 13 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid 3a7e26862d6eb05a warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid 5b8aeef13c70a340 warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 86cba14dff7eddc2 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 5c2e8ff551231b87 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid bb25d0b5688c5491 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid df1a8bc14b501c73 warnings=[]
 cell-expand.bar[3]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides[3]","code":"out_of_range","message":"labeled-rows: cell_overrides key 3 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[3]"}}} src="" authored=false
 cell-expand.bar[4]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides[4]","code":"out_of_range","message":"labeled-rows: cell_overrides key 4 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.bar[5]	validate=VE {"pattern":"labeled-rows","path":"cell_overrides[5]","code":"out_of_range","message":"labeled-rows: cell_overrides key 5 out of range [0,2] (index = row)","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false

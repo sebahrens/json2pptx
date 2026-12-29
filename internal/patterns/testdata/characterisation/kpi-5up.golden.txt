@@ -198,11 +198,11 @@ overrides.style/array-3	decode: json: cannot unmarshal array into Go struct fiel
 overrides.style/enum-open	validate=ok expand=grid b4edb8147ca1a59b warnings=[]
 overrides.style/enum-tiles	validate=ok expand=grid 0696314a535baa85 warnings=[]
 overrides.style/enum-cards	validate=ok expand=grid 72184a97928c2694 warnings=[]
-cell-expand.all[0]	validate=ok expand=grid 516e51608eed68dd warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 718e4ec64bca82d4 warnings=[]
-cell-expand.all[2]	validate=ok expand=grid f6a522c5e65dedce warnings=[]
-cell-expand.all[3]	validate=ok expand=grid 4de3c20fd96399c9 warnings=[]
-cell-expand.all[4]	validate=ok expand=grid 2d5e6aae69f8f5b9 warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 6500e32b3a6fb5f9 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid afc17b20eae954cc warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 416c0be8dd5868f2 warnings=[]
+cell-expand.all[3]	validate=ok expand=grid 6efed6797d21e988 warnings=[]
+cell-expand.all[4]	validate=ok expand=grid dd1fc8d77ff714ff warnings=[]
 cell-expand.all[5]	validate=VE {"pattern":"kpi-5up","path":"cell_overrides[5]","code":"out_of_range","message":"kpi-5up: cell_overrides key 5 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.all[6]	validate=VE {"pattern":"kpi-5up","path":"cell_overrides[6]","code":"out_of_range","message":"kpi-5up: cell_overrides key 6 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
 cell-expand.all[7]	validate=VE {"pattern":"kpi-5up","path":"cell_overrides[7]","code":"out_of_range","message":"kpi-5up: cell_overrides key 7 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false
@@ -212,11 +212,11 @@ cell-expand.all[10]	validate=VE {"pattern":"kpi-5up","path":"cell_overrides[10]"
 cell-expand.all[11]	validate=VE {"pattern":"kpi-5up","path":"cell_overrides[11]","code":"out_of_range","message":"kpi-5up: cell_overrides key 11 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"kpi-5up","path":"cell_overrides[12]","code":"out_of_range","message":"kpi-5up: cell_overrides key 12 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"kpi-5up","path":"cell_overrides[13]","code":"out_of_range","message":"kpi-5up: cell_overrides key 13 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid ac4d6e4c44b96995 warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid 911e34041374b54a warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 9adf5ea9347e37cb warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid f478c4a1f4062bc7 warnings=[]
-cell-expand.bar[4]	validate=ok expand=grid deb6963735075a6f warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 4296f01ac51ca8df warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid cef96c8748c2a97d warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid 36b5640b4482fd68 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 3137fa64e35e2a50 warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid c4b1a1cc6f23e180 warnings=[]
 cell-expand.bar[5]	validate=VE {"pattern":"kpi-5up","path":"cell_overrides[5]","code":"out_of_range","message":"kpi-5up: cell_overrides key 5 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.bar[6]	validate=VE {"pattern":"kpi-5up","path":"cell_overrides[6]","code":"out_of_range","message":"kpi-5up: cell_overrides key 6 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
 cell-expand.bar[7]	validate=VE {"pattern":"kpi-5up","path":"cell_overrides[7]","code":"out_of_range","message":"kpi-5up: cell_overrides key 7 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false

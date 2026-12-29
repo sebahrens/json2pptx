@@ -36,19 +36,17 @@ func SharedRotationKey(patternName string) (string, bool) {
 	return "", false
 }
 
-// peerRuleWidthPt is the thickness of the accent rule a softened card gets.
-const peerRuleWidthPt = 3
-
 // SoftenPeerFills replaces solid accent fills on peer cards with a neutral
-// surface (dk1 at 4%) plus an accent rule along the top
-// (go-slide-creator-pymy7, go-slide-creator-8xsj3).
+// surface (dk1 at 4%) and keeps the accent in the ink of the card's heading or
+// figure (go-slide-creator-pymy7, go-slide-creator-8xsj3,
+// go-slide-creator-cpqzp: no accent strip along an edge).
 //
 // A slide of 100%-accent peer cards is a wall of colour: nothing reads as
 // emphasis because everything is. accent1 at 100% belongs on at most one
 // emphasised element per slide, so peer cards take the neutral surface on
 // every template — light accents (p-style's oranges) and dark ones
-// (midnight-blue's navy) alike — and the accent survives as the 3pt rule.
-// The rule only fires when:
+// (midnight-blue's navy) alike.
+// It only fires when:
 //
 //   - the pattern is a peer-card pattern (peerCardPatterns);
 //   - at least two cells share the identical, unmodified accent fill. A cell
@@ -74,6 +72,8 @@ func SoftenPeerFills(ctx ExpandContext, patternName string, grid *jsonschema.Sha
 			softenCell(ctx, cell, accent)
 			if strings.HasPrefix(patternName, "kpi-") {
 				accentDisplayFigures(ctx, cell, accent)
+			} else {
+				accentHeading(ctx, cell, accent)
 			}
 		}
 	}
@@ -116,7 +116,6 @@ func softenCell(ctx ExpandContext, cell *jsonschema.GridCellInput, accent string
 	oldFill := cell.Shape.Fill
 	tint := neutralFillJSON(NeutralTint4)
 	cell.Shape.Fill = tint
-	cell.AccentBar = &jsonschema.AccentBarInput{Position: "top", Color: accent, Width: peerRuleWidthPt}
 	if icon := cell.Shape.Icon; icon != nil && (icon.Fill == "" || icon.Fill == iconFillOn(ctx, oldFill, accent)) {
 		icon.Fill = iconFillOn(ctx, tint, accent)
 	}

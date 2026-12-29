@@ -559,7 +559,7 @@ func (p *frameworkGrid) Expand(ctx ExpandContext, values, overrides any, cellOve
 			label.Shape.Fill, label.Shape.Line = rowFill, rowLine
 			label.Shape.Text = fgOpenLabelTextJSON(row.Label, l.titlePt, readableTextOn(ctx, rowSurface, "dk2"), insetTop)
 		}
-		applyCellOverride(label, cellOverrides, idx, base, "left", 4)
+		applyCellOverride(label, cellOverrides, idx, base)
 		cells := []*jsonschema.GridCellInput{label}
 		idx++
 
@@ -595,7 +595,7 @@ func (p *frameworkGrid) Expand(ctx ExpandContext, values, overrides any, cellOve
 			if open {
 				cell.Shape.Fill, cell.Shape.Line = rowFill, rowLine
 			}
-			applyCellOverride(cell, cellOverrides, idx, accent, "left", 4)
+			applyCellOverride(cell, cellOverrides, idx, accent)
 			cells = append(cells, cell)
 			idx++
 		}
@@ -654,7 +654,7 @@ func fgExpandTabs(ctx ExpandContext, vals *FrameworkGridValues, ovr *FrameworkGr
 			Adjustments: map[string]int64{"adj": pointAdj(pentagonTabPointPt, l.labelW, l.rowHPt)},
 			Text:        fgTabTextJSON(row.Label, l.titlePt, ink),
 		}}
-		applyCellOverride(tab, cellOverrides, idx, base, "left", 4)
+		applyCellOverride(tab, cellOverrides, idx, base)
 		cells := []*jsonschema.GridCellInput{tab, {}}
 		idx++
 
@@ -673,7 +673,7 @@ func fgExpandTabs(ctx ExpandContext, vals *FrameworkGridValues, ovr *FrameworkGr
 				Line:     bandLine,
 				Text:     fgCardTextJSON(card, l, fgTitleInk(ctx, accent, band, l.titlePt, body != ""), readableTextOn(ctx, band, "dk1"), insetTop),
 			}}
-			applyCellOverride(cell, cellOverrides, idx, accent, "left", 4)
+			applyCellOverride(cell, cellOverrides, idx, accent)
 			cells = append(cells, cell)
 			idx++
 		}

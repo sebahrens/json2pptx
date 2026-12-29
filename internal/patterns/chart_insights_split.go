@@ -476,11 +476,8 @@ func (cis *chartInsightsSplit) Expand(ctx ExpandContext, values, overrides any, 
 	// cells are not drawn), so the divider applies to the plain panel only.
 	showDivider := ovr.ShowDivider == nil || *ovr.ShowDivider
 	if showDivider && insightsCell.Grid == nil {
-		insightsCell.AccentBar = &jsonschema.AccentBarInput{
-			Position: "left",
-			Color:    accent,
-			Width:    1,
-		}
+		// A neutral column separator between chart and insights.
+		insightsCell.AccentBar = kpiDivider(ctx)
 	}
 
 	// Two-column row hosting chart (left) and insights (right).

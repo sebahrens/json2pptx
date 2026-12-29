@@ -389,29 +389,29 @@ overrides.style/empty-object	decode: json: cannot unmarshal object into Go struc
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field DriverTreeOverrides.style of type string
 overrides.style/enum-nodes	validate=ok expand=grid 81a087cf81650bb5 warnings=[]
 overrides.style/enum-slabs	validate=ok expand=grid ae7fdce92a402477 warnings=[]
-cell-expand.all[0]	validate=ok expand=grid 78e4e5c99d4ee3e4 warnings=[]
-cell-expand.all[1]	validate=ok expand=grid b4547859dee2264b warnings=[]
-cell-expand.all[2]	validate=ok expand=grid 9fcca060e7078801 warnings=[]
-cell-expand.all[3]	validate=ok expand=grid 4fca96410a80a2ed warnings=[]
-cell-expand.all[4]	validate=ok expand=grid 92702e799abf444f warnings=[]
-cell-expand.all[5]	validate=ok expand=grid 47c7037ebc74473a warnings=[]
-cell-expand.all[6]	validate=ok expand=grid e95dc55e8865a0c9 warnings=[]
-cell-expand.all[7]	validate=ok expand=grid 33bd150c543bf2c9 warnings=[]
-cell-expand.all[8]	validate=ok expand=grid ee7e996c707ac39e warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 6258faa13d034459 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 12dccea87960573f warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 1e5d8293ab440fc8 warnings=[]
+cell-expand.all[3]	validate=ok expand=grid f0a1929bfcc0d6f6 warnings=[]
+cell-expand.all[4]	validate=ok expand=grid 8c19cf988b637325 warnings=[]
+cell-expand.all[5]	validate=ok expand=grid 9df583b20f7546c0 warnings=[]
+cell-expand.all[6]	validate=ok expand=grid d6567a259fcc7001 warnings=[]
+cell-expand.all[7]	validate=ok expand=grid 42e8512d3393ab77 warnings=[]
+cell-expand.all[8]	validate=ok expand=grid b0f4fda3e4227a03 warnings=[]
 cell-expand.all[9]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[9]","code":"out_of_range","message":"driver-tree: cell_overrides key 9 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
 cell-expand.all[10]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[10]","code":"out_of_range","message":"driver-tree: cell_overrides key 10 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
 cell-expand.all[11]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[11]","code":"out_of_range","message":"driver-tree: cell_overrides key 11 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[12]","code":"out_of_range","message":"driver-tree: cell_overrides key 12 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[13]","code":"out_of_range","message":"driver-tree: cell_overrides key 13 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid 19523d6eb28420cd warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid c480a3a947b77496 warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid a22407e0bd713607 warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid 7cf0d37a0270ca0f warnings=[]
-cell-expand.bar[4]	validate=ok expand=grid 5fce656ca188da89 warnings=[]
-cell-expand.bar[5]	validate=ok expand=grid ca2a09b799994b59 warnings=[]
-cell-expand.bar[6]	validate=ok expand=grid 99be17c0037a3179 warnings=[]
-cell-expand.bar[7]	validate=ok expand=grid dac3aab29abe851a warnings=[]
-cell-expand.bar[8]	validate=ok expand=grid e526ec79e534abfa warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 0c2d0eb2b940312e warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 068a3d878902de63 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid b7bb5092af3ef6b5 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid ce208ff9cd913538 warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid 46186c0419dc0f73 warnings=[]
+cell-expand.bar[5]	validate=ok expand=grid 456d61321a0017bd warnings=[]
+cell-expand.bar[6]	validate=ok expand=grid d64187fd2c3f6b25 warnings=[]
+cell-expand.bar[7]	validate=ok expand=grid c0e336c28c017c30 warnings=[]
+cell-expand.bar[8]	validate=ok expand=grid e6297af940071b32 warnings=[]
 cell-expand.bar[9]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[9]","code":"out_of_range","message":"driver-tree: cell_overrides key 9 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[9]"}}} src="" authored=false
 cell-expand.bar[10]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[10]","code":"out_of_range","message":"driver-tree: cell_overrides key 10 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[10]"}}} src="" authored=false
 cell-expand.bar[11]	validate=VE {"pattern":"driver-tree","path":"cell_overrides[11]","code":"out_of_range","message":"driver-tree: cell_overrides key 11 out of range [0,8]","fix":{"kind":"replace_value","params":{"max":8,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false

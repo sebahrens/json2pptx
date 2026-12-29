@@ -319,7 +319,7 @@ func (jm *journeyMaturity) Expand(ctx ExpandContext, values, overrides any, cell
 		// a tinted slide background (go-slide-creator-8gbmn).
 		markerCells[i] = &jsonschema.GridCellInput{Shape: journeyMaturityMarkerShape(ctx, stage.Current, baseAccent, descSize)}
 
-		applyCellOverride(headerCell, cellOverrides, i, baseAccent, "left", 4)
+		applyCellOverride(headerCell, cellOverrides, i, baseAccent)
 
 		headerCells[i] = headerCell
 		bodyCells[i] = bodyCell

@@ -243,17 +243,11 @@ func TestKpi4up(t *testing.T) {
 			t.Fatalf("Expand: %v", err)
 		}
 		// Cell 0 should have no accent bar
-		if grid.Rows[0].Cells[0].AccentBar != nil {
+		if isOutlined(grid.Rows[0].Cells[0]) {
 			t.Error("cell[0] should not have accent bar")
 		}
 		// Cell 2 should have accent bar
-		ab := grid.Rows[0].Cells[2].AccentBar
-		if ab == nil {
-			t.Fatal("cell[2] should have accent bar")
-		}
-		if ab.Color != "accent1" {
-			t.Errorf("accent bar color = %q, want %q", ab.Color, "accent1")
-		}
+		assertOutlined(t, grid.Rows[0].Cells[2], "accent1")
 	})
 
 	// Golden file test

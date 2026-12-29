@@ -230,7 +230,7 @@ func TestDualOrgLadderBandDefault(t *testing.T) {
 	}
 }
 
-// The highlighted pair is the single accent: tinted band, accent edge and
+// The highlighted pair is the single accent: tinted band, accent outline and
 // accent arrow. accent_b colours only org B's rule.
 func TestDualOrgLadderBandHighlight(t *testing.T) {
 	p := &dualOrgLadder{}
@@ -247,9 +247,9 @@ func TestDualOrgLadderBandHighlight(t *testing.T) {
 			}
 		}
 		arrowAccent := string(row.Cells[1].Layers[0].Shape.Fill) == `"accent1"`
-		edge := len(row.Cells[0].Layers) == 1 && string(row.Cells[0].Layers[0].Shape.Fill) == `"accent1"`
+		edge := isOutlined(row.Cells[0])
 		if arrowAccent != (i == 2) || edge != (i == 2) {
-			t.Errorf("pair %d: accent arrow %t, accent edge %t", i, arrowAccent, edge)
+			t.Errorf("pair %d: accent arrow %t, accent outline %t", i, arrowAccent, edge)
 		}
 	}
 }

@@ -381,7 +381,7 @@ func (e *execSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 			cells = append(cells, execSummaryNumberCell(marker, numSize, inkOnLight(ctx, accent, 3.0), lay.padPt))
 		}
 		leadCell := execSummaryLeadCellFor(p, execSummaryStacked(vals), leadSize, supportSize, tallest, leadInk, lay.padPt)
-		applyCellOverride(leadCell, cellOverrides, i, accent, "left", 4)
+		applyCellOverride(leadCell, cellOverrides, i, accent)
 		cells = append(cells, leadCell)
 		if len(cells) < len(cols) {
 			cells = append(cells, execSummarySupportCell(p.Support, supportSize, tallest, lay.padPt))

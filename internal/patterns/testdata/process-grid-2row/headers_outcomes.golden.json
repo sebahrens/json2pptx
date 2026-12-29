@@ -118,6 +118,10 @@
           "shape": {
             "geometry": "rect",
             "fill": "dk2",
+            "line": {
+              "color": "accent1",
+              "width": 1.5
+            },
             "text": {
               "paragraphs": [
                 {
@@ -131,11 +135,6 @@
               "align": "ctr",
               "vertical_align": "ctr"
             }
-          },
-          "accent_bar": {
-            "position": "left",
-            "color": "accent1",
-            "width": 4
           }
         },
         {
@@ -267,23 +266,18 @@
             },
             "line": "none",
             "text": {
+              "align": "ctr",
               "paragraphs": [
                 {
+                  "align": "ctr",
+                  "bold": true,
+                  "color": "accent1",
                   "content": "PROTOTYPE",
-                  "size": 12,
-                  "bold": true,
-                  "color": "dk2",
-                  "align": "ctr"
+                  "size": 12
                 }
               ],
-              "align": "ctr",
               "vertical_align": "ctr"
             }
-          },
-          "accent_bar": {
-            "position": "top",
-            "color": "accent1",
-            "width": 3
           }
         },
         {
@@ -296,23 +290,18 @@
             },
             "line": "none",
             "text": {
+              "align": "ctr",
               "paragraphs": [
                 {
+                  "align": "ctr",
+                  "bold": true,
+                  "color": "accent1",
                   "content": "DEVELOP",
-                  "size": 12,
-                  "bold": true,
-                  "color": "dk2",
-                  "align": "ctr"
+                  "size": 12
                 }
               ],
-              "align": "ctr",
               "vertical_align": "ctr"
             }
-          },
-          "accent_bar": {
-            "position": "top",
-            "color": "accent1",
-            "width": 3
           }
         },
         {
@@ -325,23 +314,18 @@
             },
             "line": "none",
             "text": {
+              "align": "ctr",
               "paragraphs": [
                 {
+                  "align": "ctr",
+                  "bold": true,
+                  "color": "accent1",
                   "content": "USER TESTING",
-                  "size": 12,
-                  "bold": true,
-                  "color": "dk2",
-                  "align": "ctr"
+                  "size": 12
                 }
               ],
-              "align": "ctr",
               "vertical_align": "ctr"
             }
-          },
-          "accent_bar": {
-            "position": "top",
-            "color": "accent1",
-            "width": 3
           }
         },
         {
@@ -354,23 +338,18 @@
             },
             "line": "none",
             "text": {
+              "align": "ctr",
               "paragraphs": [
                 {
-                  "content": "RELEASE",
-                  "size": 12,
+                  "align": "ctr",
                   "bold": true,
-                  "color": "dk2",
-                  "align": "ctr"
+                  "color": "accent1",
+                  "content": "RELEASE",
+                  "size": 12
                 }
               ],
-              "align": "ctr",
               "vertical_align": "ctr"
             }
-          },
-          "accent_bar": {
-            "position": "top",
-            "color": "accent1",
-            "width": 3
           }
         }
       ]

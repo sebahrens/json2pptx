@@ -324,10 +324,10 @@ overrides.style/empty-object	decode: json: cannot unmarshal object into Go struc
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field Comparison2colOverrides.style of type string
 overrides.style/enum-open	validate=ok expand=grid 20a0b6d54e417fc7 warnings=[]
 overrides.style/enum-tiles	validate=ok expand=grid 228ff35b2ce5ef90 warnings=[]
-cell-expand.all[0]	validate=ok expand=grid bca7300efb45aa4b warnings=[]
-cell-expand.all[1]	validate=ok expand=grid c5f96ec9b28f0dad warnings=[]
-cell-expand.all[2]	validate=ok expand=grid 50b99bf5c32094ad warnings=[]
-cell-expand.all[3]	validate=ok expand=grid d395565705ff4179 warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 9683638dbfb3dbf5 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 3754d8d53cbe42df warnings=[]
+cell-expand.all[2]	validate=ok expand=grid a5d482b0a84e4dfe warnings=[]
+cell-expand.all[3]	validate=ok expand=grid bbd5d7a583f4a006 warnings=[]
 cell-expand.all[4]	validate=VE {"pattern":"comparison-2col","path":"cell_overrides[4]","code":"out_of_range","message":"comparison-2col: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.all[5]	validate=VE {"pattern":"comparison-2col","path":"cell_overrides[5]","code":"out_of_range","message":"comparison-2col: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.all[6]	validate=VE {"pattern":"comparison-2col","path":"cell_overrides[6]","code":"out_of_range","message":"comparison-2col: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
@@ -338,10 +338,10 @@ cell-expand.all[10]	validate=VE {"pattern":"comparison-2col","path":"cell_overri
 cell-expand.all[11]	validate=VE {"pattern":"comparison-2col","path":"cell_overrides[11]","code":"out_of_range","message":"comparison-2col: cell_overrides key 11 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"comparison-2col","path":"cell_overrides[12]","code":"out_of_range","message":"comparison-2col: cell_overrides key 12 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"comparison-2col","path":"cell_overrides[13]","code":"out_of_range","message":"comparison-2col: cell_overrides key 13 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid a0c7443adfefbe21 warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid 66cc65d0cc22676c warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 824a42f70ffe38ec warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid 04d5a28143816710 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 36a29f006c323964 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid b514c8cb2e334114 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid 87957bf274d375ec warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 2c557fc4bd50141c warnings=[]
 cell-expand.bar[4]	validate=VE {"pattern":"comparison-2col","path":"cell_overrides[4]","code":"out_of_range","message":"comparison-2col: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.bar[5]	validate=VE {"pattern":"comparison-2col","path":"cell_overrides[5]","code":"out_of_range","message":"comparison-2col: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.bar[6]	validate=VE {"pattern":"comparison-2col","path":"cell_overrides[6]","code":"out_of_range","message":"comparison-2col: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false

@@ -3,6 +3,7 @@ package patterns
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/sebahrens/json2pptx/svggen"
 	"math"
 	"strconv"
 
@@ -14,7 +15,7 @@ import (
 // exec-summary, layout "cards" (go-slide-creator-hlzxw).
 //
 // Four or five short points read as a grid of cards, not as a form of rows: a
-// 2x2, 3x2 or 3+2 block of tinted cards under an accent rule, the lead in bold
+// 2x2, 3x2 or 3+2 block of tinted cards, the lead in bold accent ink
 // over its support. The type is the largest step whose rows fit the content
 // area, so a short list fills the room by type before it leaves air, and the
 // cards of one row share one height so the grid keeps one pitch.
@@ -27,7 +28,6 @@ const (
 )
 
 const (
-	execSummaryCardRulePt   = 3.0
 	execSummaryCardPadPt    = 9.0  // top / bottom text margin inside a card
 	execSummaryCardGapPt    = 14.0 // air between card rows
 	execSummaryCardColGapPt = 14.0
@@ -61,7 +61,7 @@ type execSummaryCardsLayout struct {
 func (l execSummaryCardsLayout) natural() float64 {
 	t := l.bottomPt
 	for _, h := range l.textPt {
-		t += h + execSummaryCardRulePt
+		t += h
 	}
 	return t + execSummaryCardGapPt*float64(len(l.textPt)-1)
 }
@@ -161,20 +161,21 @@ func expandExecSummaryCards(ctx ExpandContext, vals *ExecSummaryValues, ovr *Exe
 		if r > 0 {
 			rows = append(rows, jsonschema.GridRowInput{MinHeight: execSummaryCardGapPt, MaxHeight: execSummaryCardGapPt, Cells: []*jsonschema.GridCellInput{{ColSpan: cols}}})
 		}
-		rule := make([]*jsonschema.GridCellInput, cols)
 		text := make([]*jsonschema.GridCellInput, cols)
 		for c := 0; c < cols; c++ {
 			i := start + c
 			if i >= n {
-				rule[c], text[c] = &jsonschema.GridCellInput{}, &jsonschema.GridCellInput{}
+				text[c] = &jsonschema.GridCellInput{}
 				continue
 			}
 			accent := ctx.ResolveCellAccent(baseAccent, i, ovr.CellAccentMode)
-			rule[c] = &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: fillTone{Color: accent}.fillJSON()}}
-			text[c] = execSummaryCardCell(execSummaryCardParas(vals.Points[i], i, numbered, lay.leadSize, lay.supportSize, ink), tint)
-			applyCellOverride(text[c], cellOverrides, i, accent, "left", 4)
+			leadInk := ink
+			if v, ok := accentInkOn(ctx, accent, fillTone{Color: "dk1", Alpha: 6}, svggen.WCAGAANormal); ok {
+				leadInk = v
+			}
+			text[c] = execSummaryCardCell(execSummaryCardParas(vals.Points[i], i, numbered, lay.leadSize, lay.supportSize, leadInk), tint)
+			applyCellOverride(text[c], cellOverrides, i, accent)
 		}
-		rows = append(rows, jsonschema.GridRowInput{MinHeight: execSummaryCardRulePt, MaxHeight: execSummaryCardRulePt, Cells: rule})
 		growable = append(growable, len(rows))
 		rows = append(rows, jsonschema.GridRowInput{MinHeight: lay.textPt[r], MaxHeight: lay.textPt[r], Cells: text})
 	}

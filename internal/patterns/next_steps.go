@@ -878,7 +878,7 @@ func (b *nextStepsBuild) tableBlock() {
 			nextStepsActionCell(NextStepsAction{Action: a.Action}, lay.actionSize, lay.metaSize, lay.padPt),
 		}
 		if !lay.cardsFirst || len(b.decisions) == 0 {
-			applyCellOverride(cells[1], b.cellOverrides, i, b.accent, "left", 4)
+			applyCellOverride(cells[1], b.cellOverrides, i, b.accent)
 		}
 		if lay.hasOwner {
 			cells = append(cells, nextStepsOwnerCell(a.Owner, lay.metaSize, lay.padPt))
@@ -914,7 +914,7 @@ func (b *nextStepsBuild) cardsBlock() {
 		num, text := nextStepsCardCells(i, d, sc, fill, numInk, textInk, textInk)
 		text.ColSpan = b.nCols - 1
 		if lay.cardsFirst {
-			applyCellOverride(text, b.cellOverrides, i, b.accent, "left", 4)
+			applyCellOverride(text, b.cellOverrides, i, b.accent)
 		}
 		b.add(jsonschema.GridRowInput{MinHeight: lay.cardPt[i], MaxHeight: lay.cardPt[i], Cells: []*jsonschema.GridCellInput{num, text}}, true)
 	}

@@ -149,7 +149,7 @@ func TestChartInsightsSplit_DenseColumnStepsDown(t *testing.T) {
 		t.Errorf("headline should step down to 26pt with 6 insights, got %v", got)
 	}
 	band := col.Rows[2].Cells[0].Grid.Rows
-	if got := cellText(t, band[len(band)-1].Cells[1].Shape.Text).Paragraphs[0].Size; got != 12 {
+	if got := cellText(t, band[len(band)-1].Cells[0].Shape.Text).Paragraphs[0].Size; got != 12 {
 		t.Errorf("so-what should step down to 12pt with 6 insights, got %v", got)
 	}
 	pinned, _ := p.Expand(themeCtx(), v, &ChartInsightsSplitOverrides{HeadlineSize: 40}, nil)

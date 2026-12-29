@@ -257,11 +257,7 @@ func TestDriverTree_Expand_CellOverrideAccentBar(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Expand failed: %v", err)
 	}
-	// Branch cell already has an accent bar by default; override is a no-op
-	// success path (does not duplicate or crash).
-	if grid.Rows[0].Cells[1].AccentBar == nil {
-		t.Error("expected branch cell to retain accent bar after override")
-	}
+	assertOutlined(t, grid.Rows[0].Cells[1], "")
 }
 
 func TestDriverTree_Taxonomy(t *testing.T) {

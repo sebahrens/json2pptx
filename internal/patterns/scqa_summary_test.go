@@ -411,13 +411,13 @@ func TestSCQASummary_Expand_CellOverrideAccentBar(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Expand failed: %v", err)
 	}
-	if grid.Rows[0].Cells[0].AccentBar == nil {
-		t.Error("expected cell[0] (Situation label) to have an accent bar")
+	if !isOutlined(grid.Rows[0].Cells[0]) {
+		t.Error("expected cell[0] (Situation label) to be outlined")
 	}
-	if grid.Rows[3].Cells[1].AccentBar == nil {
-		t.Error("expected cell[7] (Answer content) to have an accent bar")
+	if !isOutlined(grid.Rows[3].Cells[1]) {
+		t.Error("expected cell[7] (Answer content) to be outlined")
 	}
-	if grid.Rows[0].Cells[1].AccentBar != nil {
+	if isOutlined(grid.Rows[0].Cells[1]) {
 		t.Error("cell[1] should not have an accent bar")
 	}
 }

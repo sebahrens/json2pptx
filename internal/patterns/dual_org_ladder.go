@@ -143,9 +143,6 @@ const (
 	// dualOrgHeadingFitFrac is the share of its estimated column a heading
 	// is measured in.
 	dualOrgHeadingFitFrac = 0.85
-	// dualOrgHighlightBarPt is the accent bar on the highlighted band's
-	// left edge.
-	dualOrgHighlightBarPt = 4.0
 	// dualOrgHeadingGapPt is the heading's distance from its rule.
 	dualOrgHeadingGapPt = 3.0
 	// The pairing arrow's frame inside its gutter cell (fractions).
@@ -360,7 +357,7 @@ func (d *dualOrgLadder) Expand(ctx ExpandContext, values, overrides any, cellOve
 			applyCellTextOverride(headerRow.Cells[0], cellOvr)
 			applyCellTextOverride(headerRow.Cells[1], cellOvr)
 			if cellOvr.AccentBar {
-				headerRow.Cells[0].AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: accentA, Width: 3}
+				markOutline(headerRow.Cells[0], accentA)
 			}
 		}
 	}
@@ -408,8 +405,8 @@ func (d *dualOrgLadder) Expand(ctx ExpandContext, values, overrides any, cellOve
 				applyCellTextOverride(cells[0], cellOvr)
 				applyCellTextOverride(cells[1], cellOvr)
 				if cellOvr.AccentBar {
-					cells[0].AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: accentA, Width: 3}
-					cells[1].AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: barBColor(accentA, accentB, usePeerToneForB), Width: 3}
+					markOutline(cells[0], accentA)
+					markOutline(cells[1], barBColor(accentA, accentB, usePeerToneForB))
 				}
 			}
 		}
@@ -470,7 +467,7 @@ func expandDualOrgBands(ctx ExpandContext, v *DualOrgLadderValues, ovr *DualOrgL
 		applyCellTextOverride(headingA, cellOvr)
 		applyCellTextOverride(headingB, cellOvr)
 		if cellOvr.AccentBar {
-			headingA.AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: accentA, Width: 3}
+			markOutline(headingA, accentA)
 		}
 	}
 	// Measured in a narrower column than the estimate, so a heading that
@@ -562,18 +559,16 @@ func dualOrgBandPair(ctx ExpandContext, row DualOrgLadderRow, band fillTone, acc
 		for i, c := range pair {
 			applyCellTextOverride(c, cellOvr)
 			if cellOvr.AccentBar {
-				c.AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: accents[i], Width: 3}
+				markOutline(c, accents[i])
 			}
 		}
 	}
 	if row.Highlight {
 		// The tint of a muted accent sits close to the neutral band, so the
-		// highlighted pair is also marked on its edge.
-		pair[0].Layers = []jsonschema.LayerInput{{
-			Name:  "highlight-edge",
-			Frame: jsonschema.LayerFrameInput{W: dualOrgHighlightBarPt / colW, H: 1},
-			Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: accentFillJSON(accents[0]), Line: noLine},
-		}}
+		// highlighted pair is also outlined.
+		for _, c := range pair {
+			markOutline(c, accents[0])
+		}
 	}
 	return pair
 }

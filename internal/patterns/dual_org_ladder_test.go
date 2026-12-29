@@ -326,12 +326,8 @@ func TestDualOrgLadder_Expand_AppliesCellOverride(t *testing.T) {
 		t.Fatalf("Expand failed: %v", err)
 	}
 	target := grid.Rows[2]
-	if target.Cells[0].AccentBar == nil {
-		t.Fatal("expected accent bar on row 2 left cell")
-	}
-	if target.Cells[1].AccentBar == nil {
-		t.Fatal("expected accent bar on row 2 right cell")
-	}
+	assertOutlined(t, target.Cells[0], "")
+	assertOutlined(t, target.Cells[1], "")
 }
 
 func TestDualOrgLadder_Schema_Valid(t *testing.T) {

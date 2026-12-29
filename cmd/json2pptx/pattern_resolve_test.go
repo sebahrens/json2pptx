@@ -486,9 +486,9 @@ func TestExpandPattern_CalloutCardGrid(t *testing.T) {
 	if calloutRow.Cells[0].ColSpan != 2 {
 		t.Errorf("callout cell ColSpan = %d, want 2", calloutRow.Cells[0].ColSpan)
 	}
-	bar, text := calloutBandCells(t, calloutRow)
-	if string(bar.Shape.Fill) != `"accent1"` || string(text.Shape.Fill) != `"none"` || string(text.Shape.Line) != `"none"` {
-		t.Errorf("callout band = bar %s / text fill %s line %s, want accent1 bar, no fill, no stroke", bar.Shape.Fill, text.Shape.Fill, text.Shape.Line)
+	text := calloutBandCell(t, calloutRow)
+	if string(text.Shape.Fill) != `"none"` || string(text.Shape.Line) != `"none"` {
+		t.Errorf("callout band = text fill %s line %s, want no fill, no stroke and no bar", text.Shape.Fill, text.Shape.Line)
 	}
 }
 
@@ -522,15 +522,10 @@ func TestExpandPattern_CalloutComparison2col(t *testing.T) {
 		t.Fatalf("expected 4 rows, got %d", len(grid.Rows))
 	}
 
-	// The accent colours the band's bar, not a filled strip ("bar" names the
-	// default look).
-	bar, _ := calloutBandCells(t, grid.Rows[3])
-	var fill string
-	if err := json.Unmarshal(bar.Shape.Fill, &fill); err != nil {
-		t.Fatalf("fill unmarshal: %v", err)
-	}
-	if fill != "accent3" {
-		t.Errorf("callout bar fill = %q, want %q", fill, "accent3")
+	// The default band ("bar") draws no bar and no fill; the accent paints
+	// only "strong".
+	if text := calloutBandCell(t, grid.Rows[3]); string(text.Shape.Fill) != `"none"` {
+		t.Errorf("callout fill = %s, want none", text.Shape.Fill)
 	}
 }
 
@@ -909,18 +904,18 @@ func TestComputeQualityScore_TrulyEmptyStillPenalized(t *testing.T) {
 	}
 }
 
-// calloutBandCells returns the bar and text cells of a takeaway callout row.
-func calloutBandCells(t *testing.T, row jsonschema.GridRowInput) (bar, text *jsonschema.GridCellInput) {
+// calloutBandCell returns the text cell of a takeaway callout row.
+func calloutBandCell(t *testing.T, row jsonschema.GridRowInput) *jsonschema.GridCellInput {
 	t.Helper()
 	if len(row.Cells) != 1 || row.Cells[0] == nil || row.Cells[0].Grid == nil {
 		t.Fatalf("callout row should hold one takeaway sub-grid, got %+v", row)
 	}
 	rows := row.Cells[0].Grid.Rows
 	band := rows[len(rows)-1]
-	if len(band.Cells) != 2 || band.Cells[0].Shape == nil || band.Cells[1].Shape == nil {
-		t.Fatalf("takeaway band should be [bar, text], got %+v", band)
+	if len(band.Cells) != 1 || band.Cells[0].Shape == nil {
+		t.Fatalf("takeaway band should be one text cell, got %+v", band)
 	}
-	return band.Cells[0], band.Cells[1]
+	return band.Cells[0]
 }
 
 func TestCalloutTakeawaySpec_Emphasis(t *testing.T) {

@@ -474,7 +474,7 @@ func hbcRowCalloutCell(callout string, calloutSize float64, accent string, cellO
 	cell := buildHorizontalBarCalloutCell(callout, calloutSize)
 	applyCellTextOverride(cell, textOvr)
 	if strings.TrimSpace(callout) != "" && hbcAccentBarEnabled(cellOverride) {
-		cell.AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: 2}
+		cell.Shape.Fill, cell.Shape.Line = neutralFillJSON(NeutralTint4), noLine
 	}
 	return cell
 }
@@ -608,10 +608,10 @@ func hbcSparseNoteCell(bars []HorizontalBarCalloutsBar, calloutSize float64, acc
 		RowSpan: rows,
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "rect",
-			Fill:     json.RawMessage(`{"color": "lt1", "alpha": 0}`),
+			Fill:     neutralFillJSON(NeutralTint4),
+			Line:     noLine,
 			Text:     labelText(pptx.ConvertMarkdownEmphasis(strings.Join(paras, "\n")), calloutSize, false, "dk1", "l"),
 		},
-		AccentBar: &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: 2},
 	}
 }
 

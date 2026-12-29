@@ -380,13 +380,7 @@ func TestComparison2col(t *testing.T) {
 			t.Fatalf("Expand: %v", err)
 		}
 		// Cell 0 (left) should have accent bar
-		ab := grid.Rows[0].Cells[0].AccentBar
-		if ab == nil {
-			t.Fatal("cell[0] should have accent bar")
-		}
-		if ab.Color != "accent1" {
-			t.Errorf("accent bar color = %q, want %q", ab.Color, "accent1")
-		}
+		assertOutlined(t, grid.Rows[0].Cells[0], "accent1")
 		// Cell 1 (right) should not
 		if grid.Rows[0].Cells[1].AccentBar != nil {
 			t.Error("cell[1] should not have accent bar")
@@ -552,8 +546,8 @@ func TestComparison2colConnectors(t *testing.T) {
 		if mid.Shape == nil || mid.Shape.Geometry != "ellipse" || mid.Shape.Icon == nil || mid.Fit != "contain" || mid.MaxHeight <= 0 {
 			t.Errorf("body row %d gutter cell is not a centred badge: %+v", i, mid)
 		}
-		if row.Cells[0].AccentBar == nil || row.Cells[0].AccentBar.Position != "left" {
-			t.Errorf("body row %d left cell lacks a left accent stripe", i)
+		if row.Cells[0].AccentBar != nil {
+			t.Errorf("body row %d left cell draws an edge strip", i)
 		}
 		if got := string(row.Cells[2].Shape.Fill); !strings.Contains(got, "lumMod") {
 			t.Errorf("body row %d right fill = %s, want accent tint", i, got)

@@ -457,7 +457,7 @@ func (p *processGrid2Row) expandLanes(ctx ExpandContext, vals *ProcessGrid2RowVa
 				Adjustments: map[string]int64{"adj": fit.adj(fit.labelWPt, rowPt)},
 			},
 		}
-		applyCellOverride(cells[0], cellOverrides, cellIdx, baseAccent, "left", 4)
+		applyCellOverride(cells[0], cellOverrides, cellIdx, baseAccent)
 		cellIdx++
 		for i, phase := range phases {
 			cells[1+i] = &jsonschema.GridCellInput{
@@ -471,7 +471,7 @@ func (p *processGrid2Row) expandLanes(ctx ExpandContext, vals *ProcessGrid2RowVa
 					Adjustments: map[string]int64{"adj": fit.adj(fit.phaseWPt+fit.notchPt, rowPt)},
 				},
 			}
-			applyCellOverride(cells[1+i], cellOverrides, cellIdx, baseAccent, "left", 4)
+			applyCellOverride(cells[1+i], cellOverrides, cellIdx, baseAccent)
 			cellIdx++
 		}
 		return jsonschema.GridRowInput{MinHeight: rowPt, MaxHeight: rowPt, Cells: cells}
@@ -497,7 +497,7 @@ func (p *processGrid2Row) expandLanes(ctx ExpandContext, vals *ProcessGrid2RowVa
 				Fill:     noFill,
 				Text:     text(item),
 			}}
-			applyCellOverride(cell, cellOverrides, cellIdx, baseAccent, "left", 4)
+			applyCellOverride(cell, cellOverrides, cellIdx, baseAccent)
 			cellIdx++
 			cells = append(cells, cell)
 		}

@@ -354,17 +354,11 @@ func TestKpi3up(t *testing.T) {
 			t.Fatalf("Expand: %v", err)
 		}
 		// Cell 0 should have no accent bar
-		if grid.Rows[0].Cells[0].AccentBar != nil {
+		if isOutlined(grid.Rows[0].Cells[0]) {
 			t.Error("cell[0] should not have accent bar")
 		}
 		// Cell 1 should have accent bar
-		ab := grid.Rows[0].Cells[1].AccentBar
-		if ab == nil {
-			t.Fatal("cell[1] should have accent bar")
-		}
-		if ab.Color != "accent1" {
-			t.Errorf("accent bar color = %q, want %q", ab.Color, "accent1")
-		}
+		assertOutlined(t, grid.Rows[0].Cells[1], "accent1")
 	})
 
 	// Acceptance-criteria test: accent_bar=true + emphasis=bold on cell 1
@@ -383,13 +377,7 @@ func TestKpi3up(t *testing.T) {
 		}
 
 		// Cell 1 should have accent bar
-		ab := grid.Rows[0].Cells[1].AccentBar
-		if ab == nil {
-			t.Fatal("cell[1] should have accent bar")
-		}
-		if ab.Color != "accent1" {
-			t.Errorf("accent bar color = %q, want %q", ab.Color, "accent1")
-		}
+		assertOutlined(t, grid.Rows[0].Cells[1], "accent1")
 
 		// Cell 1 text should have bold on all paragraphs
 		cell1Text := grid.Rows[0].Cells[1].Shape.Text

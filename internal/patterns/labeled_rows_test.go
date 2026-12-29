@@ -211,8 +211,8 @@ func TestLabeledRows_ExpandTinted(t *testing.T) {
 		if cell.Shape.Geometry != "rect" || len(cell.Shape.Adjustments) != 0 {
 			t.Errorf("row %d label = %q %v, want a plain rect block", i, cell.Shape.Geometry, cell.Shape.Adjustments)
 		}
-		if cell.AccentBar == nil || cell.AccentBar.Position != "top" || cell.AccentBar.Color != "accent1" {
-			t.Errorf("row %d accent bar = %+v, want a top accent1 rule", i, cell.AccentBar)
+		if cell.AccentBar != nil {
+			t.Errorf("row %d draws an edge strip: %+v", i, cell.AccentBar)
 		}
 		txt := cellText(t, cell.Shape.Text)
 		if txt.Paragraphs[0].Color != "accent1" || !txt.Paragraphs[0].Bold {
@@ -284,8 +284,8 @@ func TestLabeledRows_TextStyleAndOverrides(t *testing.T) {
 		if body := cellText(t, r.Cells[1].Shape.Text).Paragraphs[0]; body.Size != 16 {
 			t.Errorf("body_size not applied: %v", body.Size)
 		}
-		if (r.Cells[1].AccentBar != nil) != (i == 1) {
-			t.Errorf("row %d accent bar = %v", i, r.Cells[1].AccentBar)
+		if isOutlined(r.Cells[1]) != (i == 1) || r.Cells[1].AccentBar != nil {
+			t.Errorf("row %d outline = %q", i, outlineColor(r.Cells[1]))
 		}
 	}
 }

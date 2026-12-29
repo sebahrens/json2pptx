@@ -423,7 +423,6 @@ func (l *labeledRows) Expand(ctx ExpandContext, values, overrides any, cellOverr
 					Line:     noFill,
 					Text:     labeledRowsLabelText(r, lay, ink, subInkOnLight),
 				},
-				AccentBar: &jsonschema.AccentBarInput{Position: "top", Color: accent, Width: peerRuleWidthPt},
 			}
 		} else if lay.filled {
 			// Ink by measured contrast at the block's smallest text: lt1 when
@@ -471,7 +470,7 @@ func (l *labeledRows) Expand(ctx ExpandContext, values, overrides any, cellOverr
 			Text:     labeledRowsBodyText(r, lay.bodySize),
 		}}
 		if co != nil && co.AccentBar {
-			bodyCell.AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: 4}
+			markOutline(bodyCell, accent)
 		}
 		rows = append(rows, jsonschema.GridRowInput{MinHeight: lay.rowPt[i], MaxHeight: lay.rowPt[i], Cells: []*jsonschema.GridCellInput{labelCell, bodyCell}})
 	}

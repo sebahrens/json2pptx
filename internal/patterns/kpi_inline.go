@@ -275,7 +275,6 @@ func (k *kpiInline) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 					Line:     noLine,
 					Text:     recolorTextInk(text.json(), "lt1", "dk1"),
 				},
-				AccentBar: &jsonschema.AccentBarInput{Position: "top", Color: accent, Width: peerRuleWidthPt},
 			}
 		}
 		shape := gc.Shape
@@ -295,11 +294,7 @@ func (k *kpiInline) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 				continue
 			}
 			if cellOvr.AccentBar {
-				gc.AccentBar = &jsonschema.AccentBarInput{
-					Position: "left",
-					Color:    accent,
-					Width:    4,
-				}
+				markOutline(gc, accent)
 			}
 			shape.Text = applyCellTextOverrideToText(shape.Text, cellOvr)
 		}

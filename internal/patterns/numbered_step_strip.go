@@ -515,7 +515,7 @@ func (n *numberedStepStrip) expandChevron(ctx ExpandContext, vals *NumberedStepS
 				Adjustments: map[string]int64{"adj": fit.adj},
 			},
 		}
-		applyCellOverride(cell, cellOverrides, i, baseAccent, "left", 4)
+		applyCellOverride(cell, cellOverrides, i, baseAccent)
 		chevronCells[i] = cell
 
 		body := strings.TrimSpace(step.Body)
@@ -1139,7 +1139,7 @@ func (n *numberedStepStrip) stackedBoxRows(ctx ExpandContext, vals *NumberedStep
 				pptx.ConvertMarkdownEmphasis(step.Label), labelSize,
 				pptx.ConvertMarkdownEmphasis(strings.TrimSpace(step.Body)), bodySize, ink)
 		}
-		applyCellOverride(bodyCell, cellOverrides, i, baseAccent, "left", 4)
+		applyCellOverride(bodyCell, cellOverrides, i, baseAccent)
 
 		cells := []*jsonschema.GridCellInput{numberCell}
 		if withIcons {
@@ -1639,7 +1639,7 @@ func (n *numberedStepStrip) tocRows(ctx ExpandContext, vals *NumberedStepStripVa
 					pptx.ConvertMarkdownEmphasis(strings.TrimSpace(step.Body)), bodySize),
 			},
 		}
-		applyCellOverride(titleCell, cellOverrides, i, baseAccent, "left", 4)
+		applyCellOverride(titleCell, cellOverrides, i, baseAccent)
 
 		cells := []*jsonschema.GridCellInput{numberCell}
 		if withIcons {

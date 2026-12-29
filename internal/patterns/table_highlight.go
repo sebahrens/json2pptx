@@ -74,10 +74,8 @@ const (
 	// hairline between option rows.
 	thHeaderRulePt = 1.0
 	thRowRulePt    = 0.5
-	// thHighlightBarPt is the accent bar on the highlighted row's left edge.
-	thHighlightBarPt = 3.0
-	thMinRowPt       = 38.0
-	thMinHeaderPt    = 24.0
+	thMinRowPt     = 38.0
+	thMinHeaderPt  = 24.0
 	// thLegendPt is the height reserved per legend row. It must be generous:
 	// the table's rows are scaled down proportionally when they over-fill, and
 	// at 32pt the legend cell resolved to ~18pt, leaving a 10pt nested row that
@@ -1273,8 +1271,9 @@ func (l *thLayout) optionCells(i int, cellOverrides map[int]any) []*jsonschema.G
 	co, hasCO := cellOverrides[i].(*CellOverride)
 	// Index i is option row i; its name cell is the primary text (D15 text keys).
 	applyCellTextOverride(nameCell, co)
-	if l.hlRows[i] || (hasCO && co.AccentBar) {
-		nameCell.AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: l.accent, Width: thHighlightBarPt}
+	// A highlighted row is told apart by its tint.
+	if hasCO && co.AccentBar {
+		markOutline(nameCell, l.accent)
 	}
 	cells := []*jsonschema.GridCellInput{nameCell}
 	for j := range l.v.Criteria {

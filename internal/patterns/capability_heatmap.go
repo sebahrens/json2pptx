@@ -600,7 +600,7 @@ func (p *capabilityHeatmap) Expand(ctx ExpandContext, values, overrides any, cel
 		}
 		shape.Text = text.json()
 		headerCells[i] = &jsonschema.GridCellInput{Shape: shape}
-		applyCellOverride(headerCells[i], cellOverrides, i, accent, "left", 4)
+		applyCellOverride(headerCells[i], cellOverrides, i, accent)
 	}
 
 	rows := []jsonschema.GridRowInput{{MinHeight: l.headerHPt, MaxHeight: l.headerHPt, Cells: headerCells}}
@@ -633,7 +633,7 @@ func (p *capabilityHeatmap) Expand(ctx ExpandContext, values, overrides any, cel
 				Line:     chmTierLine(tier),
 				Text:     text.json(),
 			}}
-			applyCellOverride(cells[i], cellOverrides, colStart[i]+r, accent, "left", 4)
+			applyCellOverride(cells[i], cellOverrides, colStart[i]+r, accent)
 		}
 		rows = append(rows, jsonschema.GridRowInput{MinHeight: l.cellRowHPt, MaxHeight: l.cellRowHPt, Cells: cells})
 	}

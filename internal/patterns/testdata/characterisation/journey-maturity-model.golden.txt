@@ -220,11 +220,11 @@ overrides.style/array-3	decode: json: cannot unmarshal array into Go struct fiel
 overrides.style/enum-staircase	validate=ok expand=grid 0e71103f6ce0a8d2 warnings=[]
 overrides.style/enum-columns	validate=ok expand=grid 87366e1e64af047c warnings=[]
 overrides.style/enum-flat	validate=ok expand=grid 55b5c41020c6ef3b warnings=[]
-cell-expand.all[0]	validate=ok expand=grid 10fe5aada5a73a0a warnings=[]
-cell-expand.all[1]	validate=ok expand=grid eb21db7c9bd99cb4 warnings=[]
-cell-expand.all[2]	validate=ok expand=grid a9b2a70a05c43421 warnings=[]
-cell-expand.all[3]	validate=ok expand=grid e860ee65fde1f39f warnings=[]
-cell-expand.all[4]	validate=ok expand=grid 2f84ea8189e6e26c warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 27b76d117d75cc5c warnings=[]
+cell-expand.all[1]	validate=ok expand=grid ee58f03bda8afd10 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 758c801ae2b3f85f warnings=[]
+cell-expand.all[3]	validate=ok expand=grid 5c2bff8eb21953fd warnings=[]
+cell-expand.all[4]	validate=ok expand=grid a1914a4efb718925 warnings=[]
 cell-expand.all[5]	validate=VE {"pattern":"journey-maturity-model","path":"cell_overrides[5]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 5 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.all[6]	validate=VE {"pattern":"journey-maturity-model","path":"cell_overrides[6]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 6 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
 cell-expand.all[7]	validate=VE {"pattern":"journey-maturity-model","path":"cell_overrides[7]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 7 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false
@@ -234,11 +234,11 @@ cell-expand.all[10]	validate=VE {"pattern":"journey-maturity-model","path":"cell
 cell-expand.all[11]	validate=VE {"pattern":"journey-maturity-model","path":"cell_overrides[11]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 11 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"journey-maturity-model","path":"cell_overrides[12]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 12 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"journey-maturity-model","path":"cell_overrides[13]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 13 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid 297a087a845380ea warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid 9b6dce6bf8103298 warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 96336e971cb68287 warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid 4a3a46ee66d542ef warnings=[]
-cell-expand.bar[4]	validate=ok expand=grid 8afff9b8425e0517 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid d4e61a7d004561ac warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 0e8ace350a2194d1 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid 05178ef98022ac33 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 0bb13a571f60a4ca warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid 0febbf806e53a3f0 warnings=[]
 cell-expand.bar[5]	validate=VE {"pattern":"journey-maturity-model","path":"cell_overrides[5]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 5 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.bar[6]	validate=VE {"pattern":"journey-maturity-model","path":"cell_overrides[6]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 6 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
 cell-expand.bar[7]	validate=VE {"pattern":"journey-maturity-model","path":"cell_overrides[7]","code":"out_of_range","message":"journey-maturity-model: cell_overrides key 7 out of range [0,4]","fix":{"kind":"replace_value","params":{"max":4,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false

@@ -27,8 +27,6 @@ const (
 	cardGridPanelMinFill = 0.5
 	// cardGridPanelPadPt is the text padding inside a panel.
 	cardGridPanelPadPt = 18.0
-	// cardGridPanelBarPt is the accent bar on a panel's left edge.
-	cardGridPanelBarPt = 4.0
 )
 
 // expandOpenPanels sets a sparse single row of short cards (the open grid
@@ -64,10 +62,10 @@ func (c *cardGrid) expandOpenPanels(ctx ExpandContext, vals *CardGridValues, ovr
 			textPara{Content: pptx.ConvertMarkdownEmphasis(cell.Body), Size: at[1], Color: "dk1", Align: "l"})
 		text = withTextInsetSides(withTextInsetSides(text, cardGridPanelPadPt, "inset_top", "inset_bottom"), cardGridPanelPadPt, "inset_left")
 		gc := &jsonschema.GridCellInput{
-			Shape:     &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: neutralFillJSON(NeutralTint4), Line: noLine, Text: text},
-			AccentBar: &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: cardGridPanelBarPt},
+			Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: neutralFillJSON(NeutralTint4), Line: noLine, Text: text},
 		}
-		applyCellOverride(gc, cellOverrides, i, accent, "top", 4)
+		accentHeading(ctx, gc, accent)
+		applyCellOverride(gc, cellOverrides, i, accent)
 		cells[i] = gc
 		// Never under the written fit: a panel whose text does not fit its
 		// height would be stored with an autofit shrink.

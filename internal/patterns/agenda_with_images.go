@@ -348,7 +348,7 @@ func (a *agendaWithImages) Expand(ctx ExpandContext, values, overrides any, cell
 		}
 
 		// Apply per-cell override (text keys and accent bar on the title cell).
-		applyCellOverride(titleCell, cellOverrides, i, accent, "left", 4)
+		applyCellOverride(titleCell, cellOverrides, i, accent)
 
 		cells := []*jsonschema.GridCellInput{numberCell, titleCell}
 

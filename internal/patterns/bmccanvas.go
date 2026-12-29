@@ -349,7 +349,7 @@ func (b *bmcCanvas) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 		if rowSpan > 1 {
 			gc.RowSpan = rowSpan
 		}
-		applyCellOverride(gc, cellOverrides, idx, accent, "top", 4)
+		applyCellOverride(gc, cellOverrides, idx, accent)
 		return gc
 	}
 

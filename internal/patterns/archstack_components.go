@@ -324,7 +324,7 @@ func (a *archStack) expandComponents(ctx ExpandContext, vals *ArchStackValues, o
 			Adjustments: map[string]int64{"adj": pointAdj(pentagonTabPointPt, lay.labelW, tierH-2*archStackSubGridInsetPt)},
 			Text:        archStackTabText(pptx.ConvertMarkdownEmphasis(tier.Label), lay.headerSize, tabInk),
 		}})
-		applyCellOverride(tab, cellOverrides, i, accent, "left", 4)
+		applyCellOverride(tab, cellOverrides, i, accent)
 
 		sub := &jsonschema.ShapeGridInput{Columns: json.RawMessage("1"), Gap: ctx.Gap(archStackBlockGapPt)}
 		switch {

@@ -639,7 +639,7 @@ func (c *cardGrid) tileGrid(ctx ExpandContext, vals *CardGridValues, ovr *CardGr
 			gc := c.expandCell(ctx, cell, cellIdx, style, accent, headerSize, bodySize, ovr)
 
 			// Apply cell overrides
-			applyCellOverride(gc, cellOverrides, cellIdx, accent, "top", 4)
+			applyCellOverride(gc, cellOverrides, cellIdx, accent)
 			if gc.Shape != nil {
 				gc.Shape.Text = markSparseSteps(gc.Shape.Text)
 			}
@@ -900,18 +900,15 @@ func (c *cardGrid) expandFilled(cell CardGridCell, accent string, headerSize, bo
 	}
 }
 
-// expandAccentStripe: light card with a left-edge accent bar.
+// expandAccentStripe: light card with a whole accent outline. The style name
+// predates the outline (go-slide-creator-cpqzp).
 func (c *cardGrid) expandAccentStripe(cell CardGridCell, accent string, headerSize, bodySize float64) *jsonschema.GridCellInput {
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "roundRect",
 			Fill:     neutralFillJSON(NeutralTint4), // no white card on white paper
 			Text:     buildCardGridDarkTextContent(cell.Header, headerSize, cell.Body, bodySize, accent),
-		},
-		AccentBar: &jsonschema.AccentBarInput{
-			Position: "left",
-			Color:    accent,
-			Width:    4,
+			Line:     json.RawMessage(fmt.Sprintf(`{"color":%q,"width":%g}`, accent, markOutlinePt)),
 		},
 	}
 }
@@ -929,20 +926,15 @@ func (c *cardGrid) expandNumberedBadge(cell CardGridCell, idx int, accent string
 }
 
 // expandIconCard: bundled SVG icon badge above header text on a light card with
-// a top accent bar. The icon overlay itself is attached by expandCell when
+// the header in the accent. The icon overlay itself is attached by expandCell when
 // cell.Icon resolves to a bundled icon; when no icon is supplied the card
-// renders gracefully as header+body with the accent bar still visible.
+// renders gracefully as header+body.
 func (c *cardGrid) expandIconCard(cell CardGridCell, accent string, headerSize, bodySize float64) *jsonschema.GridCellInput {
 	return &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
 			Geometry: "roundRect",
 			Fill:     neutralFillJSON(NeutralTint4), // no white card on white paper
 			Text:     buildCardGridDarkTextContent(cell.Header, headerSize, cell.Body, bodySize, accent),
-		},
-		AccentBar: &jsonschema.AccentBarInput{
-			Position: "top",
-			Color:    accent,
-			Width:    3,
 		},
 	}
 }

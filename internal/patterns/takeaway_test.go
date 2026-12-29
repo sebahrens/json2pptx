@@ -15,18 +15,12 @@ import (
 // top-anchored and inset 12pt from the bar.
 func assertTakeawayBand(t *testing.T, band jsonschema.GridRowInput, wantText string) {
 	t.Helper()
-	if len(band.Cells) != 2 {
-		t.Fatalf("takeaway band cells = %d, want 2 (bar, text)", len(band.Cells))
+	if len(band.Cells) != 1 {
+		t.Fatalf("takeaway band cells = %d, want the text alone (no accent bar)", len(band.Cells))
 	}
-	bar, text := band.Cells[0], band.Cells[1]
-	if bar.Shape == nil || bar.Shape.Text != nil || string(bar.Shape.Line) != `"none"` {
-		t.Errorf("bar cell = %+v, want a textless, unstroked rect", bar.Shape)
-	}
-	if !strings.HasPrefix(string(bar.Shape.Fill), `"accent`) {
-		t.Errorf("bar fill = %s, want an accent", bar.Shape.Fill)
-	}
-	if text.Shape == nil || string(text.Shape.Fill) != `"none"` || string(text.Shape.Line) != `"none"` {
-		t.Fatalf("text cell = %+v, want no fill and no stroke", text.Shape)
+	text := band.Cells[0]
+	if text.Shape == nil || string(text.Shape.Fill) != `"none"` || string(text.Shape.Line) != `"none"` || text.AccentBar != nil {
+		t.Fatalf("text cell = %+v, want no fill, no stroke and no bar", text.Shape)
 	}
 	var txt textBox
 	if err := json.Unmarshal(text.Shape.Text, &txt); err != nil {
@@ -39,8 +33,8 @@ func assertTakeawayBand(t *testing.T, band jsonschema.GridRowInput, wantText str
 	if txt.VerticalAlign != "t" {
 		t.Errorf("vertical_align = %q, want top-anchored", txt.VerticalAlign)
 	}
-	if txt.InsetLeft == nil || *txt.InsetLeft != TakeawayTextInsetPt {
-		t.Errorf("inset_left = %v, want %v", txt.InsetLeft, TakeawayTextInsetPt)
+	if txt.InsetLeft == nil || *txt.InsetLeft != 0 {
+		t.Errorf("inset_left = %v, want 0 (flush with the column)", txt.InsetLeft)
 	}
 }
 
@@ -139,24 +133,17 @@ func TestTakeawayRow_Bar(t *testing.T) {
 	if want := TakeawayRowHeightPt(ctx, spec, 800, 8); !row.AutoHeight || row.MinHeight != want || row.MaxHeight != 0 {
 		t.Errorf("row = auto %v min %v max %v, want an auto row floored at %v (a max would switch the host grid to content-sized rows)", row.AutoHeight, row.MinHeight, row.MaxHeight, want)
 	}
-	var cols []float64
-	if err := json.Unmarshal(sub.Columns, &cols); err != nil {
-		t.Fatal(err)
-	}
-	if barPt := cols[0] / 100 * (800 - 2*SubGridInsetPt); barPt < 2.99 || barPt > 3.01 {
-		t.Errorf("bar width = %.2fpt, want 3pt", barPt)
-	}
 }
 
 func TestTakeawayRow_Emphasis(t *testing.T) {
 	ctx := themeCtx()
 	subtle := TakeawayGrid(ctx, TakeawaySpec{Text: "x", Emphasis: TakeawayEmphasisSubtle}, 800, 0, 30)
-	fill := string(subtle.Rows[0].Cells[1].Shape.Fill)
+	fill := string(subtle.Rows[0].Cells[0].Shape.Fill)
 	if !strings.Contains(fill, `"dk1"`) || !strings.Contains(fill, `"alpha":5`) {
 		t.Errorf("subtle fill = %s, want a 5%% dk1 tint", fill)
 	}
 	strong := TakeawayGrid(ctx, TakeawaySpec{Text: "x", Emphasis: TakeawayEmphasisStrong}, 800, 0, 30)
-	cell := strong.Rows[0].Cells[1].Shape
+	cell := strong.Rows[0].Cells[0].Shape
 	if string(cell.Fill) != `"accent1"` || string(cell.Line) != `"none"` {
 		t.Errorf("strong band = fill %s line %s, want solid accent1, no stroke", cell.Fill, cell.Line)
 	}

@@ -900,7 +900,7 @@ func buildComparison2colRows(ctx ExpandContext, vals *Comparison2colValues, ovr 
 				Text:     leftText,
 			},
 		}
-		applyCellOverride(leftCell, cellOverrides, cellIdx, baseAccent, "left", 4)
+		applyCellOverride(leftCell, cellOverrides, cellIdx, baseAccent)
 		cellIdx++
 
 		rightCell := &jsonschema.GridCellInput{
@@ -912,14 +912,13 @@ func buildComparison2colRows(ctx ExpandContext, vals *Comparison2colValues, ovr 
 			},
 		}
 		if ovr.Connectors && !open {
-			leftCell.AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: baseAccent, Width: 4}
 			rightCell.Shape.Fill = rightTintJSON
 			rightCell.Shape.Line = nil
 		}
 		if open {
 			openComparisonEmphasis(leftCell, rightCell, row, ovr.HighlightColumn, bodySize, rightTintJSON, strongestReadableInk(ctx, rightTint, "dk1"))
 		}
-		applyCellOverride(rightCell, cellOverrides, cellIdx, baseAccent, "left", 4)
+		applyCellOverride(rightCell, cellOverrides, cellIdx, baseAccent)
 		cellIdx++
 
 		if !ovr.Connectors {
@@ -971,8 +970,8 @@ func comparison2colHeaderRow(ctx ExpandContext, vals *Comparison2colValues, ovr 
 		openComparisonHeader(ctx, leftCell, vals.HeaderLeft, headerSize, leftAccent, ovr.HighlightColumn == "left")
 		openComparisonHeader(ctx, rightCell, vals.HeaderRight, headerSize, rightAccent, ovr.HighlightColumn == "right")
 	}
-	applyCellOverride(leftCell, cellOverrides, 0, leftAccent, "left", 4)
-	applyCellOverride(rightCell, cellOverrides, 1, rightAccent, "left", 4)
+	applyCellOverride(leftCell, cellOverrides, 0, leftAccent)
+	applyCellOverride(rightCell, cellOverrides, 1, rightAccent)
 
 	headerCells := []*jsonschema.GridCellInput{leftCell, rightCell}
 	if ovr.Connectors {

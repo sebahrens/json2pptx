@@ -136,9 +136,7 @@ func TestFrameworkGrid_ExpandStructure(t *testing.T) {
 		t.Errorf("card should carry an accent title on the neutral 4%% surface: fill=%s text=%s", card.Fill, card.Text)
 	}
 	// Cell override index 4 is row 1's label (row 0 = label + 3 cards).
-	if grid.Rows[1].Cells[0].AccentBar == nil {
-		t.Error("cell override 4 should put an accent bar on the second row label")
-	}
+	assertOutlined(t, grid.Rows[1].Cells[0], "")
 	for i, r := range grid.Rows {
 		if r.MaxHeight <= 0 || r.MaxHeight != grid.Rows[0].MaxHeight {
 			t.Errorf("row %d height %.0f: rows should share one content-sized height", i, r.MaxHeight)

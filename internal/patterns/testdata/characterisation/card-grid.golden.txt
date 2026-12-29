@@ -42,8 +42,8 @@ values.cells/empty-array	validate=VE {"pattern":"card-grid","path":"cells","code
 values.cells/empty-object	decode: json: cannot unmarshal object into Go struct field CardGridValues.cells of type []patterns.CardGridCell
 values.cells/bogus-enum	decode: json: cannot unmarshal string into Go struct field CardGridValues.cells of type []patterns.CardGridCell
 values.cells/repeat-1	validate=ok expand=grid f3bd8e76a47be895 warnings=[]
-values.cells/repeat-2	validate=ok expand=grid 2009f6e30cad1cd2 warnings=[]
-values.cells/repeat-3	validate=ok expand=grid 04bea33984cb2cfa warnings=[]
+values.cells/repeat-2	validate=ok expand=grid 9231fbfe7410a478 warnings=[]
+values.cells/repeat-3	validate=ok expand=grid 68c000f2fe9d376e warnings=[]
 values.cells/repeat-5	validate=ok expand=grid e5f0e5812dfb0c0b warnings=[]
 values.cells/repeat-7	validate=VE {"pattern":"card-grid","path":"cells","code":"count_mismatch","message":"card-grid: cells holds 7 cards but the grid has room for 6 (columns=3 × rows=2; raise columns or rows, or omit both and the grid is arranged from the card count)","fix":{"kind":"resize_list","params":{"count":6,"path":"cells"}}} src="" authored=false
 values.cells/repeat-9	validate=VE {"pattern":"card-grid","path":"cells","code":"count_mismatch","message":"card-grid: cells holds 9 cards but the grid has room for 6 (columns=3 × rows=2; raise columns or rows, or omit both and the grid is arranged from the card count)","fix":{"kind":"resize_list","params":{"count":6,"path":"cells"}}} src="" authored=false
@@ -317,9 +317,9 @@ overrides.style/empty-object	decode: json: cannot unmarshal object into Go struc
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.style of type string
 overrides.style/enum-open	validate=ok expand=grid c16e237890dafd28 warnings=[]
 overrides.style/enum-filled	validate=ok expand=grid e61d84753a28a6f0 warnings=[]
-overrides.style/enum-accent-stripe	validate=ok expand=grid d66b28d1d980dc4e warnings=[]
+overrides.style/enum-accent-stripe	validate=ok expand=grid 34e4f032e72f1c4b warnings=[]
 overrides.style/enum-numbered-badge	validate=ok expand=grid 61e8b7c188a37f11 warnings=[]
-overrides.style/enum-icon-card	validate=ok expand=grid 6ee7ba9042872e50 warnings=[]
+overrides.style/enum-icon-card	validate=ok expand=grid d8647be893908b29 warnings=[]
 overrides.style/enum-tinted	validate=ok expand=grid 514342710a63a4b9 warnings=[]
 overrides.style/enum-soft-card	validate=ok expand=grid 281a3d96523673ec warnings=[]
 cell-expand.all[0]	validate=ok expand=grid 585dc994f223a6d0 warnings=[]

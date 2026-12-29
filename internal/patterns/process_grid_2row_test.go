@@ -239,7 +239,7 @@ func TestProcessGrid2Row_Lanes_HeadersAndOutcomes(t *testing.T) {
 	if !strings.Contains(string(grid.Rows[0].Cells[1].Shape.Text), "Segment") || !strings.Contains(string(grid.Rows[3].Cells[4].Shape.Text), "-3% attrition") {
 		t.Error("header / outcome text missing")
 	}
-	if grid.Rows[1].Cells[0].AccentBar == nil {
+	if !isOutlined(grid.Rows[1].Cells[0]) {
 		t.Error("cell_overrides[0] must still land on row1_label")
 	}
 	assertPatternGolden(t, grid, "testdata/process-grid-2row/lanes.golden.json")
@@ -258,8 +258,8 @@ func TestProcessGrid2Row_Expand_TintedStyle(t *testing.T) {
 			if strings.Contains(string(cell.Shape.Fill), "accent") {
 				t.Errorf("row %d phase %d: want a neutral tint, got %s", r+1, i, cell.Shape.Fill)
 			}
-			if cell.AccentBar == nil || cell.AccentBar.Color != "accent1" || cell.AccentBar.Position != "top" {
-				t.Errorf("row %d phase %d: want a top accent1 rule, got %+v", r+1, i, cell.AccentBar)
+			if cell.AccentBar != nil {
+				t.Errorf("row %d phase %d draws an edge strip: %+v", r+1, i, cell.AccentBar)
 			}
 		}
 	}
@@ -354,9 +354,7 @@ func TestProcessGrid2Row_Expand_CellOverrideAccentBar(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Expand failed: %v", err)
 	}
-	if grid.Rows[0].Cells[1].AccentBar == nil {
-		t.Error("expected accent bar on cell 1 (row 1 phase 0)")
-	}
+	assertOutlined(t, grid.Rows[0].Cells[1], "")
 }
 
 func TestProcessGrid2Row_Taxonomy(t *testing.T) {
@@ -448,7 +446,7 @@ func TestProcessGrid2Row_HeadersAndOutcomes_Expand(t *testing.T) {
 		}
 	}
 	// Track indices are unchanged: override 0 still targets the row-1 label.
-	if grid.Rows[1].Cells[0].AccentBar == nil {
+	if !isOutlined(grid.Rows[1].Cells[0]) {
 		t.Error("cell_overrides[0] must still land on row1_label")
 	}
 	// Tracks keep flexing over the remaining height.

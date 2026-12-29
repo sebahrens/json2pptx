@@ -631,7 +631,7 @@ func (g timelineScaledLayout) laneElements(cols *timelineScaledCols, l timelineS
 				text = anchorText(text, "b")
 			}
 			cell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: text}}
-			applyCellOverride(cell, g.cellOverrides, i, g.accent, "top", 4)
+			applyCellOverride(cell, g.cellOverrides, i, g.accent)
 			els = append(els, timelineScaledElement{cols.at(cols.box[i].from), cols.at(cols.box[i].to), cell})
 		case b.above == l.above && b.level > l.level:
 			els = append(els, timelineScaledElement{cols.at(cols.stem[i].from), cols.at(cols.stem[i].to), &jsonschema.GridCellInput{

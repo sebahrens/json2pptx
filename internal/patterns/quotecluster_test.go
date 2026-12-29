@@ -302,12 +302,7 @@ func TestQuoteCluster_Expand_AppliesCellOverride(t *testing.T) {
 		t.Fatalf("Expand: %v", err)
 	}
 	cell := grid.Rows[0].Cells[1]
-	if cell.AccentBar == nil {
-		t.Fatal("expected accent bar on quote index 1")
-	}
-	if cell.AccentBar.Position != "left" {
-		t.Errorf("accent bar position = %q, want %q", cell.AccentBar.Position, "left")
-	}
+	assertOutlined(t, cell, "")
 }
 
 func TestQuoteCluster_Schema_Valid(t *testing.T) {

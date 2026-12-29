@@ -339,7 +339,7 @@ func (th *timelineHorizontal) ganttLayout(ctx ExpandContext, stops []TimelineSto
 			}
 		}
 
-		applyCellOverride(barCell, cellOverrides, i, accent, "left", 4)
+		applyCellOverride(barCell, cellOverrides, i, accent)
 
 		lay.stopRow[i] = len(lay.rows)
 		lay.rows = append(lay.rows, jsonschema.GridRowInput{Cells: cells, MaxHeight: barMaxPt})
