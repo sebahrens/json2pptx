@@ -406,7 +406,7 @@ func drawConsultingHorizons(c *consultingCanvas, v map[string]any) error {
 			for _, item := range visualStrings(h, "items") {
 				lines = append(lines, stageP("• "+item, itemPt, false))
 			}
-			when := []textPara{stageP(visualStr(h, "timeframe"), st.sub, true)}
+			when := []textPara{stageP(visualStr(h, "timeframe"), st.sub, false)}
 			texts, times = append(texts, lines), append(times, when)
 			timeH = max(timeH, c.stageBoxHeightPt(width-8, when))
 			fits = fits && c.wordsFit(width-8, lines) && c.wordsFit(width-8, when)
