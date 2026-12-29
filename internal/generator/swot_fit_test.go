@@ -1,6 +1,7 @@
 package generator
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -21,11 +22,17 @@ func unevenSWOT() []nativePanelData {
 func TestSWOTGridFit(t *testing.T) {
 	const pt = int64(types.EMUPerPoint)
 	panels := unevenSWOT()
-	t.Run("a roomy page keeps even quadrants", func(t *testing.T) {
-		bounds := types.BoundingBox{Width: 900 * pt, Height: 420 * pt}
-		even := swotGroupXML(panels, bounds, 100, nil, swotEvenGrid(panels, bounds))
-		if got := generateSWOTGroupXML(panels, bounds, 100, nil, "Arial"); got != even {
-			t.Error("a grid that fits must not change")
+	// go-slide-creator-gt2fd: a roomy grid steps its bullets up to 16pt in
+	// every quadrant alike; a fuller one stops where all four still hold.
+	t.Run("a roomy page grows the bullets", func(t *testing.T) {
+		bounds := types.BoundingBox{Width: 900 * pt, Height: 520 * pt}
+		got := generateSWOTGroupXML(panels, bounds, 100, nil, "Arial")
+		if !strings.Contains(got, `sz="1600"`) || strings.Contains(got, `sz="1200"`) || strings.Contains(got, "fontScale=") {
+			t.Errorf("a roomy grid must set its bullets at 16pt with no shrink:\n%s", got)
+		}
+		half := (bounds.Height - swotGap) / 2
+		if !strings.Contains(got, fmt.Sprintf(`y="%d"`, half+swotGap)) {
+			t.Error("a roomy grid keeps even rows")
 		}
 	})
 	t.Run("a short 4:3 page sizes rows by need", func(t *testing.T) {

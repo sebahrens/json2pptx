@@ -97,7 +97,7 @@ func TestPhaseRoadmapTrackBarsAreOneLineBars(t *testing.T) {
 		if r.MinHeight >= header {
 			t.Errorf("track %d bar is %.0fpt, not below the %.0fpt phase boxes", i, r.MinHeight, header)
 		}
-		if lineH := scaleBodyPt * contentLineHeight; r.MinHeight > lineH+2*phaseRoadmapTrackBarPadPt+2 {
+		if lineH := phaseRoadmapTrackLeadPt * contentLineHeight; r.MinHeight > lineH+2*phaseRoadmapTrackBarPadPt+2 {
 			t.Errorf("track %d bar is %.0fpt for one %.1fpt line", i, r.MinHeight, lineH)
 		}
 	}

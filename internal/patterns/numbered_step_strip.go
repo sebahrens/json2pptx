@@ -999,13 +999,15 @@ func (n *numberedStepStrip) chevronFallback(ctx ExpandContext, vals *NumberedSte
 	return grid, true
 }
 
-// stackedBoxGrown is the 18/14 step of the ladder for a sparse strip under a
-// growing type scale: a template that sets body text at 18pt is not left with
-// 12-14pt rows because the grid's own growth cannot step pinned rows up
-// (go-slide-creator-jbugk). It is taken only when every label sets on one line
-// (a wrapped bold label can leave a one-word last line, TITLE_ORPHAN) and the
-// rows fit the area at the full or the clamped margin; otherwise the written
-// 13/10pt rows below size as before.
+// stackedBoxGrown is the 18/14 step of the ladder for a strip under a growing
+// type scale: a template that sets body text at 18pt is not left with 12-14pt
+// rows because the grid's own growth cannot step pinned rows up
+// (go-slide-creator-jbugk). The step may give up row padding, so a short
+// content area does not send the rows back to 12pt (go-slide-creator-gt2fd);
+// there is no 16pt label between them, as the type scale has no such step. It
+// is taken only when every label sets on one line (a wrapped bold label can
+// leave a one-word last line, TITLE_ORPHAN) and the rows fit the area;
+// otherwise the written 13/10pt rows below size as before.
 func (n *numberedStepStrip) stackedBoxGrown(ctx ExpandContext, vals *NumberedStepStripValues, ovr *NumberedStepStripOverrides, cellOverrides map[int]any) (numberedStepRowLayout, numberedStepRowSpec, bool) {
 	if !ctx.growsType() || ovr.HeaderSize > 0 || ovr.BodySize > 0 || len(vals.Steps) == 0 {
 		return numberedStepRowLayout{}, numberedStepRowSpec{}, false
@@ -1023,7 +1025,11 @@ func (n *numberedStepStrip) stackedBoxGrown(ctx ExpandContext, vals *NumberedSte
 			return numberedStepRowLayout{}, spec, false
 		}
 	}
-	lay := layoutNumberedStepAttempts(ctx, spec, []numberedStepAttempt{{scaleLeadPt, false}, {scaleLeadPt, true}}, func(labelPt float64) []jsonschema.GridRowInput {
+	attempts := []numberedStepAttempt{{labelPt: scaleLeadPt}, {labelPt: scaleLeadPt, tight: true}}
+	for _, padPt := range rowPadStepsPt {
+		attempts = append(attempts, numberedStepAttempt{labelPt: scaleLeadPt, padPt: padPt})
+	}
+	lay := layoutNumberedStepAttempts(ctx, spec, attempts, func(labelPt float64) []jsonschema.GridRowInput {
 		return n.stackedBoxRows(ctx, vals, ovr, cellOverrides, labelPt, spec.detailBeside)
 	})
 	return lay, spec, lay.fits
@@ -1376,17 +1382,19 @@ func (l numberedStepRowLayout) grid(spec numberedStepRowSpec) *jsonschema.ShapeG
 // then type (the label / title steps to 12pt). What still does not fit keeps
 // the larger step and is reported by PostExpandWarnings as BODY_TOO_LONG.
 func layoutNumberedStepRows(ctx ExpandContext, spec numberedStepRowSpec, fullLabelPt float64, build func(labelPt float64) []jsonschema.GridRowInput) numberedStepRowLayout {
-	attempts := []numberedStepAttempt{{fullLabelPt, false}, {fullLabelPt, true}}
+	attempts := []numberedStepAttempt{{labelPt: fullLabelPt}, {labelPt: fullLabelPt, tight: true}}
 	if fullLabelPt > scaleBodyPt {
-		attempts = append(attempts, numberedStepAttempt{scaleBodyPt, false}, numberedStepAttempt{scaleBodyPt, true})
+		attempts = append(attempts, numberedStepAttempt{labelPt: scaleBodyPt}, numberedStepAttempt{labelPt: scaleBodyPt, tight: true})
 	}
 	return layoutNumberedStepAttempts(ctx, spec, attempts, build)
 }
 
-// numberedStepAttempt is one label size tried at the full or the clamped margin.
+// numberedStepAttempt is one label size tried at the full or the clamped margin,
+// or at a smaller top / bottom row padding (rowPadStepsPt).
 type numberedStepAttempt struct {
 	labelPt float64
 	tight   bool
+	padPt   float64
 }
 
 func layoutNumberedStepAttempts(ctx ExpandContext, spec numberedStepRowSpec, attempts []numberedStepAttempt, build func(labelPt float64) []jsonschema.GridRowInput) numberedStepRowLayout {
@@ -1394,7 +1402,15 @@ func layoutNumberedStepAttempts(ctx ExpandContext, spec numberedStepRowSpec, att
 	widths := spec.colWidthsPt(areaW)
 	var first numberedStepRowLayout
 	for i, a := range attempts {
-		lay := measureNumberedStepRows(ctx.themeFonts(), build(a.labelPt), widths, a.tight)
+		rows := build(a.labelPt)
+		for _, row := range rows {
+			for _, cell := range row.Cells {
+				if a.padPt > 0 && cell != nil && cell.Shape != nil && len(cell.Shape.Text) > 0 {
+					cell.Shape.Text = withRowPad(cell.Shape.Text, a.padPt)
+				}
+			}
+		}
+		lay := measureNumberedStepRows(ctx.themeFonts(), rows, widths, a.tight)
 		lay.labelPt, lay.areaPt = a.labelPt, areaH
 		gaps := float64(max(len(lay.rows)-1, 0))
 		rowsPt := lay.needPt
@@ -1405,6 +1421,9 @@ func layoutNumberedStepAttempts(ctx ExpandContext, spec numberedStepRowSpec, att
 		}
 		lay.fits = lay.needPt <= areaH+0.5
 		if lay.fits {
+			if a.padPt > 0 {
+				equalizeStepRows(&lay, areaH-lay.gapPt*gaps)
+			}
 			if a.tight {
 				growTightRows(&lay, areaH, gaps)
 			}
@@ -1505,6 +1524,23 @@ func writtenTightFitPt(fonts pptx.ThemeFonts, text json.RawMessage, widthPt, fit
 		}
 	}
 	return hi
+}
+
+// equalizeStepRows gives every row the tallest row's height when roomPt holds
+// them all there, so a padded strip does not step between one- and two-line
+// rows.
+func equalizeStepRows(lay *numberedStepRowLayout, roomPt float64) {
+	tallest := 0.0
+	for _, h := range lay.rowPt {
+		tallest = math.Max(tallest, h)
+	}
+	if tallest*float64(len(lay.rowPt)) > roomPt {
+		return
+	}
+	for i := range lay.rowPt {
+		lay.rowPt[i] = tallest
+		lay.rows[i].MinHeight, lay.rows[i].MaxHeight = tallest, tallest
+	}
 }
 
 // numberedStepRowsWarning reports a stacked-box / toc strip whose rows do not

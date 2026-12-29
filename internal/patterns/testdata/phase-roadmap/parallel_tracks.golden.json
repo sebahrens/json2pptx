@@ -274,8 +274,8 @@
       "rule": "sides"
     },
     {
-      "min_height": 103,
-      "max_height": 103,
+      "min_height": 109,
+      "max_height": 109,
       "cells": [
         {
           "col_span": 4,
@@ -288,8 +288,8 @@
             ],
             "rows": [
               {
-                "min_height": 29,
-                "max_height": 29,
+                "min_height": 31,
+                "max_height": 31,
                 "cells": [
                   {
                     "row_span": 3,
@@ -308,7 +308,7 @@
                         "paragraphs": [
                           {
                             "content": "Enablers",
-                            "size": 12,
+                            "size": 14,
                             "bold": true,
                             "color": "dk1",
                             "align": "l"
@@ -335,7 +335,7 @@
                         "paragraphs": [
                           {
                             "content": "Governance, change management, and upskilling track A",
-                            "size": 10,
+                            "size": 14,
                             "color": "dk1",
                             "align": "l"
                           }
@@ -343,15 +343,15 @@
                         "vertical_align": "ctr"
                       },
                       "adjustments": {
-                        "adj": 34483
+                        "adj": 32258
                       }
                     }
                   }
                 ]
               },
               {
-                "min_height": 29,
-                "max_height": 29,
+                "min_height": 31,
+                "max_height": 31,
                 "cells": [
                   {
                     "shape": {
@@ -370,7 +370,7 @@
                         "paragraphs": [
                           {
                             "content": "Governance, change management, and upskilling track B",
-                            "size": 10,
+                            "size": 14,
                             "color": "dk1",
                             "align": "l"
                           }
@@ -378,15 +378,15 @@
                         "vertical_align": "ctr"
                       },
                       "adjustments": {
-                        "adj": 34483
+                        "adj": 32258
                       }
                     }
                   }
                 ]
               },
               {
-                "min_height": 29,
-                "max_height": 29,
+                "min_height": 31,
+                "max_height": 31,
                 "cells": [
                   {
                     "shape": {
@@ -405,7 +405,7 @@
                         "paragraphs": [
                           {
                             "content": "Governance, change management, and upskilling track C",
-                            "size": 10,
+                            "size": 14,
                             "color": "dk1",
                             "align": "l"
                           }
@@ -413,7 +413,7 @@
                         "vertical_align": "ctr"
                       },
                       "adjustments": {
-                        "adj": 34483
+                        "adj": 32258
                       }
                     }
                   }
