@@ -415,3 +415,7 @@ func DarkBandsHex(bands []types.BackgroundBand) (string, bool) {
 	mean := rgbF{sum[0] / n, sum[1] / n, sum[2] / n}.color()
 	return mean.Hex(), mean.Luminance() < darkPageLuminance
 }
+
+// Painted reports a page a single colour does not describe: a gradient, picture
+// or translucent paint over at least half the slide.
+func (g *Ground) Painted() bool { return g.shapePainted() }
