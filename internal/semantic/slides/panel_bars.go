@@ -249,7 +249,7 @@ func CompilePanelBars(in Input) (*deckinput.SlideInput, []SourceLink, error) {
 		})
 		pills = append(pills, &deckinput.GridCellInput{Layers: []jsonschema.LayerInput{{
 			Frame: jsonschema.LayerFrameInput{X: 0.15, Y: 0.1, W: 0.7, H: 0.8},
-			Shape: &deckinput.ShapeSpecInput{Geometry: "roundRect", Fill: json.RawMessage(`"dk1"`), Text: text, Adjustments: map[string]int64{"adj": 50000}},
+			Shape: &deckinput.ShapeSpecInput{Geometry: "roundRect", Fill: json.RawMessage(`"dk2"`), Text: text, Adjustments: map[string]int64{"adj": 50000}},
 		}}})
 		links = append(links, SourceLink{RawPath: raw(len(d.Categories)+1, j+1) + ".layers", SemanticPath: fmt.Sprintf("%s.panels[%d].delta", sem, j)})
 	}
