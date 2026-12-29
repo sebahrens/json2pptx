@@ -171,7 +171,7 @@ func buildProcessFlowCells(ctx ExpandContext, steps []ProcessFlowStep, ovr *Proc
 			if !emphasised {
 				numeralInk = processFlowNumeralInk(ctx, stepTone, accent, ink)
 			}
-			text = look.stepText(label, bodySize, ink, number, numeralInk)
+			text = look.stepText(i, label, bodySize, ink, number, numeralInk)
 		}
 
 		cell := &jsonschema.GridCellInput{

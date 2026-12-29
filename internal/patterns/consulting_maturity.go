@@ -9,8 +9,9 @@ import (
 
 // maturity-ladder: 3-8 capabilities down the left, five maturity levels
 // across, each capability's reached levels filled up to its current level
-// (neutral) and its target level outlined in the accent, with a key under the
-// grid (go-slide-creator-ijhzk).
+// (a tint ramp of the primary fill, the current level solid) and its target
+// level outlined, with a key under the grid (go-slide-creator-ijhzk,
+// go-slide-creator-l1okv).
 //
 //	Capability            1 Initial   2 Repeatable   3 Defined   4 Managed   5 Optimised
 //	Access management     [reached ] [reached     ] [Current  ] [ target  ] [         ]
@@ -57,12 +58,12 @@ func init() {
 	})
 }
 
-// maturityCell is one square of the ladder: its fill, an optional dashed
+// maturityCell is one square of the ladder: its fill, an optional target
 // outline and an optional word inside.
 type maturityCell struct {
 	x, y, w, h float64
 	fill       json.RawMessage
-	dashed     bool
+	outlined   bool
 	word, ink  string
 }
 
@@ -73,8 +74,8 @@ func (c *consultingCanvas) maturityCell(m maturityCell) error {
 		return c.refuse("maturity ladder geometry does not fit the content frame")
 	}
 	shape := &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: m.fill}
-	if m.dashed {
-		shape.Line = json.RawMessage(fmt.Sprintf(`{"color":%q,"width":2,"dash":"dash"}`, c.ctx.DefaultAccent()))
+	if m.outlined {
+		shape.Line = json.RawMessage(fmt.Sprintf(`{"color":%q,"width":2}`, c.ctx.DefaultAccent()))
 	}
 	if m.word != "" {
 		p := visualP(m.word, 12, true)
@@ -108,14 +109,15 @@ func drawMaturityLadder(c *consultingCanvas, v map[string]any) error {
 	block := maturityHeaderH + float64(len(rows))*rowH + maturityBlockGapPt + maturityLegendH
 	y0 := (c.h - block) / 3
 	accent := c.ctx.DefaultAccent()
-	// The ladder is neutral: where a capability stands is a dark block and the
-	// levels it has passed a mid grey. The accent marks the one thing a reader
-	// acts on, the target (outline and tint), so no row is a wall of accent.
-	solid := fillTone{Color: "dk1", LumMod: 75000, LumOff: 25000}
-	reached := fillTone{Color: "dk1", LumMod: 25000, LumOff: 75000}
-	pale := fillTone{Color: accent, LumMod: 20000, LumOff: 80000}
+	// One ramp of the primary fill: where a capability stands is the solid
+	// colour, the levels it has passed a mid tint and the way to the target a
+	// pale one. The target is outlined.
+	solid := fillTone{Color: accent}
+	reached := fillTone{Color: accent, LumMod: 45000, LumOff: 55000}
+	pale := fillTone{Color: accent, LumMod: 15000, LumOff: 85000}
 	empty := fillTone{Color: "lt2"}
-	ink := heatmapInk(c.ctx, solid, 1)
+	ink := readableTextOn(c.ctx, solid, "lt1")
+	reachedInk := strongestReadableInk(c.ctx, reached, "dk1")
 	levelX := func(k int) float64 { return labelW + float64(k-1)*(cellW+maturityGapPt) }
 
 	for k := 1; k <= maturityLevels; k++ {
@@ -148,9 +150,9 @@ func drawMaturityLadder(c *consultingCanvas, v map[string]any) error {
 			case k == target:
 				// A target at or below the level already reached keeps the
 				// reached tint under its outline.
-				m.fill, m.dashed, m.word, m.ink = pale.fillJSON(), true, "Target", "dk1"
+				m.fill, m.outlined, m.word, m.ink = pale.fillJSON(), true, "Target", "dk1"
 				if k < current {
-					m.fill = reached.fillJSON()
+					m.fill, m.ink = reached.fillJSON(), reachedInk
 				}
 			case k < current:
 				m.fill = reached.fillJSON()
@@ -179,13 +181,13 @@ func (c *consultingCanvas) maturityLabel(label string, x, y, w, h float64) error
 }
 
 // maturityLegend is the key: the current level, the levels reached on the way,
-// and the dashed target.
+// and the outlined target.
 func (c *consultingCanvas) maturityLegend(x, y float64, solid, reached, pale fillTone) error {
 	const swatch = 14.0
 	items := []struct {
-		word   string
-		fill   fillTone
-		dashed bool
+		word     string
+		fill     fillTone
+		outlined bool
 	}{{"Current level", solid, false}, {"Reached", reached, false}, {"Target", pale, true}}
 	// The three keys share the room right of the label column: 150pt apart on
 	// a wide frame, closer on a narrow one (a rail layout's content column)
@@ -194,7 +196,7 @@ func (c *consultingCanvas) maturityLegend(x, y float64, solid, reached, pale fil
 	textW := min(120, pitch-swatch-4)
 	for i, item := range items {
 		ix := x + float64(i)*pitch
-		if err := c.maturityCell(maturityCell{x: ix, y: y + (maturityLegendH-swatch)/2, w: swatch, h: swatch, fill: item.fill.fillJSON(), dashed: item.dashed, ink: "dk1"}); err != nil {
+		if err := c.maturityCell(maturityCell{x: ix, y: y + (maturityLegendH-swatch)/2, w: swatch, h: swatch, fill: item.fill.fillJSON(), outlined: item.outlined, ink: "dk1"}); err != nil {
 			return err
 		}
 		if err := c.textTight(ix+swatch+4, y, textW, maturityLegendH, []textPara{visualP(item.word, 12, false)}); err != nil {

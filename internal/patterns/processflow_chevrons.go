@@ -183,7 +183,7 @@ func (l processFlowLook) applyAdjustments(cells []*jsonschema.GridCellInput, wid
 // stepText is a plain step's text: the label, under its numeral when the flow
 // is numbered. A numbered step reads from its left edge like a card; a bare
 // label is centred in its arrow.
-func (l processFlowLook) stepText(label string, size float64, ink string, number int, numeralInk string) json.RawMessage {
+func (l processFlowLook) stepText(step int, label string, size float64, ink string, number int, numeralInk string) json.RawMessage {
 	align, anchor := "ctr", "ctr"
 	var paras []textPara
 	if l.numerals {
@@ -197,7 +197,14 @@ func (l processFlowLook) stepText(label string, size float64, ink string, number
 	}
 	paras = append(paras, textPara{Content: label, Size: size, Bold: true, Color: ink, Align: align})
 	inset := processFlowChevronInsetPt
-	return textBox{Paragraphs: paras, Align: align, VerticalAlign: anchor, InsetLeft: &inset, InsetRight: &inset}.json()
+	left := inset
+	if l.stepGeometry(step) == "homePlate" {
+		// A chevron's text starts behind its notch; the opening pentagon has
+		// none, so it takes the notch depth as extra margin and every step's
+		// text stands equally far inside its arrow (go-slide-creator-l1okv).
+		left += l.notchPt
+	}
+	return textBox{Paragraphs: paras, Align: align, VerticalAlign: anchor, InsetLeft: &left, InsetRight: &inset}.json()
 }
 
 // processFlowNumeralInk is the colour of a step numeral on the tinted step
