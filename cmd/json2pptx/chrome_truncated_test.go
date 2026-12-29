@@ -96,7 +96,7 @@ func chromeTruncatedDeck(tpl string) map[string]any {
 		"output_filename": "chrome.pptx",
 		"chrome": map[string]any{
 			"confidentiality": "Strictly confidential",
-			"project_code":    "Falcon" + strings.Repeat(" Commercial Due Diligence", 8),
+			"project_code":    "Falcon" + strings.Repeat(" Commercial Due Diligence", 30), // too long even wrapped
 			"client_name":     "Meridian Capital Partners",
 			"footer_date":     "October 2026",
 			"section_crumb":   true,

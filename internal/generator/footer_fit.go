@@ -46,6 +46,9 @@ type footerLineBox struct {
 	// dateless measures the line without its date: the slide's layout has a
 	// date placeholder of its own, so the date is not part of the line.
 	dateless bool
+	// maxLines is how far the line may wrap in a footer placeholder at the
+	// footer floor instead of losing fields or its end; 0 or 1 is one line.
+	maxLines int
 }
 
 // footerLineOutcome is one way the line fell short of the full line, and the
@@ -181,7 +184,8 @@ func resolveFooterLine(cfg *FooterConfig, boxes []footerLineBox, fontName string
 	fitsAt := func(level int, b footerLineBox) bool {
 		text := lineAt(level, b)
 		m := measureFor(b)
-		return text == "" || m == nil || m(text, b.widthEMU, footerMinFontSize)
+		return text == "" || m == nil || m(text, b.widthEMU, footerMinFontSize) ||
+			wrapsWithin(text, b.widthEMU, b.maxLines, m)
 	}
 
 	// The level of a slot is the highest any of its slides needs. Its budget
@@ -251,6 +255,12 @@ func resolveFooterLine(cfg *FooterConfig, boxes []footerLineBox, fontName string
 		fit.outcomes = append(fit.outcomes, *byKey[k])
 	}
 	return fit
+}
+
+// wrapsWithin reports a line that wraps into at most maxLines lines.
+func wrapsWithin(text string, widthEMU int64, maxLines int, fits func(string, int64, int) bool) bool {
+	n := wrappedFooterLines(text, widthEMU, fits)
+	return maxLines > 1 && n > 0 && n <= maxLines
 }
 
 // fittingRunes is how many leading characters of text fit one line of a box
@@ -413,8 +423,8 @@ func (ctx *singlePassContext) resolveFooterLineForDeck() {
 		// placeholder, without the date a date placeholder carries. A layout
 		// without any draws nothing.
 		if ctx.footerOwnsPlaceholders(spec.LayoutID) {
-			if width, dateless, ok := ctx.filledFooterBox(spec.LayoutID); ok {
-				boxes = append(boxes, footerLineBox{slideIndex: i, widthEMU: width, fontName: ctx.themeForLayout(spec.LayoutID).bodyFont, dateless: dateless})
+			if width, dateless, maxLines, ok := ctx.filledFooterBox(spec.LayoutID); ok {
+				boxes = append(boxes, footerLineBox{slideIndex: i, widthEMU: width, fontName: ctx.themeForLayout(spec.LayoutID).bodyFont, dateless: dateless, maxLines: maxLines})
 			}
 			continue
 		}
@@ -483,12 +493,12 @@ func PredictFooterTruncation(in FooterLineInput) []patterns.FitFinding {
 		var obstacles []footerObstacle
 		if probe.holdsLayout(s.LayoutID) {
 			if probe.footerOwnsPlaceholders(s.LayoutID) {
-				if width, dateless, ok := probe.filledFooterBox(s.LayoutID); ok {
+				if width, dateless, maxLines, ok := probe.filledFooterBox(s.LayoutID); ok {
 					font := s.FontName
 					if font == "" {
 						font = in.FontName
 					}
-					boxes = append(boxes, footerLineBox{slideIndex: s.SlideIndex, widthEMU: width, fontName: font, dateless: dateless})
+					boxes = append(boxes, footerLineBox{slideIndex: s.SlideIndex, widthEMU: width, fontName: font, dateless: dateless, maxLines: maxLines})
 				}
 				continue
 			}
