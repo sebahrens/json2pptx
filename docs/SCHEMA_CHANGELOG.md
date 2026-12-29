@@ -1,5 +1,6 @@
 # Schema Changelog
 
+- **Unreleased: exhibits start past edge artwork (go-slide-creator-shunc; behaviour).** A content zone that reached a thin stripe or panel on a side of the slide (a template whose title stands on the other side) now takes the left and right edges of the takeaway / source bands. No shipped template changes.
 - **Unreleased: labeled-rows widens its label column before `BODY_TOO_LONG` (go-slide-creator-j9px6; behaviour).** When the rows are taller than the content area at the smallest type and `label_width_pct` is not set, the label column widens (up to 32%) so keywords and sublabels stop wrapping; the finding is raised only when no width fits.
 - **Unreleased: tighter insight spacing before a continuation page (go-slide-creator-zv0bl; behaviour).** A `chart-insights-split` headline / so-what column still short of its content area at the compact sizes now closes the space after the insights title and between bullets (to 2pt) instead of splitting onto a `(cont.)` page.
 - **Unreleased: native title on an image-hero photo (go-slide-creator-wco0r; behaviour).** A title authored beside an `image-hero` pattern is set in white on an 85% black scrim (the headline band, or a panel of the same black under the title) instead of the template's page ink.
