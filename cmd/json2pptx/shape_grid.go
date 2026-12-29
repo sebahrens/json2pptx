@@ -61,6 +61,9 @@ type GridDiagramContext struct {
 	ViewingMode        tokens.ViewingMode           // Deck-level readability policy for embedded SVG text
 	ThemeOverride      *types.ThemeOverride         // Deck theme_override, applied to a layout's own theme by forLayout
 	SlideNum           int                          // 1-based slide number for warning messages
+	// Corners is the template's box corner style, applied to the grids the
+	// engine builds (corner_style.go).
+	Corners types.CornerStyle
 	// SeriesSlots pins each series name that recurs across the deck's charts to
 	// one palette slot (go-slide-creator-th1xq); nil when none recurs.
 	SeriesSlots *generator.DeckSeriesSlots
@@ -234,7 +237,11 @@ func boxBlockComposed(input *ShapeGridInput, overrideBounds *pptx.RectEmu, zone 
 func resolveShapeGrid(input *ShapeGridInput, alloc *pptx.ShapeIDAllocator, overrideBounds *pptx.RectEmu, zone *shapegrid.ContentZone, slideWidth, slideHeight int64, diagCtx *GridDiagramContext) (*ShapeGridResult, error) {
 	// A grid resolved in a content zone is the slide's own block; nested
 	// sub-grids arrive with their cell's bounds and no zone.
-	return resolveShapeGridAs(input, alloc, overrideBounds, zone, slideWidth, slideHeight, diagCtx, zone != nil)
+	out, err := resolveShapeGridAs(input, alloc, overrideBounds, zone, slideWidth, slideHeight, diagCtx, zone != nil)
+	if err == nil && out != nil && engineGrid(input) {
+		applyGridCorners(input, out, diagCtx)
+	}
+	return out, err
 }
 
 // resolveNestedShapeGrid resolves a grid nested in a sub-grid cell, in that
@@ -416,6 +423,9 @@ func (p *preparedGrid) emit(result *shapegrid.ResolveResult, alloc *pptx.ShapeID
 	slideIdx := p.slideIdx()
 
 	p.fillImages(result)
+	if !engineGrid(p.input) {
+		roundAuthoredCorners(result, p.diagCtx)
+	}
 
 	authored := authoredCellPaths(p.input, slideIdx)
 	out, err := generateGridOutput(result, alloc, p.diagCtx, slideIdx)
@@ -456,6 +466,10 @@ func renderNestedSubGrids(input *ShapeGridInput, out *ShapeGridResult, alloc *pp
 		}
 		inset := subGridBounds(rc.Bounds)
 		sub, err := resolveNestedShapeGrid(src.Grid, alloc, &inset, slideWidth, slideHeight, diagCtx, peers)
+		// A pattern expanded into an authored grid's cell is the engine's.
+		if err == nil && sub != nil && !engineGrid(input) && engineGrid(src.Grid) {
+			applyGridCorners(src.Grid, sub, diagCtx)
+		}
 		// The sub-grid was resolved as if it were the slide's grid: re-root
 		// what it reports under the authored cell hosting it, at any depth
 		// (go-slide-creator-epch2).

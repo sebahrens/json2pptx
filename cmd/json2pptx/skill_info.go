@@ -337,6 +337,11 @@ type skillTemplateInfo struct {
 	ColorRoles      *skillColorRoles  `json:"color_roles,omitempty"`
 	TitleFont       string            `json:"title_font,omitempty"`
 	BodyFont        string            `json:"body_font,omitempty"`
+	// CornerStyle is how the template draws boxes ("sharp" or "rounded", read
+	// from its own shapes); generated cards and panels follow it, with
+	// CornerRadiusPt on a rounded template.
+	CornerStyle    string  `json:"corner_style,omitempty"`
+	CornerRadiusPt float64 `json:"corner_radius_pt,omitempty"`
 	// BodyFontSizePt is the nominal generated size on the canonical content
 	// layout at five paragraphs, before any content-specific autofit.
 	BodyFontSizePt         float64           `json:"body_font_size_pt,omitempty"`
@@ -719,6 +724,7 @@ func analyzeTemplateForSkillInfoOpts(templatePath string, cache types.TemplateCa
 	// need them to choose readable fills without requesting full layout detail.
 	info.TitleFont = analysis.Theme.TitleFont
 	info.BodyFont = analysis.Theme.BodyFont
+	info.CornerStyle, info.CornerRadiusPt = analysis.Theme.Corners.Name(), analysis.Theme.Corners.RadiusPt()
 	info.TemplateBodyFontSizePt, info.BodyFontSizePt = canonicalContentBodySizes(analysis.Layouts, canonicalIDs["content"])
 	info.ColorRoles = buildColorRoles(analysis.Theme.Colors)
 	if md := analysis.Metadata; md != nil {

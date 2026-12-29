@@ -207,6 +207,15 @@ Three more patterns left the tile under an accent top rule (go-slide-creator-mot
 
 **Ink of an open pattern.** `SLIDE_UNDERUSED` and the raw-grid `sparse_layout` estimator count an unfilled text cell by its glyph block. For the patterns in this table (and `card-grid`, `matrix-2x2`, `framework-grid`, `dual-org-ladder`, `agenda`, `swimlane`, `next-steps`, `numbered-step-strip`) the visual unit is the content-sized column or row slot the tile used to fill, so `cmd/json2pptx` counts their unfilled text cells and standalone icons by slot (`openColumnPatterns`, keyed on the grid's `source: "pattern:<name>"` stamp so compose segments are covered). `hero-detail` counts only its accent-ruled detail cards that way (`ruledColumnPatterns`); its hero figure counts by its glyphs. The circular family (`cycle-ring`, `cycle-nodes`, `cycle-intake`, `cycle-figure-eight`, `radial-hub`, `concentric-rings`) counts its label rows by slot as well, and its figure — the layers of the ring cell — as the bounding rectangle of those layers (`figureCellPatterns`): a ring is one shape the size of its circle, not a set of discs. Removing a container does not turn the same content into an underused slide; a sparse payload is still a small block and still reports. `pattern_overcrowded` counts text cells for `comparison-2col`, `icon-row` and `card-grid`, so rule rows, icon rows and ragged-row spacers are not items.
 
+## Corners follow the template
+
+A pattern does not decide whether its boxes are rounded: write `rect` for a box (or `roundRect`; the two are equivalent in a pattern grid). After layout the grid is rewritten to the template's corner style ([TEMPLATE_SPEC.md](TEMPLATE_SPEC.md#corner-style), `cmd/json2pptx/corner_style.go`, `pptx.ApplyCornerStyle`):
+
+- sharp template: every rounded rectangle, pills included, is written as `rect`;
+- rounded template: a filled or outlined box at least 0.3in on its short side becomes `roundRect` with the template radius. Where boxes join (a header over its body) the joint stays square (`round2SameRect`, or `rect` for side-by-side joints). A `roundRect` with an explicit `adj` keeps it. `waterfall-bridge`, `horizontal-bar-with-callouts` and `progress-list` bars stay square: they are data marks.
+
+Chevrons, ellipses, arrows and other geometries are not touched. A raw authored `shape_grid` keeps its geometry; its only change is that a `roundRect` without `adj` takes the radius on a rounded template.
+
 ## card-grid shape: the grid follows the cards
 
 `values.columns` and `values.rows` are optional (go-slide-creator-0w4va). `CardGridValues.Shape()` resolves the grid every caller uses (Validate, Expand, `CardGridBodyBudgets`):

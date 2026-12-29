@@ -891,6 +891,16 @@ func (ctx *singlePassContext) finalizePanelGroupXML() {
 			}
 		}
 
+		// The diagram's boxes follow the template's corner style, measured at
+		// the size they are written (go-slide-creator-rvb5m).
+		for i := range inserts {
+			if inserts[i].groupXML != "" {
+				group := [][]byte{[]byte(inserts[i].groupXML)}
+				pptx.ApplyCornerStyle(group, ctx.corners.Rounded, ctx.corners.RadiusEMU)
+				inserts[i].groupXML = string(group[0])
+			}
+		}
+
 		// Write back the modified slice
 		ctx.panelShapeInserts[slideNum] = inserts
 	}

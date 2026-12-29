@@ -1142,7 +1142,7 @@ func (ctx *singlePassContext) insertTakeawayAndSource(slideNum int, slideData []
 		canvas, _ := ctx.slideCanvasHex(slideNum, layoutID)
 		style := takeawayStyle{FontName: st.bodyFont, InkHex: ctx.takeawayInkForSlide(slideNum, layoutID), Accent: patterns.PrimaryFillOnCanvas(st.colors, canvas), Frame: ctx.slideFrameScale()}
 		if frame.TakeawayBeside {
-			slideData, err = insertBesideTakeaway(slideData, takeawayText, besideTakeawayBounds(slideData, takeawayText, frame, style), style)
+			slideData, err = insertBesideTakeaway(slideData, takeawayText, besideTakeawayBounds(slideData, takeawayText, frame, style), style, ctx.corners)
 		} else {
 			slideData, err = insertStyledTakeaway(slideData, takeawayText, place.takeaway, style)
 		}
