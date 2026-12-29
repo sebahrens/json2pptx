@@ -188,3 +188,33 @@ func isTitleShape(shape *shapeXML) bool {
 	}
 	return ph.Type == "title" || ph.Type == "ctrTitle"
 }
+
+var (
+	titlePlaceholderShapeRE = regexp.MustCompile(`(?s)<p:sp>.*?</p:sp>`)
+	titlePlaceholderTypeRE  = regexp.MustCompile(`<p:ph\b[^>]*\btype="title"`)
+	runSizeRE               = regexp.MustCompile(`<a:(?:rPr|endParaRPr|defRPr)\b[^>]*\bsz="(\d+)"`)
+)
+
+// drawnTitleSizeHPt is the size a template that declares no title style draws
+// its titles at: the size written on the text of the layout's title
+// placeholder, else the master's (an exported LibreOffice template has no
+// txStyles). 0 when neither names one.
+func (ctx *singlePassContext) drawnTitleSizeHPt(layoutID string) int {
+	layoutData, err := ctx.readLayoutFile(layoutID)
+	if err != nil {
+		layoutData = nil
+	}
+	for _, part := range [][]byte{layoutData, ctx.masterXMLForLayout(layoutID)} {
+		for _, sp := range titlePlaceholderShapeRE.FindAll(part, -1) {
+			if !titlePlaceholderTypeRE.Match(sp) {
+				continue
+			}
+			if m := runSizeRE.FindSubmatch(sp); m != nil {
+				if n, err := strconv.Atoi(string(m[1])); err == nil && n > 0 {
+					return n
+				}
+			}
+		}
+	}
+	return 0
+}

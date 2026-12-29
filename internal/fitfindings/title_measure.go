@@ -141,7 +141,9 @@ func MeasureTitleInPlaceholder(text string, ph *types.PlaceholderInfo, sectionTi
 // measured against that room (generator.SideTitleRoomEMU), as generation fits
 // it; every other title keeps the default room (go-slide-creator-40rym).
 func MeasureTitleInLayout(text string, ph *types.PlaceholderInfo, l *types.LayoutMetadata, sectionTitle ...bool) TitleMeasurement {
-	m := MeasureTitleWithRoom(text, ph, titleGrowRoomInLayout(l, ph), len(sectionTitle) > 0 && sectionTitle[0])
+	isSection := len(sectionTitle) > 0 && sectionTitle[0]
+	drawn, room := titleBoxInLayout(l, ph, isSection)
+	m := MeasureTitleWithRoom(text, drawn, room, isSection)
 	m.SideTitle = generator.IsSideTitle(l)
 	return m
 }
@@ -374,7 +376,8 @@ func measureTitleEntries(input *deckinput.PresentationInput, layouts []types.Lay
 			}
 			effectivePh := AuthoredTitlePlaceholder(ph, content)
 			isSection := slideinfer.IsSectionSlideInput(*slide, layouts)
-			m := MeasureTitleWithRoom(title, effectivePh, titleGrowRoomInLayout(predicted[si], ph), isSection)
+			drawn, room := titleBoxInLayout(predicted[si], effectivePh, isSection)
+			m := MeasureTitleWithRoom(title, drawn, room, isSection)
 			m.SideTitle = predicted[si] != nil && generator.IsSideTitle(predicted[si])
 			if m.OK {
 				measured[measuredTitleKey{slide: si, placeholder: content.PlaceholderID}] = true
@@ -479,6 +482,21 @@ func titleNoticeFinding(slide *deckinput.SlideInput, si int, path, title string,
 		finding.Fix = &patterns.FixSuggestion{Kind: "review", Params: map[string]any{"preserve_text": true}}
 	}
 	return finding
+}
+
+// titleBoxInLayout is the box and growth room a title of layout l is fitted to:
+// the placeholder's, or for a content title the part of it the layout's art
+// leaves clear (template.TitleClearBounds), which grows into nothing.
+func titleBoxInLayout(l *types.LayoutMetadata, ph *types.PlaceholderInfo, isSection bool) (*types.PlaceholderInfo, int64) {
+	if ph == nil || l == nil || isSection || !generator.ContentTitleLayoutEligible(template.EffectiveCanonicalType(l)) {
+		return ph, titleGrowRoomInLayout(l, ph)
+	}
+	if c := template.TitleClearBounds(l, ph.Bounds); c != ph.Bounds {
+		drawn := *ph
+		drawn.Bounds = c
+		return &drawn, 0
+	}
+	return ph, titleGrowRoomInLayout(l, ph)
 }
 
 // titleGrowRoomInLayout is how far the title placeholder ph of layout l may

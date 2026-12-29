@@ -95,6 +95,7 @@ type decorShape struct {
 			} `xml:"gsLst>gs"`
 		} `xml:"gradFill"`
 		Blip *struct{} `xml:"blipFill"`
+		Patt *struct{} `xml:"pattFill"`
 		Geom *struct {
 			Prst string `xml:"prst,attr"`
 		} `xml:"prstGeom"`
@@ -218,7 +219,7 @@ func collectDecorRegions(tree decorTree, parents []*decorGroupXfrm, source strin
 // translucent solid fill.
 func decorShapeCounts(shape decorShape, artOnly bool) bool {
 	p := shape.Properties
-	if shape.NV.NVP.PH != nil || (artOnly && p.Blip == nil) || (!artOnly && p.Solid == nil && p.Gradient == nil) || p.Xfrm == nil || p.Xfrm.Off == nil || p.Xfrm.Ext == nil {
+	if shape.NV.NVP.PH != nil || (artOnly && p.Blip == nil) || (!artOnly && p.Solid == nil && p.Gradient == nil && p.Patt == nil) || p.Xfrm == nil || p.Xfrm.Off == nil || p.Xfrm.Ext == nil {
 		return false
 	}
 	if p.Gradient != nil && gradientIsGlow(p.Gradient.Stops) {

@@ -85,6 +85,10 @@ type autofitConfig struct {
 
 // contentTitleCfg configures the wrap regime for one content title.
 type contentTitleCfg struct {
+	// cleared: the title box was moved off the layout's art (clearTitleShape).
+	cleared bool
+	// drawnHPt is the title size to write out where no style declares one.
+	drawnHPt int
 	// sideTitle marks a title standing in a side rail column.
 	sideTitle bool
 	// roomEMU is how far the title box may grow downward into the gap under it.
@@ -617,7 +621,12 @@ func keepTitleInShortBox(shape *shapeXML, params textfit.Params, cfg *autofitCon
 	if !cfg.isTitle || cfg.sectionTitle || !boxShorterThanOneLine(shape, params) || !growsOnOneLine(params) {
 		return false
 	}
+	if cc := cfg.contentTitle; cc != nil && cc.cleared {
+		// The art cut this box short, not the designer: fit the title to it.
+		return false
+	}
 	shape.TextBody.BodyProperties.Inner += `<a:noAutofit/>`
+	recordPinnedTitle(shape, params, cfg)
 	return true
 }
 
@@ -1214,4 +1223,18 @@ func enforceTextWrap(shape *shapeXML) {
 	if bp.Wrap == "" {
 		bp.Wrap = "square"
 	}
+}
+
+// recordPinnedTitle adds a content title kept at the layout's size to the
+// deck's title family, so it shrinks with the rest (equalizeContentTitles).
+func recordPinnedTitle(shape *shapeXML, params textfit.Params, cfg *autofitConfig) {
+	cc := cfg.contentTitle
+	t := shape.ShapeProperties.Transform
+	if cc == nil || t == nil || params.FontSizeHPt <= 0 {
+		return
+	}
+	cc.record(contentTitleRecord{
+		slideNum: cc.slideNum, shapeID: cc.shapeID, sizeHPt: params.FontSizeHPt, startHPt: params.FontSizeHPt,
+		sideTitle: cc.sideTitle, boxCY: t.Extent.CY, used: params, cfg: *cfg,
+	})
 }

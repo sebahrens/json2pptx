@@ -69,9 +69,10 @@ func TestDrawnCanvasLooksAreDistinctPlainPages(t *testing.T) {
 	}
 }
 
-// Text sits on the plain page; exhibits rotate over the other looks; slides with
-// a layout of their own or no drawing are left alone.
-func TestBindDefaultNativeRotatesExhibitsOverLooks(t *testing.T) {
+// The drawn slides of a deck share one page, text and exhibits alike: a chrome
+// that flips from slide to slide reads as a mistake (go-slide-creator-32fzf).
+// Slides with a layout of their own or no drawing are left alone.
+func TestBindDefaultNativeSharesOnePage(t *testing.T) {
 	a := rotationFixture()
 	res, in := drawnDeck(
 		[]SlideKind{KindTitle, KindPlainList, KindTable, KindKPISnapshot, KindPlainList},
@@ -79,7 +80,7 @@ func TestBindDefaultNativeRotatesExhibitsOverLooks(t *testing.T) {
 	if n := BindDefaultNativeLayouts(res, in, a); n != 5-1 {
 		t.Fatalf("moved = %d, want 4 (every drawn slide; the cover is not drawn)", n)
 	}
-	want := []string{"title", "slideLayout2", "slideLayout3", "slideLayout3", "slideLayout2"}
+	want := []string{"title", "slideLayout2", "slideLayout2", "slideLayout2", "slideLayout2"}
 	for i, w := range want {
 		if got := in.Slides[i].LayoutID; got != w {
 			t.Errorf("slide %d layout = %q, want %q", i+1, got, w)
@@ -93,18 +94,26 @@ func TestBindDefaultNativeRotatesExhibitsOverLooks(t *testing.T) {
 	}
 }
 
-// A template whose own Blank + Title is a plain page rotates its drawn slides
-// over the pages it paints besides: the banded title-only page and the text
-// page with a body of its own (the unused text box is dropped). Statements keep
-// the canvas, and a slide that no page fits stays on it.
-func TestBindDefaultNativeRotatesOverContentPages(t *testing.T) {
+// A template whose own Blank + Title is a plain page puts its drawn slides on
+// one of the pages it paints besides (the banded title-only page or the text
+// page with a body of its own, whose unused box is dropped). A page that holds
+// fewer of the slides than the canvas loses to the canvas, so no slide's title
+// sits apart from the others'.
+func TestBindDefaultNativeMovesToOneContentPage(t *testing.T) {
 	a := rotationFixture()
 	a.Layouts[0].Synthesized = false
 	res, in := drawnDeck([]SlideKind{KindPlainList, KindTable, KindStat}, []VisualFamily{FamilyText, FamilyTable, FamilyKPI})
 	n := BindDefaultNativeLayoutsFit(res, in, a, nil)
 	got := []string{in.Slides[0].LayoutID, in.Slides[1].LayoutID, in.Slides[2].LayoutID}
-	if n != 3 || got[0] != "slideLayout3" || got[1] != "slideLayout8" || got[2] != "slideLayout3" {
-		t.Errorf("moved %d: layouts %q; want the list on the banded page, the table on the text page, the stat on the banded page (a statement never takes a text page)", n, got)
+	if n != 3 || got[0] != "slideLayout3" || got[1] != "slideLayout3" || got[2] != "slideLayout3" {
+		t.Errorf("moved %d: layouts %q; want all on the banded page", n, got)
+	}
+	// Neither page holds the second slide: the canvas holds all three, and the
+	// deck stays on one page rather than splitting.
+	res, in = drawnDeck([]SlideKind{KindPlainList, KindTable, KindStat}, []VisualFamily{FamilyText, FamilyTable, FamilyKPI})
+	notSecond := func(i int, _ *types.LayoutMetadata) bool { return i != 1 }
+	if n := BindDefaultNativeLayoutsFit(res, in, a, notSecond); n != 0 {
+		t.Errorf("moved %d slides off the canvas with one slide held only there", n)
 	}
 	// The fit check keeps a slide off a page it does not fit.
 	res, in = drawnDeck([]SlideKind{KindTable}, []VisualFamily{FamilyTable})
@@ -240,12 +249,12 @@ func TestContentRotationOffersVisiblyDistinctPages(t *testing.T) {
 	if got := ids(a); len(got) != 2 || got[0] != "slideLayout8" || got[1] != "slideLayout9" {
 		t.Errorf("rotation pages = %v, want [slideLayout8 slideLayout9]", got)
 	}
-	// A deck then alternates the two pages across consecutive drawn slides.
+	// A deck still takes one of them for all its drawn slides.
 	res, in := drawnDeck([]SlideKind{KindTable, KindTable, KindTable, KindTable}, []VisualFamily{FamilyTable, FamilyTable, FamilyTable, FamilyTable})
 	BindDefaultNativeLayoutsFit(res, in, a, nil)
 	for i := 1; i < len(in.Slides); i++ {
-		if in.Slides[i].LayoutID == in.Slides[i-1].LayoutID {
-			t.Errorf("slides %d and %d share %q, want them alternated", i, i+1, in.Slides[i].LayoutID)
+		if in.Slides[i].LayoutID != in.Slides[i-1].LayoutID {
+			t.Errorf("slides %d and %d are on %q and %q, want one page", i, i+1, in.Slides[i-1].LayoutID, in.Slides[i].LayoutID)
 		}
 	}
 }

@@ -121,7 +121,10 @@ func (ctx *singlePassContext) placeTitleBand(slide *slideXML, label, layoutID st
 		}
 		xfrm := title.ShapeProperties.Transform
 		fontHeight := int64(fontSize) * 127 // hundredths of a point -> EMU
-		reserve := fontHeight + eyebrowGapEMU
+		// The label keeps 4pt under artwork at the top of the title box (a
+		// master's bar): it moves down with the title (go-slide-creator-32fzf).
+		drop := ctx.labelDrop(layoutID, *xfrm, fontHeight)
+		reserve := drop + fontHeight + eyebrowGapEMU
 		if xfrm.Extent.CY < reserve+fontHeight {
 			// Preserve authored copy on unusually short custom layouts, while
 			// reporting that the independent band could not be made safely.
@@ -133,6 +136,7 @@ func (ctx *singlePassContext) placeTitleBand(slide *slideXML, label, layoutID st
 		}
 		paragraph.Properties.Algn = eyebrowAlignment(title, ctx.masterXMLForLayout(layoutID))
 		band := transformXML{Offset: xfrm.Offset, Extent: extentXML{CX: xfrm.Extent.CX, CY: fontHeight}}
+		band.Offset.Y += drop
 		if !foldIntoTitle && !ctx.titleTrackerFits(label, layoutID, fontSize, paragraph.Properties.Algn, band, nil) {
 			return nil
 		}
@@ -157,6 +161,31 @@ func (ctx *singlePassContext) placeTitleBand(slide *slideXML, label, layoutID st
 		return nil
 	}
 	return fmt.Errorf("eyebrow %q has no title placeholder", eyebrow)
+}
+
+// labelClearEMU is the air a running label keeps under artwork above it.
+const labelClearEMU int64 = 4 * types.EMUPerPoint
+
+// labelDrop is how far a one-line label set at the top of the title box must
+// move down so its line starts labelClearEMU under the artwork the layout draws
+// there: a bar across the top, or a mark behind the box's upper edge.
+func (ctx *singlePassContext) labelDrop(layoutID string, title transformXML, fontHeight int64) int64 {
+	l := ctx.profile.Layout(layoutID)
+	if l == nil {
+		return 0
+	}
+	y := title.Offset.Y
+	// A line of text is about 1.2 times its size, centred in a box of the size.
+	lineTop := y - fontHeight/10
+	drop := int64(0)
+	for _, d := range l.DecorRegions {
+		end := d.Y + d.Height
+		if d.Y > y || end > y+fontHeight || d.X >= title.Offset.X+title.Extent.CX || d.X+d.Width <= title.Offset.X {
+			continue
+		}
+		drop = max(drop, end+labelClearEMU-lineTop)
+	}
+	return max(drop, 0)
 }
 
 // A no-wrap text box can paint past its extent. Reserve room for character
