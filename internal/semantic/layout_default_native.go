@@ -181,13 +181,12 @@ func layoutNumberOf(id string) int {
 }
 
 // BindDefaultNativeLayouts puts the slides a pattern, shape grid or composition
-// draws, and that name no layout, on the template's own pages instead of the
-// synthesized Blank + Title: the default canvas (defaultNativeCanvas) for text
-// and, when the template paints more than one plain page (DrawnCanvasLooks: the
-// same title-only layout with another accent band), the other pages for
-// exhibits, rotated across the deck. It returns how many slides moved. A
-// template whose Blank + Title is its own plain page, and paints no second one,
-// is untouched.
+// draws, and that name no layout, on one of the template's own pages instead of
+// the synthesized Blank + Title. A deck's exhibit slides share one page, so
+// their title stays in one place and the chrome around them does not flip from
+// slide to slide (go-slide-creator-32fzf); the variety of a template stays with
+// the cover, section, quote, image and closing slides and with the layouts an
+// author names. It returns how many slides moved.
 func BindDefaultNativeLayouts(result *CompileResult, input *deckinput.PresentationInput, analysis *types.TemplateAnalysis) int {
 	return BindDefaultNativeLayoutsFit(result, input, analysis, nil)
 }
@@ -197,19 +196,18 @@ func BindDefaultNativeLayouts(result *CompileResult, input *deckinput.Presentati
 // content zone and finds no refusal the canvas does not also have.
 type NativePageFit func(i int, lm *types.LayoutMetadata) bool
 
-// BindDefaultNativeLayoutsFit is BindDefaultNativeLayouts with a fit check: a
-// slide moves onto one of the template's own content pages only when fits
-// accepts it there (nil accepts every page); a slide no such page fits stays on
-// the canvas.
+// BindDefaultNativeLayoutsFit is BindDefaultNativeLayouts with a fit check: the
+// deck's page is the one that holds the most of the drawn slides (nil accepts
+// every page), a template's own content page before the canvas on a tie; a
+// slide that does not fit it stays on the canvas.
 func BindDefaultNativeLayoutsFit(result *CompileResult, input *deckinput.PresentationInput, analysis *types.TemplateAnalysis, fits NativePageFit) int {
 	synthID, looks, pages, ok := defaultNativeSetup(result, input, analysis)
 	if !ok {
 		return 0
 	}
-	home := defaultNativeHome(looks)
-	rail := agendaRailPage(analysis, home)
-	moved, exhibits, texts := 0, 0, 0
-	plainLooks := len(looks) - pages
+	rail := agendaRailPage(analysis, defaultNativeHome(looks))
+	moved := 0
+	var drawn []int
 	for i := range result.IR.Slides {
 		si, sl := &result.IR.Slides[i], &input.Slides[i]
 		if !defaultNativeCandidate(si, sl, analysis, synthID) {
@@ -220,36 +218,59 @@ func BindDefaultNativeLayoutsFit(result *CompileResult, input *deckinput.Present
 			moved++
 			continue
 		}
-		pick := looks[0]
-		if home != pick && (fits == nil || fits(i, home)) {
-			pick = home
-		}
-		switch {
-		case pages > 0 && !statementKind(si.Kind):
-			// Every drawn slide rests on a page of the template's own, rotated
-			// so no two neighbours share one when there is a choice; the first
-			// page from the turn on that the slide fits is the one it takes.
-			for k := 0; k < len(looks)-1; k++ {
-				lm := looks[1+(exhibits+texts+k)%(len(looks)-1)]
-				if fits == nil || fits(i, lm) {
-					pick = lm
-					texts += k + 1
-					break
-				}
-			}
-		case plainLooks > 1 && !textLikeFamily(si.Visual.Family):
-			pick = looks[1+exhibits%(plainLooks-1)]
-			exhibits++
-		}
-		if pick.ID == synthID {
-			continue
-		}
-		sl.LayoutID = pick.ID
-		moved++
+		drawn = append(drawn, i)
+	}
+	// The template's own content pages go before the canvas that leads the
+	// looks; with none, the canvas look is the best ranked page.
+	cands := slices.Clone(looks)
+	if pages > 0 && len(cands) > 1 {
+		cands = append(cands[1:], cands[0])
+	}
+	page, holds := deckPage(analysis, synthID, cands, drawn, fits)
+	if page == nil || page.ID == synthID {
+		return moved
 	}
 	// No finding: the move is a default the agent did not choose and cannot act
 	// on, so naming it only adds noise (go-slide-creator-qslw4).
+	for _, i := range drawn {
+		if !holds[i] {
+			continue
+		}
+		input.Slides[i].LayoutID = page.ID
+		moved++
+	}
 	return moved
+}
+
+// deckPage is the page the deck's drawn slides share and the slides it holds.
+// The candidates are the template's own pages in order of preference and last
+// the canvas itself. A page scores the slides it holds,
+// plus those it cannot when the canvas is the same page (same artwork, same
+// title box), so leaving them there changes nothing a reader sees.
+func deckPage(analysis *types.TemplateAnalysis, synthID string, cands []*types.LayoutMetadata, drawn []int, fits NativePageFit) (*types.LayoutMetadata, map[int]bool) {
+	canvas := templateLayoutByID(analysis, synthID)
+	if canvas != nil && !slices.ContainsFunc(cands, func(lm *types.LayoutMetadata) bool { return lm.ID == synthID }) {
+		cands = append(cands, canvas)
+	}
+	var page *types.LayoutMetadata
+	var holds map[int]bool
+	best := -1
+	for _, lm := range cands {
+		held := map[int]bool{}
+		for _, i := range drawn {
+			if lm.ID == synthID || fits == nil || fits(i, lm) {
+				held[i] = true
+			}
+		}
+		score := len(held)
+		if canvas != nil && len(held) > 0 && pageSignature(lm) == pageSignature(canvas) {
+			score = len(drawn)
+		}
+		if score > best {
+			page, holds, best = lm, held, score
+		}
+	}
+	return page, holds
 }
 
 // agendaRailPage is the template's own side-title content page (the title in a
@@ -609,12 +630,6 @@ func pageSignature(lm *types.LayoutMetadata) string {
 		}
 	}
 	return sig
-}
-
-// textLikeFamily reports a slide family that reads as text on the plain page:
-// prose, a list, a card grid. The other families are exhibits.
-func textLikeFamily(f VisualFamily) bool {
-	return f == FamilyText || f == FamilyList || f == FamilyCards
 }
 
 // plainDarkMaxLuminance is the highest relative luminance of a solid page the

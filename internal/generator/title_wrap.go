@@ -306,6 +306,13 @@ func (ctx *singlePassContext) contentTitleWrapConfig(slide *slideXML, shape *sha
 	if !ContentTitleLayoutEligible(template.EffectiveCanonicalType(ctx.profile.Layout(layoutID))) {
 		return nil
 	}
+	cleared := clearTitleShape(ctx.profile.Layout(layoutID), t)
+	// With no title style anywhere the size is written out, so it is fitted and
+	// shared like any other (go-slide-creator-32fzf).
+	drawnHPt := 0
+	if _, ok := ctx.inheritedTitleStyle(layoutID); !ok && !titleHasSize(shape) {
+		drawnHPt = ctx.drawnTitleSizeHPt(layoutID)
+	}
 	var tops []int64
 	var below []TitleBelow
 	sideTitle := false
@@ -336,7 +343,13 @@ func (ctx *singlePassContext) contentTitleWrapConfig(slide *slideXML, shape *sha
 		roomEMU, yieldEMU = room, 0
 		sideTitle = true
 	}
+	if cleared {
+		// The art under the box is why it was cut: it grows back into none of it.
+		roomEMU, yieldEMU = 0, 0
+	}
 	return &contentTitleCfg{
+		cleared:   cleared,
+		drawnHPt:  drawnHPt,
 		sideTitle: sideTitle,
 		roomEMU:   roomEMU,
 		yieldEMU:  yieldEMU,
@@ -346,6 +359,18 @@ func (ctx *singlePassContext) contentTitleWrapConfig(slide *slideXML, shape *sha
 		shapeID:   shape.NonVisualProperties.ConnectionNonVisual.ID,
 		slideNum:  ctx.calculateStartingSlideNum() + slideIndex,
 	}
+}
+
+// clearTitleShape moves a title frame onto the part of it the layout's art
+// leaves clear (template.TitleClearBounds) and reports whether it moved.
+func clearTitleShape(layout *types.LayoutMetadata, t *transformXML) bool {
+	b := types.BoundingBox{X: t.Offset.X, Y: t.Offset.Y, Width: t.Extent.CX, Height: t.Extent.CY}
+	c := template.TitleClearBounds(layout, b)
+	if c == b {
+		return false
+	}
+	t.Offset.Y, t.Extent.CY = c.Y, c.Height
+	return true
 }
 
 // bodyYield identifies the body placeholder under a title and its template
@@ -605,5 +630,27 @@ func (ctx *singlePassContext) contentTitleWrapOptions(slide *slideXML, shape *sh
 	if cc == nil {
 		return nil
 	}
-	return []autofitOption{withContentTitleWrap(cc)}
+	opts := []autofitOption{withContentTitleWrap(cc)}
+	if cc.drawnHPt > 0 {
+		opts = append(opts, withAuthoredFontSize(cc.drawnHPt))
+	}
+	return opts
+}
+
+// titleHasSize reports a title whose runs or list style already name a size.
+func titleHasSize(shape *shapeXML) bool {
+	if shape.TextBody == nil {
+		return false
+	}
+	if ls := shape.TextBody.ListStyle; ls != nil && runSizeRE.MatchString(ls.Inner) {
+		return true
+	}
+	for _, p := range shape.TextBody.Paragraphs {
+		for _, r := range p.Runs {
+			if r.RunProperties != nil && r.RunProperties.FontSize != "" {
+				return true
+			}
+		}
+	}
+	return false
 }
