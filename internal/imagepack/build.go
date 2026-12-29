@@ -27,6 +27,7 @@ import (
 	xdraw "golang.org/x/image/draw"
 
 	"github.com/sebahrens/json2pptx/internal/types"
+	"github.com/sebahrens/json2pptx/internal/utils"
 )
 
 // Build limits. The source deck is untrusted: only named members are read,
@@ -345,6 +346,9 @@ func readMember(members map[string]*zip.File, name string, limit int64) ([]byte,
 	}
 	if int64(len(data)) > limit {
 		return nil, fmt.Errorf("member %q is over the %d-byte cap", name, limit)
+	}
+	if utils.IsXMLPartName(name) {
+		data = utils.DecodeXMLPart(data)
 	}
 	return data, nil
 }

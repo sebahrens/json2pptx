@@ -309,8 +309,14 @@ func TestConformanceDiagnostics_FoldsWarnsAndAllowKeepsFails(t *testing.T) {
 		switch d.Severity {
 		case diagnostics.SeverityError:
 			errs++
+			if d.Code != diagnostics.CodeTemplateError {
+				t.Errorf("FAIL code = %s, want TEMPLATE_ERROR", d.Code)
+			}
 		case diagnostics.SeverityWarning:
 			warns++
+			if d.Code != diagnostics.CodeTemplateCheckWarning {
+				t.Errorf("WARN code = %s, want TEMPLATE_CHECK_WARNING", d.Code)
+			}
 		}
 	}
 	if errs != 1 || warns != 2 {

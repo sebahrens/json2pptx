@@ -66,7 +66,7 @@ func TestTransitionalPackage_ConvertsOnlyXMLParts(t *testing.T) {
 	if !IsStrictPackage(zr) {
 		t.Fatal("package not detected as Strict")
 	}
-	out, err := TransitionalPackage(zr)
+	out, err := NormalizePackage(zr)
 	if err != nil {
 		t.Fatal(err)
 	}

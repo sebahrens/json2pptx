@@ -37,7 +37,11 @@ const (
 const (
 	CodeTemplateNotFound Code = "TEMPLATE_NOT_FOUND"
 	CodeTemplateError    Code = "TEMPLATE_ERROR"
-	CodeTemplatesDir     Code = "TEMPLATES_DIR"
+	// CodeTemplateCheckWarning: a template-check WARN folded into the
+	// validate-template findings. The template still works; TEMPLATE_ERROR is
+	// kept for failures (go-slide-creator-y8zu0).
+	CodeTemplateCheckWarning Code = "TEMPLATE_CHECK_WARNING"
+	CodeTemplatesDir         Code = "TEMPLATES_DIR"
 
 	// Deployment warnings emitted by `json2pptx config show`.
 	CodeTemplatesDirMissing    Code = "TEMPLATES_DIR_MISSING"
@@ -282,6 +286,7 @@ func AllCodes() []Code {
 		// Template
 		CodeTemplateNotFound,
 		CodeTemplateError,
+		CodeTemplateCheckWarning,
 		CodeTemplatesDir,
 		CodeTemplatesDirMissing,
 		CodeDefaultTemplateMissing,

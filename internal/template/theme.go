@@ -249,7 +249,7 @@ func ParseThemeFromZip(zipReader *zip.Reader) types.ThemeInfo {
 	}
 
 	var theme pptx.ThemeXML
-	if err := xml.Unmarshal(data, &theme); err != nil {
+	if err := xml.Unmarshal(utils.DecodeXMLPart(data), &theme); err != nil {
 		return getDefaultTheme()
 	}
 
@@ -309,7 +309,8 @@ func (p zipParts) read(name string) ([]byte, error) {
 		return nil, err
 	}
 	defer func() { _ = rc.Close() }()
-	return io.ReadAll(io.LimitReader(rc, utils.MaxZipEntrySize))
+	data, err := io.ReadAll(io.LimitReader(rc, utils.MaxZipEntrySize))
+	return utils.DecodeXMLPart(data), err
 }
 func (p zipParts) has(name string) bool { _, ok := p.byName[name]; return ok }
 func (p zipParts) masters() []string {

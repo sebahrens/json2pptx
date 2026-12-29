@@ -237,7 +237,11 @@ func readZipFile(f *zip.File) ([]byte, error) {
 		return nil, fmt.Errorf("read %s: %w", f.Name, err)
 	}
 	defer func() { _ = rc.Close() }()
-	return io.ReadAll(rc)
+	data, err := io.ReadAll(rc)
+	if err == nil && utils.IsXMLPartName(f.Name) {
+		data = utils.DecodeXMLPart(data)
+	}
+	return data, err
 }
 
 func writeZipFile(zw *zip.Writer, name string, data []byte) error {
