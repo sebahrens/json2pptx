@@ -1207,6 +1207,9 @@ func (ctx *singlePassContext) finishSlideXML(slideNum int, slideData []byte, lin
 	slideData = fixOOXMLNamespaces(slideData)
 	slideData = pinAuthoredCase(slideData)
 	slideData = ctx.insertFooterPlaceholders(slideNum, slideData)
+	// Last over the text: every placeholder and added box is in place and
+	// carries its prefixes.
+	slideData = ctx.uniformOpenGroundInk(slideNum, slideData)
 
 	// Insert transition and build animation XML if present. This MUST run after
 	// fixOOXMLNamespaces: the insertion anchors (<p:clrMapOvr>, </p:cSld>,

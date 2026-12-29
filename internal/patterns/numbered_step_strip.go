@@ -539,13 +539,22 @@ func (n *numberedStepStrip) expandChevron(ctx ExpandContext, vals *NumberedStepS
 	// twice as wide as it is tall, and the detail row is sized to its text so
 	// descriptions sit directly under the chevrons rather than floating in a
 	// flex row that fills the rest of the slide.
-	totalPt := geo.chevHPt
+	chevHPt := geo.chevHPt
+	totalPt := chevHPt
 	chevRow := jsonschema.GridRowInput{Cells: chevronCells}
 	rows := []jsonschema.GridRowInput{chevRow}
 	if withBody {
 		descHPt := float64(maxDescLines)*descSize*chevronLineHeight + 2*chevronDescInsetPt
-		totalPt = geo.chevHPt + ctx.Gap(chevronRowGapPt) + descHPt
-		rows[0].Height = geo.chevHPt / totalPt * 100
+		gap := ctx.Gap(chevronRowGapPt)
+		// The row share is taken of the grid less its gap, so on a short page
+		// the chevron can lose the room for its two lines and shrink them
+		// below the floor (go-slide-creator-cvt6e). Give that room back.
+		need := 2*math.Max(labelSize, chevronNeedLinePt)*chevronAutofitLine + 2*defaultShapeInsetTBPt
+		if got := chevHPt * (chevHPt + descHPt) / (chevHPt + gap + descHPt); got < need {
+			chevHPt = math.Max(chevHPt, need*(1+gap/(need+descHPt)))
+		}
+		totalPt = chevHPt + gap + descHPt
+		rows[0].Height = chevHPt / totalPt * 100
 		rows = append(rows, jsonschema.GridRowInput{Cells: descCells, Rule: shapegrid.RowRuleSides})
 	}
 	heightPct := totalPt / geo.contentHPt * 100
@@ -554,7 +563,7 @@ func (n *numberedStepStrip) expandChevron(ctx ExpandContext, vals *NumberedStepS
 		// the chevrons keep their capped share and descriptions get the rest.
 		heightPct = 100
 		if withBody {
-			rows[0].Height = math.Min(geo.chevHPt/geo.contentHPt*100, 40)
+			rows[0].Height = math.Min(chevHPt/geo.contentHPt*100, 40)
 		}
 	}
 
@@ -623,6 +632,10 @@ const (
 	// an 11pt number and a 13pt label at 1.2 line height plus the uniform
 	// top and bottom shape margin.
 	chevronMinHeightPt = 58.0
+	// chevronNeedLinePt and chevronAutofitLine are the smallest size and the
+	// line height the autofit measures a chevron's two lines at.
+	chevronNeedLinePt  = 12.0
+	chevronAutofitLine = 1.2
 )
 
 // chevronGeometry is the estimated per-step geometry of a chevron strip.
