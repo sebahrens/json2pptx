@@ -12,7 +12,7 @@ func nativeFrameworkSize(kind string, bounds types.BoundingBox, panels []nativeP
 	}
 	switch kind {
 	case "swot":
-		return swotGridHeight(panels, bounds, fontName)
+		return swotGridHeight(panels, bounds)
 	case "pestel":
 		return taxonomyGridHeight(panels, bounds, 3, pestelGap, pestelHeaderFontSize, pestelBodyFontSize, pestelBodyInset, pestelHeaderHeightRatio, fontName)
 	case "kpi_dashboard":

@@ -133,7 +133,27 @@ func generateSWOTGroupXML(panels []nativePanelData, bounds types.BoundingBox, sh
 		return ""
 	}
 
-	grid := swotGridGeometry(panels, bounds, fontName)
+	// The even grid stands unless the writer had to shrink a quadrant of it;
+	// then the first split it writes whole replaces it. When none does, the
+	// even grid stays and the readability checks report it.
+	even := swotGroupXML(panels, bounds, shapeIDBase, tints, swotEvenGrid(panels, bounds))
+	if !strings.Contains(even, "fontScale=") {
+		return even
+	}
+	for _, try := range swotFitTries() {
+		grid, ok := swotSplitGrid(panels, bounds, fontName, try)
+		if !ok {
+			continue
+		}
+		if out := swotGroupXML(panels, bounds, shapeIDBase, tints, grid); !strings.Contains(out, "fontScale=") {
+			return out
+		}
+	}
+	return even
+}
+
+// swotGroupXML writes the group for one grid geometry.
+func swotGroupXML(panels []nativePanelData, bounds types.BoundingBox, shapeIDBase uint32, tints []taxonomyTint, grid swotGrid) string {
 	headerSize, bodySize := grid.headerSize, grid.bodySize
 
 	var children [][]byte
@@ -185,59 +205,46 @@ type swotGrid struct {
 // when an even 2x2 cannot hold its text.
 var swotColumnShares = [...]int64{50, 55, 45, 60, 40, 65, 35}
 
-// swotGridGeometry splits bounds into four even quadrants. Where one of them
-// cannot hold its text even at the smaller pair, the rows (and, if that is
-// not enough, the columns) are sized by what their text needs, so a short or
-// narrow page keeps every quadrant at its written size
-// (go-slide-creator-wuls3). When no split holds it the even grid stays and
-// the readability checks report it.
-func swotGridGeometry(panels []nativePanelData, bounds types.BoundingBox, fontName string) swotGrid {
+// swotEvenGrid splits bounds into four even quadrants.
+func swotEvenGrid(panels []nativePanelData, bounds types.BoundingBox) swotGrid {
 	quadW := (bounds.Width - swotGap) / 2
 	quadH := (bounds.Height - swotGap) / 2
 	g := swotGrid{colW: [2]int64{quadW, quadW}, rowH: [2]int64{quadH, quadH}}
 	g.headerSize, g.bodySize = swotTypeSizes(panels, quadW, quadH)
 	header := swotHeaderHeight(panels, quadW, quadH, g.headerSize)
 	g.headerCY = [2]int64{header, header}
-
-	limit := 4 * bounds.Height
-	fits := true
-	for _, p := range panels {
-		if swotBodyNeedEMU(p.body, quadW, limit, g.bodySize, fontName, false) > quadH-header {
-			fits = false
-			break
-		}
-	}
-	if fits {
-		return g
-	}
-	for _, try := range swotFitTries() {
-		share, compact := try.share, try.compact
-		colW := [2]int64{(bounds.Width - swotGap) * share / 100, 0}
-		colW[1] = bounds.Width - swotGap - colW[0]
-		var head, need [2]int64
-		for i, p := range panels {
-			probe := swotHeaderTextAt(p.title, taxonomyTint{}, swotHeaderFontSize)
-			probe.AutoFit = "normAutofit"
-			head[i/2] = max(head[i/2], nativeTextNeedEMU(probe, colW[i%2], limit))
-		}
-		for i, p := range panels {
-			body := swotBodyNeedEMU(p.body, colW[i%2], limit, swotBodyFontSize, fontName, compact)
-			need[i/2] = max(need[i/2], head[i/2]+body)
-		}
-		spare := bounds.Height - swotGap - need[0] - need[1]
-		if spare < 0 {
-			continue
-		}
-		return swotGrid{
-			colW:       colW,
-			rowH:       [2]int64{need[0] + spare/2, bounds.Height - swotGap - need[0] - spare/2},
-			headerCY:   head,
-			headerSize: swotHeaderFontSize,
-			bodySize:   swotBodyFontSize,
-			compact:    compact,
-		}
-	}
 	return g
+}
+
+// swotSplitGrid sizes the columns by try and the rows by what their text
+// needs in them, so a short or narrow page keeps every quadrant at its written
+// size (go-slide-creator-wuls3). It reports false when the rows do not fit.
+func swotSplitGrid(panels []nativePanelData, bounds types.BoundingBox, fontName string, try swotFitTry) (swotGrid, bool) {
+	limit := 4 * bounds.Height
+	colW := [2]int64{(bounds.Width - swotGap) * try.share / 100, 0}
+	colW[1] = bounds.Width - swotGap - colW[0]
+	var head, need [2]int64
+	for i, p := range panels {
+		probe := swotHeaderTextAt(p.title, taxonomyTint{}, swotHeaderFontSize)
+		probe.AutoFit = "normAutofit"
+		head[i/2] = max(head[i/2], nativeTextNeedEMU(probe, colW[i%2], limit))
+	}
+	for i, p := range panels {
+		body := swotBodyNeedEMU(p.body, colW[i%2], limit, swotBodyFontSize, fontName, try.compact)
+		need[i/2] = max(need[i/2], head[i/2]+body)
+	}
+	spare := bounds.Height - swotGap - need[0] - need[1]
+	if spare < 0 {
+		return swotGrid{}, false
+	}
+	return swotGrid{
+		colW:       colW,
+		rowH:       [2]int64{need[0] + spare/2, bounds.Height - swotGap - need[0] - spare/2},
+		headerCY:   head,
+		headerSize: swotHeaderFontSize,
+		bodySize:   swotBodyFontSize,
+		compact:    try.compact,
+	}, true
 }
 
 // swotFitTry is one way of splitting a grid an even 2x2 cannot hold.
@@ -271,16 +278,15 @@ func swotCompact(tb *pptx.TextBody) {
 }
 
 // swotBodyNeedEMU is the height a quadrant body needs, measured in the
-// template's face as well as the default one: a wider face (Arial for
-// Calibri) wraps an item the default holds on one line.
+// template's face: a wider one (Arial for Calibri) wraps an item the default
+// measure holds on one line.
 func swotBodyNeedEMU(body string, width, limit int64, size int, fontName string, compact bool) int64 {
 	tb := swotBodyTextAt(body, "", size)
 	if compact {
 		swotCompact(&tb)
 	}
-	need := nativeTextNeedEMU(tb, width, limit)
 	tb.ThemeFonts = pptx.ThemeFonts{Major: fontName, Minor: fontName}
-	return max(need, nativeTextNeedEMU(tb, width, limit))
+	return nativeTextNeedEMU(tb, width, limit)
 }
 
 // generateSWOTHeaderXML produces the header shape of a SWOT quadrant.
@@ -371,7 +377,7 @@ func swotHeaderHeight(panels []nativePanelData, quadW, quadH int64, fontSize int
 
 // swotGridHeight is the 2x2 grid height at which no quadrant body shrinks,
 // measured with the writer's own text bodies (see fitNativeFramework).
-func swotGridHeight(panels []nativePanelData, bounds types.BoundingBox, fontName string) nativeFrameworkHeight {
+func swotGridHeight(panels []nativePanelData, bounds types.BoundingBox) nativeFrameworkHeight {
 	quadW := (bounds.Width - swotGap) / 2
 	if quadW <= 2*swotBodyInset || len(panels) == 0 {
 		return nativeFrameworkHeight{}
@@ -382,7 +388,7 @@ func swotGridHeight(panels []nativePanelData, bounds types.BoundingBox, fontName
 		probe := swotHeaderText(p.title, taxonomyTint{})
 		probe.AutoFit = "normAutofit"
 		h := nativeTextNeedEMU(probe, quadW, limit)
-		b := max(swotBodyNeedEMU(p.body, quadW, limit, swotBodyFontSize, fontName, false),
+		b := max(nativeTextNeedEMU(swotBodyText(p.body, ""), quadW, limit),
 			2*panelLineHeightEMU(swotBodyFontSize)+nativeCardSeamInsetEMU+swotBodyInset)
 		header, body = max(header, h), max(body, b)
 		ink += max(0, h-swotBodyInset-nativeCardSeamInsetEMU) + max(0, b-swotBodyInset-nativeCardSeamInsetEMU)
