@@ -183,3 +183,15 @@ func TestGenerateChartFrame(t *testing.T) {
 		}
 	}
 }
+
+// A single series takes the chart's accent; several keep the theme's cycle.
+func TestNativeChartAccentOnSingleSeries(t *testing.T) {
+	c := &NativeChart{Type: NativeChartColumn, Series: []NativeChartSeries{{}}, Accent: `<a:schemeClr val="accent2"/>`}
+	if got := c.fill(0); got != c.Accent {
+		t.Errorf("single series fill = %s", got)
+	}
+	c.Series = append(c.Series, NativeChartSeries{})
+	if got := c.fill(0); got != schemeFill(0) {
+		t.Errorf("multi series fill = %s", got)
+	}
+}

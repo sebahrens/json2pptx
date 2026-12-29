@@ -298,6 +298,10 @@ func TestDeriveInitials(t *testing.T) {
 		{"Jean-Luc Picard", "JL"}, // hyphen splits → "Jean", "Luc", "Picard" → JL
 		{"li", "L"},
 		{"123 Numbers", "N"}, // digits skipped until letter found
+		{"Consultant 1", "C1"},
+		{"Consultant 2", "C2"},
+		{"Site Lead 12", "SL12"},
+		{"Room 404", "R"}, // a long number is not a sequence number
 	}
 	for _, tt := range tests {
 		got := deriveInitials(tt.in)

@@ -447,7 +447,9 @@ func applyChartPalette(style *svggen.StyleSpec, spec *types.DiagramSpec, contras
 // template's primary fill, the slot patterns, tables and native diagrams
 // emphasise in (color_roles.primary_fill), judged against the page the chart
 // is drawn on as a pattern's default accent is (go-slide-creator-2dy9q). A
-// chart with authored colours keeps them.
+// chart with authored colours keeps them. A single-series chart with no
+// highlight is all emphasis, so its series takes the same colour
+// (go-slide-creator-dqtmb); multi-series palettes are unchanged.
 func applyChartHighlight(style *svggen.StyleSpec, spec *types.DiagramSpec, background string) {
 	if len(style.ThemeColors) == 0 || (spec.Style != nil && len(spec.Style.Colors) > 0) {
 		return
@@ -458,6 +460,38 @@ func applyChartHighlight(style *svggen.StyleSpec, spec *types.DiagramSpec, backg
 	}
 	slot := patterns.PrimaryFillOnCanvas(theme, background)
 	style.HighlightColor = resolveSchemeColorToHex(slot, theme)
+	if !singleSeriesChart(spec) {
+		return
+	}
+	palette := []string{style.HighlightColor}
+	for _, hex := range style.DataPalette {
+		if !strings.EqualFold(hex, style.HighlightColor) {
+			palette = append(palette, hex)
+		}
+	}
+	style.DataPalette = palette
+}
+
+// singleSeriesColorTypes are the chart types that draw one series in one
+// colour. Pie, donut, funnel and waterfall colour by category or sign.
+var singleSeriesColorTypes = map[string]bool{
+	"bar": true, "bar_chart": true, "column": true, "line": true, "line_chart": true,
+	"area": true, "area_chart": true, "grouped_bar": true, "grouped_bar_chart": true,
+	"stacked_bar": true, "stacked_bar_chart": true, "stacked_area": true, "stacked_area_chart": true,
+}
+
+// singleSeriesChart reports a one-series chart that names no highlight and no
+// colours of its own.
+func singleSeriesChart(spec *types.DiagramSpec) bool {
+	if !singleSeriesColorTypes[spec.Type] || chartSeriesCount(spec) != 1 {
+		return false
+	}
+	_, colors := spec.Data["colors"]
+	highlight := spec.Data["highlight"]
+	if list, ok := highlight.([]any); ok && len(list) == 0 {
+		highlight = nil
+	}
+	return !colors && highlight == nil
 }
 
 // diagramOutputSpec builds the svggen output spec: size, fit mode and scale.

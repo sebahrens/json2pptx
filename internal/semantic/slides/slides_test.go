@@ -494,8 +494,7 @@ func TestCompileChartInsight_PatternNoChart(t *testing.T) {
 
 func TestCompileChartInsight_TakeawayPreservesChart(t *testing.T) {
 	// A usable chart + takeaway but no explicit insights must still emit the
-	// chart-insights-split pattern with the chart — the takeaway becomes the
-	// single insight. Regression for the silent chart drop (go-slide-creator-q7hf).
+	// chart, with the takeaway beside it. Regression for the silent chart drop (go-slide-creator-q7hf).
 	in := Input{
 		Title:    "Trend",
 		Takeaway: "Revenue is accelerating",
@@ -511,24 +510,14 @@ func TestCompileChartInsight_TakeawayPreservesChart(t *testing.T) {
 	if err != nil {
 		t.Fatalf("CompileChartInsight: %v", err)
 	}
-	if slide.Pattern == nil || slide.Pattern.Name != "chart-insights-split" {
-		t.Fatalf("Pattern = %+v, want chart-insights-split (chart must not be dropped)", slide.Pattern)
+	// A native chart with the takeaway beside it (go-slide-creator-dqtmb): the
+	// slide states its implication once and the chart is not dropped.
+	last := slide.Content[len(slide.Content)-1]
+	if slide.Pattern != nil || last.DiagramValue == nil || last.DiagramValue.Type != "bar" {
+		t.Fatalf("pattern = %+v, content = %+v, want a native chart", slide.Pattern, slide.Content)
 	}
-	var vals chartInsightsValues
-	if err := json.Unmarshal(slide.Pattern.Values, &vals); err != nil {
-		t.Fatalf("unmarshal values: %v", err)
-	}
-	if vals.Chart == nil || vals.Chart.Type != "bar" {
-		t.Errorf("chart not embedded: %+v", vals.Chart)
-	}
-	// The takeaway is the slide's stated implication: the so-what callout, not
-	// a one-item list, so the slide is not reported as missing its takeaway
-	// (go-slide-creator-5ba5m).
-	if len(vals.Insights) != 0 || vals.SoWhat != "Revenue is accelerating" {
-		t.Errorf("insights = %v, so_what = %q, want the takeaway as the so_what callout", vals.Insights, vals.SoWhat)
-	}
-	if slide.Takeaway != "" {
-		t.Errorf("takeaway %q is printed a second time in the band", slide.Takeaway)
+	if slide.Takeaway != "Revenue is accelerating" || slide.TakeawayPlacement != PlacementBeside {
+		t.Errorf("takeaway = %q (%q), want it beside the chart", slide.Takeaway, slide.TakeawayPlacement)
 	}
 
 	// Asked for as two-column there is nothing for the second column: the chart

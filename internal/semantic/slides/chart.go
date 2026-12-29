@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/sebahrens/json2pptx/internal/deckinput"
 	"github.com/sebahrens/json2pptx/internal/patterns"
@@ -49,6 +50,9 @@ func ChartInsightInsightCount(body map[string]any) int {
 // native two-column fallback: it must resolve to 1–ChartInsightMaxInsights
 // usable insight items (bullets or a lone callout).
 func ChartInsightPatternFeasible(body map[string]any) bool {
+	if chartLoneCallout(body, strField(body, "takeaway")) != "" {
+		return false
+	}
 	n := ChartInsightInsightCount(body)
 	return n >= 1 && n <= ChartInsightMaxInsights
 }
@@ -69,6 +73,12 @@ func CompileChartInsight(in Input) (*deckinput.SlideInput, []SourceLink, error) 
 	// carries the slide's content, so the band is what gives way
 	// (go-slide-creator-pyxn).
 	in.Takeaway = dropDuplicateTakeaway(in.Takeaway, insights)
+
+	if in.Override.Layout != "two-column" {
+		if callout := chartLoneCallout(in.Body, in.Takeaway); callout != "" {
+			return compileChartCallout(in, callout)
+		}
+	}
 
 	if len(insights) == 0 || len(insights) > ChartInsightMaxInsights || in.Override.Layout == "two-column" {
 		return compileChartFallback(in, insights, insightsField)
@@ -161,6 +171,68 @@ func CompileChartInsight(in Input) (*deckinput.SlideInput, []SourceLink, error) 
 	}
 
 	links = append(links, applyTakeaway(slide, in)...)
+	return slide, links, nil
+}
+
+// chartLoneCallout is the one sentence of a chart_insight that has a chart and
+// no insight bullets: the scalar "insight", else the takeaway. It is "" when
+// the slide keeps chart-insights-split: there are bullets, "insight" and a
+// different takeaway are both authored (one beside, one in the band), the
+// takeaway is asked for in the band or drawn on the chart, or the sentence is
+// longer than the callout budget.
+func chartLoneCallout(body map[string]any, takeaway string) string {
+	if chartSpec(body) == nil || strField(body, "layout") == "two-column" {
+		return ""
+	}
+	insights, field := chartInsights(body)
+	switch {
+	case field == "insight" && len(insights) == 1:
+		if takeaway != "" && !strings.EqualFold(strings.TrimSpace(takeaway), strings.TrimSpace(insights[0])) {
+			if placement, _ := ChartTakeawayPlacement(body); placement != PlacementAnnotation {
+				return ""
+			}
+		}
+		takeaway = insights[0]
+	case len(insights) != 0:
+		return ""
+	default:
+		if placement, _ := ChartTakeawayPlacement(body); placement != PlacementBeside {
+			return ""
+		}
+		takeaway = strField(body, "takeaway")
+	}
+	if utf8.RuneCountInString(takeaway) > chartSoWhatMax {
+		return ""
+	}
+	return takeaway
+}
+
+// compileChartCallout draws a chart with its lone sentence as a native chart
+// slide whose takeaway is set beside it, so it is the same full-height panel
+// every other exhibit gets (go-slide-creator-dqtmb). takeaway_placement: band
+// keeps an "insight" in the band.
+func compileChartCallout(in Input, callout string) (*deckinput.SlideInput, []SourceLink, error) {
+	in.Takeaway = callout
+	slide, links, err := compileChartFallback(in, nil, "")
+	if err != nil {
+		return nil, nil, err
+	}
+	slide.SlideType, slide.LayoutID = "content", "content"
+	for i := range slide.Content {
+		if d := slide.Content[i].DiagramValue; d != nil {
+			chart := *d
+			// One series has no legend, so its name captions the plot.
+			if chart.Title == "" {
+				if _, names, _ := chartPoints(chart.Data); len(names) == 1 {
+					chart.Title = names[0]
+				}
+			}
+			slide.Content[i].DiagramValue = &chart
+		}
+	}
+	if RequestedTakeawayPlacement(in.Body) != PlacementBand {
+		links = append(links, ApplyBesideTakeaway(slide, in.rawSlide(), in.semSlide()))
+	}
 	return slide, links, nil
 }
 
