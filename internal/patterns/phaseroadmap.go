@@ -537,7 +537,7 @@ func (b phaseRoadmapBuild) bandRow(fit phaseRoadmapFit) jsonschema.GridRowInput 
 				Text:      withTextInsets(boldCtrText(pptx.ConvertMarkdownEmphasis(p.Name), chev.labelPt, ink), valueChainArrowInsetPt),
 			},
 		}
-		applyCellOverride(cells[i], b.cellOverrides, b.phaseIdx0+i, accent, "top", 4)
+		applyCellOverride(cells[i], b.cellOverrides, b.phaseIdx0+i, accent)
 	}
 	h := chev.rowHeightPt(ctx.themeFonts(), cells)
 	// A name that sets on one line within a renderer's wider face of its shape
@@ -699,12 +699,12 @@ func (b phaseRoadmapBuild) overridden(paras []textPara, idx int) []textPara {
 	return out.Paragraphs
 }
 
-// panelAccentBar gives phase i's panel the top accent bar when the cell
-// override of its date range or its description asks for one.
+// panelAccentBar outlines phase i's panel in the accent when the cell
+// override of its date range or its description asks for accent_bar.
 func (b phaseRoadmapBuild) panelAccentBar(cell *jsonschema.GridCellInput, i int) {
 	for _, idx := range []int{b.dateIdx0 + i, b.descIdx0 + i} {
 		if co, ok := b.cellOverrides[idx].(*CellOverride); ok && co != nil && co.AccentBar {
-			cell.AccentBar = &jsonschema.AccentBarInput{Position: "top", Color: b.accent, Width: 4}
+			markOutline(cell, b.accent)
 		}
 	}
 }
@@ -776,7 +776,7 @@ func (b phaseRoadmapBuild) milestoneRow(fit phaseRoadmapFit, milestoneSize float
 		default:
 			milestoneCells[i] = phaseRoadmapMilestoneCell(colW, label, milestoneSize, accent, ink, b.derivedEnd[i])
 		}
-		applyCellOverride(milestoneCells[i], cellOverrides, milestoneIdx0+i, accent, "top", 4)
+		applyCellOverride(milestoneCells[i], cellOverrides, milestoneIdx0+i, accent)
 	}
 	return jsonschema.GridRowInput{MinHeight: msH, MaxHeight: msH, Cells: milestoneCells}
 }
@@ -1203,9 +1203,9 @@ func (b phaseRoadmapBuild) layoutAt(fit phaseRoadmapFit, descSize float64) phase
 	if n := len(b.vals.Phases); len(b.vals.ParallelTracks) > 0 {
 		tracks := buildPhaseRoadmapTracks(ctx, b.vals, b.accent, b.lightInk(), b.panelTone(), b.bodySize, b.headerSize, fit)
 		trackIdx0 := b.descIdx0 + n
-		applyCellOverride(tracks.label, b.cellOverrides, trackIdx0, b.accent, "top", 4)
+		applyCellOverride(tracks.label, b.cellOverrides, trackIdx0, b.accent)
 		for i, bar := range tracks.bars {
-			applyCellOverride(bar, b.cellOverrides, trackIdx0+1+i, b.accent, "top", 4)
+			applyCellOverride(bar, b.cellOverrides, trackIdx0+1+i, b.accent)
 		}
 		t.barPt = tracks.barPt
 		rows = append(rows, jsonschema.GridRowInput{

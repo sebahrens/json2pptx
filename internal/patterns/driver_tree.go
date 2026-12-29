@@ -470,7 +470,7 @@ func (dt *driverTree) expandSlabs(ctx ExpandContext, vals *DriverTreeValues, ovr
 						Text:     buildDriverTreeNodeText(vals.Root.Label, vals.Root.Unit, rootSize, rootInk),
 					},
 				}
-				applyCellOverride(rootCell, cellOverrides, 0, baseAccent, "left", 4)
+				applyCellOverride(rootCell, cellOverrides, 0, baseAccent)
 				rowCells = append(rowCells, rootCell)
 			}
 
@@ -484,7 +484,7 @@ func (dt *driverTree) expandSlabs(ctx ExpandContext, vals *DriverTreeValues, ovr
 						Text:     buildDriverTreeNodeText(branch.Label, branch.Unit, branchSize, readableTextOn(ctx, branchTone, "dk1")),
 					},
 				}
-				applyCellOverride(branchCell, cellOverrides, branchIdx0+branchPos, branchAccent, "left", 4)
+				applyCellOverride(branchCell, cellOverrides, branchIdx0+branchPos, branchAccent)
 				rowCells = append(rowCells, branchCell)
 			}
 
@@ -496,7 +496,7 @@ func (dt *driverTree) expandSlabs(ctx ExpandContext, vals *DriverTreeValues, ovr
 					Text:     labelText(pptx.ConvertMarkdownEmphasis(leaf), leafSize, false, "dk1", "l"),
 				},
 			}
-			applyCellOverride(leafCell, cellOverrides, leafIdx0+leafCounter, branchAccent, "left", 4)
+			applyCellOverride(leafCell, cellOverrides, leafIdx0+leafCounter, branchAccent)
 			rowCells = append(rowCells, leafCell)
 			leafCounter++
 
@@ -514,7 +514,7 @@ func (dt *driverTree) expandSlabs(ctx ExpandContext, vals *DriverTreeValues, ovr
 							Text:     buildDriverTreeAnnotationText(pptx.ConvertMarkdownEmphasis(annotationText), leafSize),
 						},
 					}
-					applyCellOverride(annotCell, cellOverrides, annotIdx0+annotCounter, branchAccent, "left", 4)
+					applyCellOverride(annotCell, cellOverrides, annotIdx0+annotCounter, branchAccent)
 					rowCells = append(rowCells, annotCell)
 					annotCounter++
 				} else {

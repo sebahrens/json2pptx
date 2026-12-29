@@ -803,7 +803,7 @@ func measureTimelineDotsAt(ctx ExpandContext, stops TimelineHorizontalValues, ov
 			Fill:     noFill,
 			Text:     buildTimelineDotsText(paras, "t", trim == timelineTrimAll, trim >= timelineTrimOuter, n),
 		}}
-		applyCellOverride(cell, cellOverrides, i, accent, "top", 4)
+		applyCellOverride(cell, cellOverrides, i, accent)
 		fit.stopCells[i] = cell
 		labelH = math.Max(labelH, sizedTextHeightPt(font, textW,
 			textParagraph{text: stop.Label, size: labelSize, bold: true},
@@ -908,7 +908,7 @@ func (th *timelineHorizontal) expandChevron(ctx ExpandContext, stops *TimelineHo
 			Shape: shape,
 		}
 
-		applyCellOverride(gc, cellOverrides, i, accent, "top", 4)
+		applyCellOverride(gc, cellOverrides, i, accent)
 
 		chevronCells[i] = gc
 	}

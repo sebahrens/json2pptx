@@ -146,7 +146,7 @@ type KPIOverrides struct {
 	SmallSize      float64 `json:"small_size,omitempty"`
 	CellAccentMode string  `json:"cell_accent_mode,omitempty"` // uniform | alternate | progressive
 	// Style picks the container: "open" sets the numbers on the canvas between
-	// hairline dividers, "tiles" keeps a tinted card under an accent rule
+	// hairline dividers, "tiles" keeps a tinted card
 	// (kpi-inline calls that "tinted" and also takes "solid"). Unset, plain
 	// value + caption cells are open, and cells with icons or a semantic /
 	// per-cell accent keep their container (go-slide-creator-8zles).

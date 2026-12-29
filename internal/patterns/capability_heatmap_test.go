@@ -202,10 +202,9 @@ func TestCapabilityHeatmap_ExpandOverrides(t *testing.T) {
 	if got := string(grid.Rows[1].Cells[0].Shape.Fill); got != `"accent3"` {
 		t.Errorf("accent override: tier 0 fill = %s", got)
 	}
-	if grid.Rows[0].Cells[0].AccentBar == nil || grid.Rows[1].Cells[0].AccentBar == nil {
-		t.Error("cell overrides 0 (header) and 4 (first cell) should carry accent bars")
-	}
-	if grid.Rows[1].Cells[1].AccentBar != nil {
+	assertOutlined(t, grid.Rows[0].Cells[0], "")
+	assertOutlined(t, grid.Rows[1].Cells[0], "")
+	if isOutlined(grid.Rows[1].Cells[1]) {
 		t.Error("accent bar leaked to an unaddressed cell")
 	}
 }

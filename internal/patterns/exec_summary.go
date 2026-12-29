@@ -24,7 +24,7 @@ import (
 //   [ 1 ]  Bold lead-in statement            Supporting evidence sentence …
 //   ─────────────────────────────────────────────────────────────────────────
 //   [ 2 ]  …                                  …
-//   ▌Bottom line: optional takeaway band (flush accent bar, bold text)
+//   Bottom line: optional takeaway band (bold text)
 //
 // Rows start at their measured text height and short summaries distribute
 // surplus content-zone height into the point rows. Dividers and the bottom
@@ -127,7 +127,7 @@ type ExecSummaryOverrides struct {
 	// Layout is "rows" (default: numbered or dotted rows) or "cards" (4-5 short
 	// points as a card grid) (go-slide-creator-hlzxw).
 	Layout string `json:"layout,omitempty"`
-	// TakeawayEmphasis styles the bottom-line band: "" (the accent bar), "bar",
+	// TakeawayEmphasis styles the bottom-line band: "" (plain bold text), "bar",
 	// "subtle" (5% neutral tint) or "strong" (solid accent).
 	TakeawayEmphasis string `json:"takeaway_emphasis,omitempty"`
 }
@@ -248,14 +248,14 @@ func (e *execSummary) Schema() *Schema {
 	valuesSchema := ObjectSchema(
 		map[string]*Schema{
 			"points":      ArraySchema(pointSchema, execSummaryMinPoints, execSummaryMaxPoints).WithDescription("3-5 key messages, most important first"),
-			"bottom_line": StringSchema(execSummaryBottomLineMax).WithDescription("Optional recommendation / ask rendered as the takeaway band under the points (flush accent bar, bold dk1 text, no box); about 102 readable characters with 4-5 points"),
+			"bottom_line": StringSchema(execSummaryBottomLineMax).WithDescription("Optional recommendation / ask rendered as the takeaway band under the points (bold dk1 text, no bar, no box); about 102 readable characters with 4-5 points"),
 		},
 		[]string{"points"},
 	).WithAdditionalProperties(false)
 
 	overridesSchema := ObjectSchema(
 		map[string]*Schema{
-			"accent":            StringSchema(0).WithDescription("Accent scheme color for numbers and the bottom-line accent bar (default accent1)").WithDefault("accent1"),
+			"accent":            StringSchema(0).WithDescription("Accent scheme color for numbers (default accent1)").WithDefault("accent1"),
 			"semantic_accent":   semanticAccentSchema(),
 			"header_size":       NumberSchema(12, 40).WithDescription("Lead-in font size in points (default 17; 16 with 5 points)"),
 			"body_size":         NumberSchema(12, 40).WithDescription("Support text font size in points (default 14; 13 with 5 points)"),
@@ -381,7 +381,7 @@ func (e *execSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 			cells = append(cells, execSummaryNumberCell(marker, numSize, inkOnLight(ctx, accent, 3.0), lay.padPt))
 		}
 		leadCell := execSummaryLeadCellFor(p, execSummaryStacked(vals), leadSize, supportSize, tallest, leadInk, lay.padPt)
-		applyCellOverride(leadCell, cellOverrides, i, accent, "left", 4)
+		applyCellOverride(leadCell, cellOverrides, i, accent)
 		cells = append(cells, leadCell)
 		if len(cells) < len(cols) {
 			cells = append(cells, execSummarySupportCell(p.Support, supportSize, tallest, lay.padPt))
@@ -390,7 +390,7 @@ func (e *execSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 	}
 
 	if bottomPt > 0 {
-		// The ask is the shared takeaway component: a flush accent bar and
+		// The ask is the shared takeaway component: a bold text,
 		// bold dk1 text, no box, no outline (go-slide-creator-7b5o6).
 		rows = append(rows, TakeawayRows(ctx, execSummaryTakeaway(vals.BottomLine, baseAccent, ovr.TakeawayEmphasis, lay.bottomSize, lay.leadSize), len(cols), areaW, lay.rowGapPt)...)
 	}

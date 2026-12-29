@@ -465,10 +465,10 @@ func (r *roadmapPhased) expandGrid(ctx ExpandContext, vals *RoadmapPhasedValues,
 					Fill:     noFill,
 					Text:     labelText(phase, headerSize, true, "dk1", "ctr"),
 				},
-				AccentBar: &jsonschema.AccentBarInput{Position: "top", Color: accent, Width: peerRuleWidthPt},
+				AccentBar: &jsonschema.AccentBarInput{Position: "bottom", Color: accent, Width: roadmapAxisRulePt},
 			}
 		}
-		applyCellOverride(headerCells[i+1], cellOverrides, cellIdx, accent, "left", 4)
+		applyCellOverride(headerCells[i+1], cellOverrides, cellIdx, accent)
 		cellIdx++
 	}
 	rows = append(rows, jsonschema.GridRowInput{Height: 15, Cells: headerCells})
@@ -486,7 +486,7 @@ func (r *roadmapPhased) expandGrid(ctx ExpandContext, vals *RoadmapPhasedValues,
 				Text:     nameText,
 			},
 		}
-		applyCellOverride(rowCells[0], cellOverrides, cellIdx, accent, "left", 4)
+		applyCellOverride(rowCells[0], cellOverrides, cellIdx, accent)
 		cellIdx++
 
 		// Phase items (pills)
@@ -509,7 +509,7 @@ func (r *roadmapPhased) expandGrid(ctx ExpandContext, vals *RoadmapPhasedValues,
 					},
 				}
 			}
-			applyCellOverride(rowCells[j+1], cellOverrides, cellIdx, accent, "left", 4)
+			applyCellOverride(rowCells[j+1], cellOverrides, cellIdx, accent)
 			cellIdx++
 		}
 

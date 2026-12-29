@@ -305,31 +305,31 @@ overrides.title_size/false	decode: json: cannot unmarshal bool into Go struct fi
 overrides.title_size/empty-array	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.title_size of type float64
 overrides.title_size/empty-object	decode: json: cannot unmarshal object into Go struct field FrameworkGridOverrides.title_size of type float64
 overrides.title_size/array-3	decode: json: cannot unmarshal array into Go struct field FrameworkGridOverrides.title_size of type float64
-cell-expand.all[0]	validate=ok expand=grid e67130d2f7e46fed warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 164b6a924a02d5ca warnings=[]
-cell-expand.all[2]	validate=ok expand=grid 98f5c2df575d4944 warnings=[]
-cell-expand.all[3]	validate=ok expand=grid b77ab07b60fdc309 warnings=[]
-cell-expand.all[4]	validate=ok expand=grid 8ce13770ce2ebd0d warnings=[]
-cell-expand.all[5]	validate=ok expand=grid 68bc2d8c15cd6dba warnings=[]
-cell-expand.all[6]	validate=ok expand=grid 8c93c86963362057 warnings=[]
-cell-expand.all[7]	validate=ok expand=grid f8211159ffafcfd2 warnings=[]
-cell-expand.all[8]	validate=ok expand=grid 252feaa9ccb09713 warnings=[]
-cell-expand.all[9]	validate=ok expand=grid b7855ff2f033f5fc warnings=[]
-cell-expand.all[10]	validate=ok expand=grid 1e456a492d001723 warnings=[]
+cell-expand.all[0]	validate=ok expand=grid e289553b14ed0d60 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid b9ea47173a0bef5a warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 1316f1ba5d6ecd26 warnings=[]
+cell-expand.all[3]	validate=ok expand=grid c223db9e7cffb33e warnings=[]
+cell-expand.all[4]	validate=ok expand=grid dba01bde2af860e4 warnings=[]
+cell-expand.all[5]	validate=ok expand=grid 72fabc348dfbada6 warnings=[]
+cell-expand.all[6]	validate=ok expand=grid cd0c938b528877dd warnings=[]
+cell-expand.all[7]	validate=ok expand=grid ecae8e90b27bb59c warnings=[]
+cell-expand.all[8]	validate=ok expand=grid c82c6c546770421a warnings=[]
+cell-expand.all[9]	validate=ok expand=grid e48384bbc5db4ef2 warnings=[]
+cell-expand.all[10]	validate=ok expand=grid 292c6a9075908a1f warnings=[]
 cell-expand.all[11]	validate=VE {"pattern":"framework-grid","path":"cell_overrides[11]","code":"out_of_range","message":"framework-grid: cell_overrides key 11 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"framework-grid","path":"cell_overrides[12]","code":"out_of_range","message":"framework-grid: cell_overrides key 12 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"framework-grid","path":"cell_overrides[13]","code":"out_of_range","message":"framework-grid: cell_overrides key 13 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid 175eef857d68cfbd warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid 8afae5d9244f34fa warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 36da79f4d92c46eb warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid 0e120aeb56882771 warnings=[]
-cell-expand.bar[4]	validate=ok expand=grid 532031b0c0f5f0d6 warnings=[]
-cell-expand.bar[5]	validate=ok expand=grid 7ab2484845087400 warnings=[]
-cell-expand.bar[6]	validate=ok expand=grid 7d3b284d7e06c5e3 warnings=[]
-cell-expand.bar[7]	validate=ok expand=grid 7f9888d8b9c13133 warnings=[]
-cell-expand.bar[8]	validate=ok expand=grid 3212ab9631edc651 warnings=[]
-cell-expand.bar[9]	validate=ok expand=grid 46e86b50a577d4d5 warnings=[]
-cell-expand.bar[10]	validate=ok expand=grid 52029a846e0b7c2d warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid f936c1cf63aefeec warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 674168266e74b556 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid 12df22432efc0e40 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 3af95c8aaa8c8cec warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid 7f0bd5d59ad8a211 warnings=[]
+cell-expand.bar[5]	validate=ok expand=grid 9b837470aead3b04 warnings=[]
+cell-expand.bar[6]	validate=ok expand=grid 6342ab69f9580654 warnings=[]
+cell-expand.bar[7]	validate=ok expand=grid beb53ea1c352780d warnings=[]
+cell-expand.bar[8]	validate=ok expand=grid 2b1d6996af031d9c warnings=[]
+cell-expand.bar[9]	validate=ok expand=grid ea09a00a99e71a01 warnings=[]
+cell-expand.bar[10]	validate=ok expand=grid 21a039f6a4f2b98e warnings=[]
 cell-expand.bar[11]	validate=VE {"pattern":"framework-grid","path":"cell_overrides[11]","code":"out_of_range","message":"framework-grid: cell_overrides key 11 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.bar[12]	validate=VE {"pattern":"framework-grid","path":"cell_overrides[12]","code":"out_of_range","message":"framework-grid: cell_overrides key 12 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.bar[13]	validate=VE {"pattern":"framework-grid","path":"cell_overrides[13]","code":"out_of_range","message":"framework-grid: cell_overrides key 13 out of range [0,10] (indices: row by row — each row's label, then its cards)","fix":{"kind":"replace_value","params":{"max":10,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false

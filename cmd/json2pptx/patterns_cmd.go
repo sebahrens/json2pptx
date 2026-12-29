@@ -483,7 +483,7 @@ func parsePatternInputFile(content []byte, name string) *PatternInput {
 func patternCalloutSchemaJSON() json.RawMessage {
 	return json.RawMessage(`{
   "type": "object",
-  "description": "Optional takeaway band rendered below the pattern content (flush 3pt accent bar, 14pt bold dk1 text, 16pt of air above)",
+  "description": "Optional takeaway band rendered below the pattern content (14pt bold dk1 text, 16pt of air above)",
   "properties": {
     "text": {
       "type": "string",
@@ -491,7 +491,7 @@ func patternCalloutSchemaJSON() json.RawMessage {
     },
     "emphasis": {
       "type": "string",
-      "description": "Takeaway band style: bold (default) = flush accent bar + bold dk1 text, no fill, no outline (bar names the same look); italic / bold-italic set the text italic; subtle adds a 5% neutral tint; strong is a solid accent band; band is a dark neutral band",
+      "description": "Takeaway band style: bold (default) = bold dk1 text, no bar, fill or outline (bar names the same look); italic / bold-italic set the text italic; subtle adds a 5% neutral tint; strong is a solid accent band; band is a dark neutral band",
       "enum": ["bold", "italic", "bold-italic", "bar", "band", "subtle", "strong"]
     },
     "accent": {

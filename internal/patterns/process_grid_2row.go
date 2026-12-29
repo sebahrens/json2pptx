@@ -311,7 +311,7 @@ func (p *processGrid2Row) Expand(ctx ExpandContext, values, overrides any, cellO
 
 	row1Cells := make([]*jsonschema.GridCellInput, numCols)
 	row1Cells[0] = buildProcessGrid2RowLabelCell(ctx, vals.Row1Label, rowLabelSize)
-	applyCellOverride(row1Cells[0], cellOverrides, cellIdx, baseAccent, "left", 4)
+	applyCellOverride(row1Cells[0], cellOverrides, cellIdx, baseAccent)
 	cellIdx++
 	// Under column headers the header underline already tops the first
 	// track; a second rule beneath it would read as a doubled line.
@@ -325,13 +325,13 @@ func (p *processGrid2Row) Expand(ctx ExpandContext, values, overrides any, cellO
 		} else {
 			row1Cells[1+i] = buildProcessGrid2RowPhaseRuledCell(ctx, phase, row1Rule, NeutralTint8, phaseSize)
 		}
-		applyCellOverride(row1Cells[1+i], cellOverrides, cellIdx, baseAccent, "left", 4)
+		applyCellOverride(row1Cells[1+i], cellOverrides, cellIdx, baseAccent)
 		cellIdx++
 	}
 
 	row2Cells := make([]*jsonschema.GridCellInput, numCols)
 	row2Cells[0] = buildProcessGrid2RowLabelCell(ctx, vals.Row2Label, rowLabelSize)
-	applyCellOverride(row2Cells[0], cellOverrides, cellIdx, baseAccent, "left", 4)
+	applyCellOverride(row2Cells[0], cellOverrides, cellIdx, baseAccent)
 	cellIdx++
 	for i, phase := range vals.Row2Phases {
 		switch {
@@ -342,7 +342,7 @@ func (p *processGrid2Row) Expand(ctx ExpandContext, values, overrides any, cellO
 		default:
 			row2Cells[1+i] = buildProcessGrid2RowPhaseRuledCell(ctx, phase, row2Color, NeutralTint4, phaseSize)
 		}
-		applyCellOverride(row2Cells[1+i], cellOverrides, cellIdx, baseAccent, "left", 4)
+		applyCellOverride(row2Cells[1+i], cellOverrides, cellIdx, baseAccent)
 		cellIdx++
 	}
 
@@ -364,7 +364,7 @@ func (p *processGrid2Row) Expand(ctx ExpandContext, values, overrides any, cellO
 		headerRow.MinHeight = math.Max(headerRow.MinHeight, lay.headerPt)
 		headerRow.MaxHeight = headerRow.MinHeight
 		for i := range vals.ColumnHeaders {
-			applyCellOverride(headerRow.Cells[1+i], cellOverrides, cellIdx, baseAccent, "left", 4)
+			applyCellOverride(headerRow.Cells[1+i], cellOverrides, cellIdx, baseAccent)
 			cellIdx++
 		}
 		rows = append([]jsonschema.GridRowInput{headerRow}, rows...)
@@ -374,7 +374,7 @@ func (p *processGrid2Row) Expand(ctx ExpandContext, values, overrides any, cellO
 		outcomeRow.MinHeight = math.Max(outcomeRow.MinHeight, lay.outcomePt)
 		outcomeRow.MaxHeight = outcomeRow.MinHeight
 		for i := range vals.Outcomes {
-			applyCellOverride(outcomeRow.Cells[1+i], cellOverrides, cellIdx, baseAccent, "left", 4)
+			applyCellOverride(outcomeRow.Cells[1+i], cellOverrides, cellIdx, baseAccent)
 			cellIdx++
 		}
 		rows = append(rows, outcomeRow)
@@ -637,7 +637,7 @@ func buildProcessGrid2RowPhaseTintedCell(ctx ExpandContext, phase, row1Color, ro
 }
 
 // buildProcessGrid2RowPhaseRuledCell is the restrained phase box: a neutral
-// tint with dark bold text under a thin rule in the track colour (none when
+// tint with bold text in the track colour (dark ink when
 // color is empty). The second track takes the lighter tint step so the
 // parallel rows stay distinguishable (go-slide-creator-at7ij).
 func buildProcessGrid2RowPhaseRuledCell(ctx ExpandContext, phase, color string, tint int, size float64) *jsonschema.GridCellInput {
@@ -650,7 +650,7 @@ func buildProcessGrid2RowPhaseRuledCell(ctx ExpandContext, phase, color string, 
 		},
 	}
 	if color != "" {
-		cell.AccentBar = &jsonschema.AccentBarInput{Position: "top", Color: color, Width: peerRuleWidthPt}
+		accentHeading(ctx, cell, color)
 	}
 	return cell
 }

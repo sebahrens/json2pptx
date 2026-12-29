@@ -715,7 +715,7 @@ func (w *waterfallBridge) Expand(ctx ExpandContext, values, overrides any, cellO
 					labelText(pptx.ConvertMarkdownEmphasis(col.label), labelSize, false, "dk1", "ctr"), waterfallColumnWidthPt(ctx, n)),
 			},
 		}
-		applyCellOverride(labelCell, cellOverrides, i, baseAccent, "left", 2)
+		applyCellOverride(labelCell, cellOverrides, i, baseAccent)
 		labelCells[i] = labelCell
 	}
 

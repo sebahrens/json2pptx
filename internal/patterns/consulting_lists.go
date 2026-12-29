@@ -3,6 +3,7 @@ package patterns
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/sebahrens/json2pptx/svggen"
 	"math"
 	"strings"
 
@@ -425,7 +426,7 @@ func drawConsultingHorizons(c *consultingCanvas, v map[string]any) error {
 		}
 		for j, lines := range texts {
 			// Measured as textAnchored measures it, with the slack of
-			// drawSourcesAt, the accent rule above and the timeframe below.
+			// drawSourcesAt, the air above and the timeframe below.
 			n := c.stageBoxHeightPt(width-8, lines)*1.04 + horizonTextTopPt + timeH
 			need = append(need, n)
 			above := float64(len(horizons)-1-j) * rise
@@ -450,8 +451,8 @@ func drawConsultingHorizons(c *consultingCanvas, v map[string]any) error {
 		if err := c.shape(x, y, width-8, stepH, "rect", "lt2", nil); err != nil {
 			return err
 		}
-		if err := c.rule(x, y, width-8, 4, c.ctx.DefaultAccent()); err != nil {
-			return err
+		if ink, ok := accentInkOn(c.ctx, c.ctx.DefaultAccent(), fillTone{Color: "lt2"}, svggen.WCAGAANormal); ok && len(texts[i]) > 0 {
+			texts[i][0].Color = ink
 		}
 		if err := c.textAnchored(x, y+horizonTextTopPt, width-8, stepH-horizonTextTopPt-timeH, "t", "l", texts[i]); err != nil {
 			return err

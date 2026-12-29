@@ -333,7 +333,7 @@ func (s *scqaSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 				Text:     buildSCQALabelText(spec.label, headerSize, ink),
 			},
 		}
-		applyCellOverride(labelCell, cellOverrides, cellIdx, accent, "left", 4)
+		applyCellOverride(labelCell, cellOverrides, cellIdx, accent)
 		cellIdx++
 
 		contentCell := &jsonschema.GridCellInput{
@@ -344,7 +344,7 @@ func (s *scqaSummary) Expand(ctx ExpandContext, values, overrides any, cellOverr
 				Text:     buildSCQAContentText(spec.body, bodySize),
 			},
 		}
-		applyCellOverride(contentCell, cellOverrides, cellIdx, accent, "left", 4)
+		applyCellOverride(contentCell, cellOverrides, cellIdx, accent)
 		cellIdx++
 
 		rows[i] = jsonschema.GridRowInput{

@@ -499,7 +499,7 @@ func (m *matrix2x2) Expand(ctx ExpandContext, values, overrides any, cellOverrid
 		quadrantCells[i] = &jsonschema.GridCellInput{
 			Shape: shape,
 		}
-		applyCellOverride(quadrantCells[i], cellOverrides, i, accent, "left", 4)
+		applyCellOverride(quadrantCells[i], cellOverrides, i, accent)
 	}
 
 	rows := []jsonschema.GridRowInput{
@@ -646,7 +646,7 @@ func expandMatrix2x2Open(ctx ExpandContext, vals *Matrix2x2Values, lay matrix2x2
 			}
 		}
 		cells[i] = &jsonschema.GridCellInput{Shape: shape}
-		applyCellOverride(cells[i], cellOverrides, i, accent, "left", 4)
+		applyCellOverride(cells[i], cellOverrides, i, accent)
 	}
 
 	line := func() *jsonschema.GridCellInput {

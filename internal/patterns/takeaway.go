@@ -24,7 +24,7 @@ import (
 // The default look on every one of them (the spec of 2026-09-28):
 //
 //   - no stroke, and no fill;
-//   - a flush 3pt accent bar on the left, the full band height;
+//   - no accent bar down the edge, no fill and no stroke;
 //   - 14pt bold text in the theme's dk1 ink, 12pt from the bar, top-anchored,
 //     budgeted to two lines;
 //   - the content width, never a full bleed;
@@ -43,8 +43,7 @@ import (
 // Takeaway geometry and type, in points. The generator's slide band reads the
 // same constants so the two renderers cannot drift.
 const (
-	TakeawayBarPt        = 3.0                       // flush accent bar width
-	TakeawayTextInsetPt  = 12.0                      // bar → text
+	TakeawayTextInsetPt  = 12.0                      // text inset on a filled band
 	TakeawaySizePt       = tokens.TypeScaleSubheadPt // text size
 	TakeawayInk          = "dk1"
 	TakeawayMaxLines     = 2
@@ -55,7 +54,7 @@ const (
 	TakeawaySubtleTint   = 5.0  // % opacity of the neutral tint behind "subtle"
 	TakeawayBandPadPt    = 8.0  // top / bottom text inset of the "band" variant
 	takeawaySafetyPt     = 2.0  // slack so rounding never pushes text into autofit
-	takeawayMinBandWidth = 40.0 // below this the bar column cannot be expressed
+	takeawayMinBandWidth = 40.0 // narrowest band the text is laid in
 )
 
 // Slide takeaway placements (go-slide-creator-7m8fu). The band under the
@@ -131,18 +130,22 @@ func (s TakeawaySpec) pad() float64 {
 	return TakeawayPadPt
 }
 
+// filled reports the variants that paint behind the text.
+func (s TakeawaySpec) filled() bool {
+	return s.Emphasis == TakeawayEmphasisSubtle || s.Emphasis == TakeawayEmphasisStrong
+}
+
 // textWidthPt is the width the band's text wraps at: the band minus its side
-// insets, or — for the bar variants — minus the bar, the bar-to-text inset
-// and (when filled) the right inset.
+// insets. The default band is unpainted and its text sits flush with the
+// column (go-slide-creator-cpqzp: no accent bar down the left edge).
 func (s TakeawaySpec) textWidthPt(bandWidthPt float64) float64 {
 	if s.band() {
 		return math.Max(bandWidthPt-2*TakeawayTextInsetPt, 1)
 	}
-	right := 0.0
-	if s.Emphasis == TakeawayEmphasisSubtle || s.Emphasis == TakeawayEmphasisStrong {
-		right = TakeawayFilledPadPt
+	if s.filled() {
+		return math.Max(bandWidthPt-TakeawayTextInsetPt-TakeawayFilledPadPt, 1)
 	}
-	return math.Max(bandWidthPt-TakeawayBarPt-TakeawayTextInsetPt-right, 1)
+	return math.Max(bandWidthPt, 1)
 }
 
 // TakeawayLines returns how many lines the band's text wraps to in a band
@@ -173,7 +176,7 @@ func TakeawaySpacerPt(hostRowGapPt float64) float64 {
 }
 
 // TakeawayRow builds the grid row that carries the band at the bottom of a
-// host grid: a nested grid of [spacer] over [bar | text], spanning colSpan
+// host grid: a nested grid of [spacer] over the text, spanning colSpan
 // host columns. cellWidthPt is the width of the host cell the row spans and
 // hostRowGapPt the host grid's row gap, so the row can top the air above up
 // to 16pt.
@@ -261,24 +264,24 @@ func TakeawayRows(ctx ExpandContext, s TakeawaySpec, colSpan int, cellWidthPt, h
 }
 
 // TakeawayGrid is the band as a self-contained sub-grid: an optional spacer
-// row spacerPt tall, then the band bandPt tall — a flush accent bar column
-// TakeawayBarPt wide and the text column beside it.
+// row spacerPt tall, then the band bandPt tall — one text cell, with no edge
+// decoration.
 func TakeawayGrid(ctx ExpandContext, s TakeawaySpec, bandWidthPt, spacerPt, bandPt float64) *jsonschema.ShapeGridInput {
 	s = takeawayUnorphaned(ctx, s, bandWidthPt)
 	bandWidthPt = math.Max(bandWidthPt, takeawayMinBandWidth)
 	if s.band() {
 		return takeawayBandGrid(ctx, s, spacerPt, bandPt)
 	}
-	barPct := TakeawayBarPt / bandWidthPt * 100
-	colsJSON, _ := json.Marshal([]float64{barPct, 100 - barPct})
-
 	accent := s.accent(ctx)
 	if s.Accent == "" {
 		accent = ctx.DefaultAccent()
 	}
 	textFill := noFill
 	ink := inkOnLight(ctx, TakeawayInk, 4.5)
-	right := 0.0
+	left, right := 0.0, 0.0
+	if s.filled() {
+		left = TakeawayTextInsetPt
+	}
 	switch s.Emphasis {
 	case TakeawayEmphasisSubtle:
 		tone := fillTone{Color: TakeawayInk, Alpha: TakeawaySubtleTint}
@@ -292,7 +295,6 @@ func TakeawayGrid(ctx ExpandContext, s TakeawaySpec, bandWidthPt, spacerPt, band
 		right = TakeawayFilledPadPt
 	}
 	pad := s.pad()
-	left := TakeawayTextInsetPt
 	text := textBox{
 		Paragraphs: []textPara{{
 			Content: strings.TrimSpace(s.Text), Size: s.size(), Bold: !s.Regular, Italic: s.Italic, Color: ink, Align: "l",
@@ -306,11 +308,6 @@ func TakeawayGrid(ctx ExpandContext, s TakeawaySpec, bandWidthPt, spacerPt, band
 		Cells: []*jsonschema.GridCellInput{
 			{Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
-				Fill:     json.RawMessage(`"` + accent + `"`),
-				Line:     noFill,
-			}},
-			{Shape: &jsonschema.ShapeSpecInput{
-				Geometry: "rect",
 				Fill:     textFill,
 				Line:     noFill,
 				Text:     text,
@@ -320,13 +317,12 @@ func TakeawayGrid(ctx ExpandContext, s TakeawaySpec, bandWidthPt, spacerPt, band
 	rows := []jsonschema.GridRowInput{band}
 	if spacerPt > 0 {
 		rows = []jsonschema.GridRowInput{
-			{MinHeight: spacerPt, MaxHeight: spacerPt, Cells: []*jsonschema.GridCellInput{{ColSpan: 2}}},
+			{MinHeight: spacerPt, MaxHeight: spacerPt, Cells: []*jsonschema.GridCellInput{{}}},
 			band,
 		}
 	}
 	return &jsonschema.ShapeGridInput{
-		Columns: json.RawMessage(colsJSON),
-		ColGap:  0.01, // zero means "default gap"; the bar must sit flush
+		Columns: json.RawMessage(`1`),
 		RowGap:  0.01,
 		Rows:    rows,
 		// Any slack the host row carries goes ABOVE the band: the band keeps
@@ -395,7 +391,7 @@ func takeawayBandGrid(ctx ExpandContext, s TakeawaySpec, spacerPt, bandPt float6
 // TakeawayEmphasisSchema is the overrides schema for a pattern's takeaway band.
 func TakeawayEmphasisSchema() *Schema {
 	return EnumSchema(TakeawayEmphasisBar, TakeawayEmphasisBand, TakeawayEmphasisSubtle, TakeawayEmphasisStrong).WithDescription(
-		"Takeaway style: omit for the default, which bar names (flush 3pt accent bar beside bold dk1 text, no fill, no outline); subtle adds a 5% neutral tint to it; strong is a solid accent band; band is a dark neutral band with bold measured-ink text")
+		"Takeaway style: omit for the default, which bar names (bold dk1 text flush with the column, no fill, no bar, no outline); subtle adds a 5% neutral tint to it; strong is a solid accent band; band is a dark neutral band with bold measured-ink text")
 }
 
 func validateTakeawayEmphasis(patternName, e string) error {

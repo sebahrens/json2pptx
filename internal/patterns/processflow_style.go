@@ -192,7 +192,7 @@ func buildProcessFlowCells(ctx ExpandContext, steps []ProcessFlowStep, ovr *Proc
 			cell.Shape.Text = withTextInsetSides(text, processFlowArrowInsetPt, "inset_top", "inset_bottom")
 		}
 
-		applyCellOverride(cell, cellOverrides, i, accent, "left", 4)
+		applyCellOverride(cell, cellOverrides, i, accent)
 		cells[i] = cell
 	}
 	return cells

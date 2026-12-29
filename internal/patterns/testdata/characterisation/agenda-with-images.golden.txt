@@ -257,10 +257,10 @@ overrides.title_size/false	decode: json: cannot unmarshal bool into Go struct fi
 overrides.title_size/empty-array	decode: json: cannot unmarshal array into Go struct field AgendaWithImagesOverrides.title_size of type float64
 overrides.title_size/empty-object	decode: json: cannot unmarshal object into Go struct field AgendaWithImagesOverrides.title_size of type float64
 overrides.title_size/array-3	decode: json: cannot unmarshal array into Go struct field AgendaWithImagesOverrides.title_size of type float64
-cell-expand.all[0]	validate=ok expand=grid e2b0f8b13c709a45 warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 86b1cb493ef83097 warnings=[]
-cell-expand.all[2]	validate=ok expand=grid bd2e2d5a791be426 warnings=[]
-cell-expand.all[3]	validate=ok expand=grid 4db170386efd2cd1 warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 771d371f0410e897 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 64879cc02208de4e warnings=[]
+cell-expand.all[2]	validate=ok expand=grid ef77a9de49ea1bfa warnings=[]
+cell-expand.all[3]	validate=ok expand=grid 92bb64032ca7c529 warnings=[]
 cell-expand.all[4]	validate=VE {"pattern":"agenda-with-images","path":"cell_overrides[4]","code":"out_of_range","message":"agenda-with-images: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.all[5]	validate=VE {"pattern":"agenda-with-images","path":"cell_overrides[5]","code":"out_of_range","message":"agenda-with-images: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.all[6]	validate=VE {"pattern":"agenda-with-images","path":"cell_overrides[6]","code":"out_of_range","message":"agenda-with-images: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
@@ -271,10 +271,10 @@ cell-expand.all[10]	validate=VE {"pattern":"agenda-with-images","path":"cell_ove
 cell-expand.all[11]	validate=VE {"pattern":"agenda-with-images","path":"cell_overrides[11]","code":"out_of_range","message":"agenda-with-images: cell_overrides key 11 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"agenda-with-images","path":"cell_overrides[12]","code":"out_of_range","message":"agenda-with-images: cell_overrides key 12 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"agenda-with-images","path":"cell_overrides[13]","code":"out_of_range","message":"agenda-with-images: cell_overrides key 13 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid 1a77c3a4ddfd296f warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid 870e72c0fe2dc94f warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid c800f5f407d94df1 warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid fc9a679bcf5492d7 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid a4b3af95f66120c6 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 8bc518d4c2f6cc15 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid 66c76f8174b35cae warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid e04331954728f76b warnings=[]
 cell-expand.bar[4]	validate=VE {"pattern":"agenda-with-images","path":"cell_overrides[4]","code":"out_of_range","message":"agenda-with-images: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.bar[5]	validate=VE {"pattern":"agenda-with-images","path":"cell_overrides[5]","code":"out_of_range","message":"agenda-with-images: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.bar[6]	validate=VE {"pattern":"agenda-with-images","path":"cell_overrides[6]","code":"out_of_range","message":"agenda-with-images: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false

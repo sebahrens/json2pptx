@@ -642,11 +642,8 @@ func (sh *strategyHouse) Expand(ctx ExpandContext, values, overrides any, cellOv
 const strategyHouseColGapPt = houseColGapPt
 
 // applyStrategyHouseOverride applies one cell_overrides entry: the text keys
-// and the accent bar (on the roof, a thin rule under the eaves).
+// and accent_bar (an accent outline on a box; on the roof, a thin rule under
+// the eaves, see buildHouseRoofText).
 func applyStrategyHouseOverride(cell *jsonschema.GridCellInput, cellOverrides map[int]any, idx int, accent string) {
-	barWidth := 0.0 // the bar only suits rect cells (a roof carries it as a rule under the eaves)
-	if cell != nil && cell.Shape != nil && cell.Shape.Geometry == "rect" {
-		barWidth = 4
-	}
-	applyCellOverride(cell, cellOverrides, idx, accent, "top", barWidth)
+	applyCellOverride(cell, cellOverrides, idx, accent)
 }

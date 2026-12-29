@@ -207,10 +207,10 @@ overrides.style/array-3	decode: json: cannot unmarshal array into Go struct fiel
 overrides.style/enum-chevrons	validate=ok expand=grid 2f35824e9a53368a warnings=[]
 overrides.style/enum-tinted	validate=ok expand=grid 8cef0069028446d5 warnings=[]
 overrides.style/enum-solid	validate=ok expand=grid 2aac815957b40b61 warnings=[]
-cell-expand.all[0]	validate=ok expand=grid 2cdb868d62cbb864 warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 2a499a5b0b6c4621 warnings=[]
-cell-expand.all[2]	validate=ok expand=grid d469affa015b13f8 warnings=[]
-cell-expand.all[3]	validate=ok expand=grid ee18f3cd6e0af205 warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 8f2a2da72e00066e warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 7b5454cca0083aa4 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid cd32eb4217265a5e warnings=[]
+cell-expand.all[3]	validate=ok expand=grid 52e988342f943eb9 warnings=[]
 cell-expand.all[4]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[4]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.all[5]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[5]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.all[6]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[6]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
@@ -221,10 +221,10 @@ cell-expand.all[10]	validate=VE {"pattern":"process-flow-compact","path":"cell_o
 cell-expand.all[11]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[11]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 11 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[12]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 12 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[13]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 13 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid b24642065ffee65c warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid 551dba8d9593c2ed warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 0a2c306cfb796772 warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid da3d9c0e35af0726 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 0d37d8e61b8426d4 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid b37ad94dc9886a53 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid f28c8bbd3ba8b323 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid b726ea9e0ce1490e warnings=[]
 cell-expand.bar[4]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[4]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.bar[5]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[5]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.bar[6]	validate=VE {"pattern":"process-flow-compact","path":"cell_overrides[6]","code":"out_of_range","message":"process-flow-compact: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false

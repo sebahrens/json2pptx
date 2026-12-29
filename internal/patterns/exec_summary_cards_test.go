@@ -59,8 +59,8 @@ func TestExecSummaryCardsFillTheAreaByTypeBeforeAir(t *testing.T) {
 	p, _ := Default().Get("exec-summary")
 	ovr := &ExecSummaryOverrides{Layout: execSummaryLayoutCards}
 	vals := shortPoints(4)
-	small := cellText(t, mustExpand(t, p, areaCtx(800, 200), vals, ovr).Rows[1].Cells[0].Shape.Text)
-	large := cellText(t, mustExpand(t, p, areaCtx(800, 420), vals, ovr).Rows[1].Cells[0].Shape.Text)
+	small := cellText(t, mustExpand(t, p, areaCtx(800, 200), vals, ovr).Rows[0].Cells[0].Shape.Text)
+	large := cellText(t, mustExpand(t, p, areaCtx(800, 420), vals, ovr).Rows[0].Cells[0].Shape.Text)
 	if large.Paragraphs[0].Size <= small.Paragraphs[0].Size {
 		t.Errorf("a taller area must take a larger card type step: %v vs %v", large.Paragraphs[0].Size, small.Paragraphs[0].Size)
 	}

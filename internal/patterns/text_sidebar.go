@@ -54,7 +54,6 @@ const (
 	tsColGapPt        = 28.0
 	tsMinFillPct      = 60.0
 	tsSidebarInsetPt  = defaultShapeInsetLRPt // the uniform shape text margin
-	tsSidebarBarPt    = 4.0
 	tsParaSpacePt     = 8.0
 	tsBulletSpacePt   = 4.0
 	tsHeadingSpacePt  = 10.0
@@ -143,7 +142,7 @@ func (t *textSidebar) Schema() *Schema {
 		"sidebar_width_pct": NumberSchema(tsMinSidePct, tsMaxSidePct).WithDescription("Sidebar width as a percentage of the grid (default 32)").WithDefault(tsDefaultSidePct),
 		"body_size":         NumberSchema(12, 20).WithDescription("Main-column body / bullet font size in points (default 14 — 16 for short copy, stepped down to 12 for long copy; the heading is 6pt larger)"),
 		"sidebar_size":      NumberSchema(14, 40).WithDescription("Sidebar message font size in points (default 28, stepped down to 18 then 14 until the message fits)"),
-		"sidebar_style":     EnumSchema("tinted", "filled").WithDescription("tinted (default): pale accent surface with an accent top bar and dark text; filled: solid accent panel with measured light text").WithDefault("tinted"),
+		"sidebar_style":     EnumSchema("tinted", "filled").WithDescription("tinted (default): pale accent surface with dark text; filled: solid accent panel with measured light text").WithDefault("tinted"),
 	}, nil).WithAdditionalProperties(false)
 
 	return ObjectSchema(map[string]*Schema{
@@ -259,7 +258,7 @@ func tsMainParas(v *TextSidebarValues, headingSize, bodySize float64) []sizedPar
 func tsSidebarHeightPt(ctx ExpandContext, text string, size, widthPt float64) float64 {
 	// paragraphLines takes the panel's frame width and removes its margins.
 	lines := paragraphLines(ctx, sizedPara{text: text, sizePt: size, bold: true}, widthPt)
-	return float64(lines)*size*contentLineHeight + 2*tsSidebarInsetPt + tsSidebarBarPt + sizingSafetyPt
+	return float64(lines)*size*contentLineHeight + 2*tsSidebarInsetPt + sizingSafetyPt
 }
 
 func tsMeasure(ctx ExpandContext, v *TextSidebarValues, ovr *TextSidebarOverrides) tsLayout {
@@ -392,7 +391,7 @@ func tsMainCell(ctx ExpandContext, v *TextSidebarValues, lay tsLayout) *jsonsche
 }
 
 // tsSidebarCell builds the key-message panel. tinted: a pale accent surface
-// with an accent bar on top; filled: the solid accent. Either way the text
+// with no edge decoration; filled: the solid accent. Either way the text
 // colour is measured against the fill actually painted.
 func tsSidebarCell(ctx ExpandContext, message string, lay tsLayout, accent, style string) *jsonschema.GridCellInput {
 	tone := paleAccentTone(accent)
@@ -411,8 +410,5 @@ func tsSidebarCell(ctx ExpandContext, message string, lay tsLayout, accent, styl
 		Line:     noFill,
 		Text:     textJSON,
 	}}
-	if style != "filled" {
-		cell.AccentBar = &jsonschema.AccentBarInput{Position: "top", Color: accent, Width: tsSidebarBarPt}
-	}
 	return cell
 }

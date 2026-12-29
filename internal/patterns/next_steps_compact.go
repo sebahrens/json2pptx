@@ -54,7 +54,7 @@ func compactNextSteps(ctx ExpandContext, vals *NextStepsValues, ovr *NextStepsOv
 
 	decisionCell := compactNextStepsCell(decision)
 	decisionCell.Shape.Fill = fill
-	applyCellOverride(decisionCell, cellOverrides, 0, ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent), "left", 4)
+	applyCellOverride(decisionCell, cellOverrides, 0, ctx.ResolveAccent(ovr.Accent, ovr.SemanticAccent))
 	actionCell := compactNextStepsCell(action)
 	areaW, areaH := sizingAreaPt(ctx)
 	gap := ctx.Gap(14)

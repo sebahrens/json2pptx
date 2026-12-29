@@ -222,18 +222,15 @@ func takeawayBandHeightEMUAt(lines int, slideHeight int64, k float64) int64 {
 }
 
 // TakeawayTextWidthEMU is the width the takeaway text wraps at in a band
-// bandWidth wide: the band minus the accent bar and the bar-to-text inset.
+// bandWidth wide: the whole band.
 func TakeawayTextWidthEMU(bandWidth int64) int64 {
 	return TakeawayTextWidthEMUAt(bandWidth, 1)
 }
 
-// TakeawayTextWidthEMUAt is TakeawayTextWidthEMU with the accent bar and its
-// inset at frame scale k.
+// TakeawayTextWidthEMUAt is TakeawayTextWidthEMU at frame scale k. The band
+// has no edge decoration, so the text takes its whole width.
 func TakeawayTextWidthEMUAt(bandWidth int64, k float64) int64 {
-	if k <= 0 {
-		k = 1
-	}
-	return bandWidth - int64((patterns.TakeawayBarPt+patterns.TakeawayTextInsetPt)*k*types.EMUPerPoint)
+	return bandWidth
 }
 
 // TakeawayLines returns how many lines text needs as a 14pt bold takeaway in

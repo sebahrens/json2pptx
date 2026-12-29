@@ -183,10 +183,10 @@ func TestTableHighlight_ExpandStructure(t *testing.T) {
 		}
 	}
 
-	// Highlighted row (option 1): accent 10% tint, 3pt accent bar, tag paragraph.
+	// Highlighted row (option 1): accent 10% tint, no edge strip, tag paragraph.
 	hl := grid.Rows[4].Cells[0]
-	if hl.AccentBar == nil || hl.AccentBar.Width != thHighlightBarPt || !strings.Contains(string(hl.Shape.Fill), "10000") {
-		t.Errorf("highlight row name cell should be tinted 10%% with a 3pt accent bar: %s %+v", hl.Shape.Fill, hl.AccentBar)
+	if hl.AccentBar != nil || !strings.Contains(string(hl.Shape.Fill), "10000") {
+		t.Errorf("highlight row name cell should be tinted 10%% and carry no accent bar: %s %+v", hl.Shape.Fill, hl.AccentBar)
 	}
 	paras := cellText(t, hl.Shape.Text).Paragraphs
 	if len(paras) != 3 || paras[2].Content != "Recommended" {
@@ -309,16 +309,14 @@ func TestTableHighlight_CellOverrideAccentBar(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if grid.Rows[2].Cells[0].AccentBar == nil {
-		t.Error("cell_overrides[0].accent_bar should decorate option 0")
-	}
-	if grid.Rows[4].Cells[0].AccentBar != nil {
+	assertOutlined(t, grid.Rows[2].Cells[0], "accent1")
+	if isOutlined(grid.Rows[4].Cells[0]) {
 		t.Error("option 1 should stay undecorated")
 	}
 }
 
 // go-slide-creator-3hcw6: highlight_rows marks further rows the way
-// highlight_row marks one — accent bar and the highlight tag on each.
+// highlight_row marks one — the tint and the highlight tag on each.
 func TestTableHighlight_HighlightRows(t *testing.T) {
 	p := tableHighlightPattern(t)
 	v := decodeTableHighlight(t, `{"criteria":["A","B"],"highlight_row":0,"highlight_rows":[2],"highlight_label":"Recommended",
@@ -330,8 +328,9 @@ func TestTableHighlight_HighlightRows(t *testing.T) {
 	for option, want := range []bool{true, false, true} {
 		cell := grid.Rows[2+2*option].Cells[0]
 		tagged := strings.Contains(string(cell.Shape.Text), "Recommended")
-		if (cell.AccentBar != nil) != want || tagged != want {
-			t.Errorf("option %d: accent bar %v, tag %v; want both %v", option, cell.AccentBar != nil, tagged, want)
+		tinted := strings.Contains(string(cell.Shape.Fill), "lumOff")
+		if tinted != want || tagged != want || cell.AccentBar != nil {
+			t.Errorf("option %d: tint %v, tag %v, bar %v; want tint and tag %v and no bar", option, tinted, tagged, cell.AccentBar, want)
 		}
 	}
 	bad := decodeTableHighlight(t, `{"criteria":["A","B"],"highlight_rows":[3],"options":[{"name":"x","scores":[1,2]},{"name":"y","scores":[2,3]}]}`)

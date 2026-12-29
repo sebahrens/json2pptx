@@ -829,7 +829,12 @@ func buildHouseRoofText(m HouseModel, st HouseStyle, override func(int, *jsonsch
 		override(idx, cell, st.Accent)
 		var obj textBox
 		_ = json.Unmarshal(cell.Shape.Text, &obj)
-		return obj, cell.AccentBar
+		// accent_bar outlined the probe box; the roof turns it into a rule.
+		var bar *jsonschema.AccentBarInput
+		if outlineColorOf(cell.Shape.Line) != "" {
+			bar = &jsonschema.AccentBarInput{Position: "bottom", Color: st.Accent, Width: 2}
+		}
+		return obj, bar
 	}
 	var paras []textPara
 	if len(m.Badges) > 0 {
@@ -844,9 +849,6 @@ func buildHouseRoofText(m HouseModel, st HouseStyle, override func(int, *jsonsch
 	objective, bar := part(m.RoofOverrideIndex, textPara{
 		Content: pptx.ConvertMarkdownEmphasis(m.Roof), Size: st.RoofPt, Bold: true, Color: "lt1", Align: "ctr",
 	})
-	if bar != nil {
-		bar = &jsonschema.AccentBarInput{Position: "bottom", Color: bar.Color, Width: 2}
-	}
 	objective.Paragraphs = append(paras, objective.Paragraphs...)
 	return objective.json(), bar
 }

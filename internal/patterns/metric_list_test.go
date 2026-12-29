@@ -27,7 +27,7 @@ func metricItems(n int) []MetricListItem {
 type metricRow struct {
 	value, text textBox
 	valueFill   string
-	bar         bool
+	outlined    bool
 }
 
 // expandMetricRows expands the list and returns its item rows (rules and the
@@ -47,7 +47,7 @@ func expandMetricRows(t *testing.T, p Pattern, ctx ExpandContext, vals *MetricLi
 			value:     cellText(t, r.Cells[0].Shape.Text),
 			text:      cellText(t, r.Cells[1].Shape.Text),
 			valueFill: string(r.Cells[0].Shape.Fill),
-			bar:       r.Cells[0].AccentBar != nil,
+			outlined:  isOutlined(r.Cells[0]) || r.Cells[0].AccentBar != nil,
 		})
 	}
 	return out
@@ -183,8 +183,8 @@ func TestMetricList_Highlight(t *testing.T) {
 	rows := expandMetricRows(t, p, themeCtx(), vals, nil, nil)
 	for i, r := range rows {
 		highlighted := i == 1
-		if r.bar != highlighted {
-			t.Errorf("row %d accent bar = %v, want %v", i, r.bar, highlighted)
+		if r.outlined {
+			t.Errorf("row %d: the highlight tint alone marks the row, no outline or bar", i)
 		}
 		tinted := strings.Contains(r.valueFill, "lumOff")
 		if tinted != highlighted {
@@ -226,8 +226,8 @@ func TestMetricList_AccentModesAndOverrides(t *testing.T) {
 	if rows[0].value.Paragraphs[0].Size != 20 || rows[0].text.Paragraphs[0].Size != 22 {
 		t.Errorf("size overrides not applied: value=%v label=%v", rows[0].value.Paragraphs[0].Size, rows[0].text.Paragraphs[0].Size)
 	}
-	if !rows[2].bar || rows[2].value.Paragraphs[0].Color != "accent2" {
-		t.Errorf("cell override not applied: bar=%v colour=%q", rows[2].bar, rows[2].value.Paragraphs[0].Color)
+	if !rows[2].outlined || rows[2].value.Paragraphs[0].Color != "accent2" {
+		t.Errorf("cell override not applied: outlined=%v colour=%q", rows[2].outlined, rows[2].value.Paragraphs[0].Color)
 	}
 
 	narrow := mustExpand(t, p, themeCtx(), &MetricListValues{Items: metricItems(3)}, &MetricListOverrides{ValueWidthPct: 20})

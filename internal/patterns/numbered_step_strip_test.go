@@ -438,9 +438,7 @@ func TestNumberedStepStrip_Expand_CellOverrideAccentBar(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Expand failed: %v", err)
 	}
-	if grid.Rows[2].Cells[1].AccentBar == nil {
-		t.Error("expected accent bar on body cell with override")
-	}
+	assertOutlined(t, grid.Rows[2].Cells[1], "")
 }
 
 func TestNumberedStepStrip_Taxonomy(t *testing.T) {
@@ -725,7 +723,7 @@ func TestNumberedStepStrip_Icons(t *testing.T) {
 		if ic := grid.Rows[1].Cells[1]; ic.Icon != nil || ic.Shape != nil {
 			t.Errorf("style=%s row 1 (no icon) should be an empty spacer, got %+v", style, ic)
 		}
-		if grid.Rows[1].Cells[2].AccentBar == nil {
+		if !isOutlined(grid.Rows[1].Cells[2]) {
 			t.Errorf("style=%s cell override must still land on the body cell", style)
 		}
 		if style == "stacked-box" {

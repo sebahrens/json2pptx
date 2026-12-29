@@ -168,20 +168,20 @@ func TestExecSummary_ExpandStructure(t *testing.T) {
 		t.Errorf("support text below 12pt: %v", support.Paragraphs[0].Size)
 	}
 	// The ask is the shared takeaway band (go-slide-creator-7b5o6): no closing
-	// rule, no chevron "BOTTOM LINE" flag, no tinted box — a flush accent bar
-	// beside the statement in bold dk1.
+	// rule, no chevron "BOTTOM LINE" flag, no accent bar — the statement
+	// in bold dk1.
 	bottom := grid.Rows[7].Cells[0]
 	if bottom.ColSpan != 3 || bottom.Grid == nil {
 		t.Fatalf("bottom line should be a takeaway sub-grid spanning all columns, got %+v", bottom)
 	}
 	band := bottom.Grid.Rows[len(bottom.Grid.Rows)-1]
-	// The bottom line is a prominent band (go-slide-creator-8n3ai): the accent
-	// bar, a 5% tint behind the text, bold dk1 at 16pt or more.
-	if len(band.Cells) != 2 || band.Cells[1].Shape == nil || string(band.Cells[1].Shape.Fill) == `"none"` {
-		t.Fatalf("bottom line cells = %+v, want an accent bar and a tinted text cell", band.Cells)
+	// The bottom line is a prominent band (go-slide-creator-8n3ai): a 5% tint
+	// behind the text, bold dk1 at 16pt or more.
+	if len(band.Cells) != 1 || band.Cells[0].Shape == nil || string(band.Cells[0].Shape.Fill) == `"none"` {
+		t.Fatalf("bottom line cells = %+v, want one tinted text cell", band.Cells)
 	}
 	var bottomText textBox
-	if err := json.Unmarshal(band.Cells[1].Shape.Text, &bottomText); err != nil {
+	if err := json.Unmarshal(band.Cells[0].Shape.Text, &bottomText); err != nil {
 		t.Fatal(err)
 	}
 	if bp := bottomText.Paragraphs[0]; bp.Content != vals.BottomLine || !bp.Bold || bp.Size < 16 {
@@ -267,9 +267,7 @@ func TestExecSummary_OverridesAndAccentModes(t *testing.T) {
 	}
 
 	g, _ := p.Expand(themeCtx(), vals, nil, map[int]any{1: &CellOverride{AccentBar: true}})
-	if g.Rows[2].Cells[1].AccentBar == nil {
-		t.Error("cell_overrides accent_bar should decorate the lead cell of point 1")
-	}
+	assertOutlined(t, g.Rows[2].Cells[1], "")
 }
 
 func TestExecSummary_LowContrastAccentFallsBackToDark(t *testing.T) {

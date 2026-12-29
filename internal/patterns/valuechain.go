@@ -361,7 +361,7 @@ func (vc *valueChain) expandAt(ctx ExpandContext, vals *ValueChainValues, ovr *V
 		}
 		descCell := &jsonschema.GridCellInput{Shape: descShape}
 
-		applyCellOverride(labelCell, cellOverrides, i, accent, "left", 4)
+		applyCellOverride(labelCell, cellOverrides, i, accent)
 
 		labelCells[i] = labelCell
 		descCells[i] = descCell

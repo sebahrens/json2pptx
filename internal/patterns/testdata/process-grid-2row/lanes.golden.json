@@ -116,7 +116,10 @@
           "shape": {
             "geometry": "homePlate",
             "fill": "accent1",
-            "line": "none",
+            "line": {
+              "color": "accent1",
+              "width": 1.5
+            },
             "text": {
               "paragraphs": [
                 {
@@ -135,11 +138,6 @@
             "adjustments": {
               "adj": 29730
             }
-          },
-          "accent_bar": {
-            "position": "left",
-            "color": "accent1",
-            "width": 4
           }
         },
         {

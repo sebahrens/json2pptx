@@ -508,7 +508,7 @@ func (a *agenda) Expand(ctx ExpandContext, values, overrides any, cellOverrides 
 			}
 
 			// Apply cell overrides
-			applyCellOverride(titleCell, cellOverrides, i, accent, "left", 4)
+			applyCellOverride(titleCell, cellOverrides, i, accent)
 
 			cells = append(cells, numberCell, titleCell)
 		}

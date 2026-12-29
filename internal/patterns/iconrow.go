@@ -110,7 +110,7 @@ type IconRowOverrides struct {
 	CaptionSize    float64 `json:"caption_size,omitempty"`
 	CellAccentMode string  `json:"cell_accent_mode,omitempty"` // uniform | alternate | progressive
 	// Style is "open" (default: the icon and its caption stand on the slide,
-	// no container) or "tile" (each item in a neutral tile under an accent
+	// no container) or "tile" (each item in a neutral tile with no edge
 	// rule, the look before go-slide-creator-hjqn2).
 	Style string `json:"style,omitempty"`
 }
@@ -154,7 +154,7 @@ func (ir *iconRow) Schema() *Schema {
 					"icon_size":        NumberSchema(6, 120).WithDescription("Icon height in points for the open style (default: scaled to the content area, 40-88)"),
 					"caption_size":     NumberSchema(6, 120).WithDescription("Font size for caption in points"),
 					"cell_accent_mode": cellAccentModeSchema(),
-					"style":            EnumSchema(iconRowStyles...).WithDescription("open (default: accent icons and captions on the slide, no container) or tile (each item in a neutral tile under an accent rule). Items with a secondary chart always render as tiles.").WithDefault("open"),
+					"style":            EnumSchema(iconRowStyles...).WithDescription("open (default: accent icons and captions on the slide, no container) or tile (each item in a neutral tile). Items with a secondary chart always render as tiles.").WithDefault("open"),
 				},
 				nil,
 			).WithAdditionalProperties(false),
@@ -265,11 +265,7 @@ func (ir *iconRow) Expand(ctx ExpandContext, values, overrides any, cellOverride
 			}
 			applyCellTextOverride(gc, cellOvr)
 			if cellOvr.AccentBar {
-				gc.AccentBar = &jsonschema.AccentBarInput{
-					Position: "left",
-					Color:    accent,
-					Width:    4,
-				}
+				markOutline(gc, accent)
 			}
 		}
 
@@ -414,7 +410,7 @@ func expandIconRowOpenAt(ctx ExpandContext, items IconRowValues, ovr *IconRowOve
 			Line:     noLine,
 			Text:     buildIconRowOpenText(item, captionSize, descSize),
 		}}
-		applyCellOverride(captionCells[i], cellOverrides, i, accent, "top", peerRuleWidthPt)
+		applyCellOverride(captionCells[i], cellOverrides, i, accent)
 		captionPt = math.Max(captionPt, rowTextNeedPt(ctx.themeFonts(), captionCells[i].Shape.Text, colW))
 	}
 

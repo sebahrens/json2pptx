@@ -238,9 +238,9 @@ overrides.style/array-3	decode: json: cannot unmarshal array into Go struct fiel
 overrides.style/enum-dots	validate=ok expand=grid 8d6c34bc6f4fab33 warnings=[]
 overrides.style/enum-chevron	validate=ok expand=grid 79c4f5f4bb4a48bc warnings=[]
 overrides.style/enum-gantt	validate=ok expand=grid 5b70098dbd344794 warnings=["CONTENT_DROPPED: timeline-horizontal values[0].body is not rendered in gantt style — move the detail into the label, choose dots or chevron style, or remove the body" "CONTENT_DROPPED: timeline-horizontal values[1].body is not rendered in gantt style — move the detail into the label, choose dots or chevron style, or remove the body" "CONTENT_DROPPED: timeline-horizontal values[2].body is not rendered in gantt style — move the detail into the label, choose dots or chevron style, or remove the body"]
-cell-expand.all[0]	validate=ok expand=grid ee941ce4cd702a0d warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 008008868cea423b warnings=[]
-cell-expand.all[2]	validate=ok expand=grid df6961433512a1dc warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 9b77880e29a3dd11 warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 807874464f6d34fb warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 3f33be4827e6718b warnings=[]
 cell-expand.all[3]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[3]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 3 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[3]"}}} src="" authored=false
 cell-expand.all[4]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[4]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 4 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.all[5]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[5]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 5 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
@@ -252,9 +252,9 @@ cell-expand.all[10]	validate=VE {"pattern":"timeline-horizontal","path":"cell_ov
 cell-expand.all[11]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[11]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 11 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[12]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 12 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[13]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 13 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid f60d0c8320e06caa warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid 32af37436b44be50 warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid b54e90864ea7405a warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 64d0e50d13a8c214 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 81b1c7fd1ddc16f9 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid f8f30e76416efe8a warnings=[]
 cell-expand.bar[3]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[3]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 3 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[3]"}}} src="" authored=false
 cell-expand.bar[4]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[4]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 4 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.bar[5]	validate=VE {"pattern":"timeline-horizontal","path":"cell_overrides[5]","code":"out_of_range","message":"timeline-horizontal: cell_overrides key 5 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false

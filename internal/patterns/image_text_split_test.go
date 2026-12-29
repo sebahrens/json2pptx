@@ -103,8 +103,8 @@ func TestImageTextSplit_PlaceholderExpand(t *testing.T) {
 		t.Fatalf("metric row should hold 3 metric cells: %+v", txt.Grid.Rows[1])
 	}
 	m := metrics.Rows[0].Cells[0]
-	if m.AccentBar == nil || m.AccentBar.Position != "top" {
-		t.Errorf("metric cells carry a top accent rule: %+v", m.AccentBar)
+	if m.AccentBar != nil {
+		t.Errorf("metric cells draw no edge strip: %+v", m.AccentBar)
 	}
 }
 

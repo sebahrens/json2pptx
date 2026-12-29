@@ -447,7 +447,7 @@ func (s *swimlane) expandTiles(ctx ExpandContext, vals *SwimlaneValues, ovr *Swi
 				Text:     actorText,
 			},
 		}
-		applyCellOverride(cells[0], cellOverrides, cellIdx, accent, "left", 4)
+		applyCellOverride(cells[0], cellOverrides, cellIdx, accent)
 		cellIdx++
 
 		// Step cells
@@ -479,7 +479,7 @@ func (s *swimlane) expandTiles(ctx ExpandContext, vals *SwimlaneValues, ovr *Swi
 					cells[j+1].Shape.Text = labelText(pptx.ConvertMarkdownEmphasis(step), bodySize, true, ink, "ctr")
 				}
 			}
-			applyCellOverride(cells[j+1], cellOverrides, cellIdx, accent, "left", 4)
+			applyCellOverride(cells[j+1], cellOverrides, cellIdx, accent)
 			cellIdx++
 		}
 

@@ -100,14 +100,14 @@ func TestPullQuote(t *testing.T) {
 			t.Errorf("rows are not content-sized: %v / %v", grid.Rows[0].MaxHeight, grid.Rows[1].MaxHeight)
 		}
 
-		// The accent rule is a column spanning both rows, so it cannot be
-		// broken in half by the row gap.
+		// The quote mark is a column spanning both rows, in the accent; no
+		// filled rule runs down the quote's edge (go-slide-creator-cpqzp).
 		rule := grid.Rows[0].Cells[0]
 		if rule.RowSpan != 2 {
-			t.Errorf("accent rule row_span = %d, want 2", rule.RowSpan)
+			t.Errorf("quote mark row_span = %d, want 2", rule.RowSpan)
 		}
-		if rule.Shape == nil || !strings.Contains(string(rule.Shape.Fill), "accent1") {
-			t.Errorf("accent rule fill = %v, want accent1", rule.Shape)
+		if rule.Shape == nil || len(rule.Shape.Fill) != 0 || !strings.Contains(string(rule.Shape.Text), "accent1") {
+			t.Errorf("quote mark = %+v, want unfilled accent1 text", rule.Shape)
 		}
 		if len(grid.Rows[1].Cells) != 1 {
 			t.Errorf("the attribution row lists %d cells; the rule's row-span already occupies its column", len(grid.Rows[1].Cells))
@@ -158,10 +158,10 @@ func TestPullQuote(t *testing.T) {
 		grid := mustExpand(t, p, ExpandContext{}, v, ovr)
 		rule := grid.Rows[0].Cells[0]
 		if rule.Shape == nil {
-			t.Fatal("expected an accent rule column")
+			t.Fatal("expected a quote mark column")
 		}
-		if !strings.Contains(string(rule.Shape.Fill), "accent4") {
-			t.Errorf("accent rule fill = %s, want accent4", rule.Shape.Fill)
+		if !strings.Contains(string(rule.Shape.Text), "accent4") {
+			t.Errorf("quote mark ink = %s, want accent4", rule.Shape.Text)
 		}
 	})
 

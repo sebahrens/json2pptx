@@ -520,10 +520,10 @@ func TestConcentricRings_ExpandStyling(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, ladder = crParts(t, grid)
-	if core := ladder[2]; !strings.Contains(string(core.Shape.Text), `"size":18`) || core.AccentBar == nil {
-		t.Errorf("cell override on layers[0] not applied: %s bar %v", core.Shape.Text, core.AccentBar)
+	if core := ladder[2]; !strings.Contains(string(core.Shape.Text), `"size":18`) || !isOutlined(core) {
+		t.Errorf("cell override on layers[0] not applied: %s bar %v", core.Shape.Text, outlineColor(core))
 	}
-	if ladder[0].AccentBar != nil || strings.Contains(string(ladder[0].Shape.Text), `"size":18`) {
+	if isOutlined(ladder[0]) || strings.Contains(string(ladder[0].Shape.Text), `"size":18`) {
 		t.Error("cell override leaked to another row")
 	}
 }

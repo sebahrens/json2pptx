@@ -328,9 +328,7 @@ func TestJourneyMaturity_Expand_CellOverrideAccentBar(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Expand failed: %v", err)
 	}
-	if grid.Rows[0].Cells[1].AccentBar == nil {
-		t.Error("expected accent bar on header cell with cell override")
-	}
+	assertOutlined(t, grid.Rows[0].Cells[1], "")
 }
 
 func TestJourneyMaturity_Taxonomy(t *testing.T) {

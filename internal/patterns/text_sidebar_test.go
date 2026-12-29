@@ -108,8 +108,8 @@ func TestTextSidebar_ExpandDefault(t *testing.T) {
 		}
 	}
 	side := row.Cells[1]
-	if side.AccentBar == nil || side.AccentBar.Position != "top" {
-		t.Errorf("tinted sidebar carries a top accent bar: %+v", side.AccentBar)
+	if side.AccentBar != nil {
+		t.Errorf("tinted sidebar carries no edge bar: %+v", side.AccentBar)
 	}
 	st := cellText(t, side.Shape.Text).Paragraphs[0]
 	if !st.Bold || st.Size < 16 || st.Content != vals.Sidebar {

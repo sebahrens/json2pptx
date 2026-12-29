@@ -334,16 +334,10 @@ func TestIconRow(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Expand: %v", err)
 		}
-		if grid.Rows[0].Cells[0].AccentBar != nil {
+		if isOutlined(grid.Rows[0].Cells[0]) {
 			t.Error("cell[0] should not have accent bar")
 		}
-		ab := grid.Rows[0].Cells[1].AccentBar
-		if ab == nil {
-			t.Fatal("cell[1] should have accent bar")
-		}
-		if ab.Color != "accent1" {
-			t.Errorf("accent bar color = %q, want %q", ab.Color, "accent1")
-		}
+		assertOutlined(t, grid.Rows[0].Cells[1], "accent1")
 	})
 
 	// Golden file test

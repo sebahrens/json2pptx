@@ -267,8 +267,8 @@ func TestJourneyMaturityStepsOverrides(t *testing.T) {
 		if fill := string(journeyStepLayer(t, cell, "step-").Shape.Fill); !strings.Contains(fill, "accent2") {
 			t.Errorf("stage %d: fill %s does not follow overrides.accent", i+1, fill)
 		}
-		if bar := journeyStepLayer(t, cell, "accent-bar-"); (bar != nil) != (i == 1) {
-			t.Errorf("stage %d: accent bar = %t, want it on the overridden stage only", i+1, bar != nil)
+		if line := string(journeyStepLayer(t, cell, "step-").Shape.Line); strings.Contains(line, "accent2") != (i == 1) {
+			t.Errorf("stage %d: line %s, want an accent outline on the overridden stage only", i+1, line)
 		}
 	}
 	if text := string(journeyStepLayer(t, grid.Rows[0].Cells[1], "step-").Shape.Text); !strings.Contains(text, `"italic":true`) {

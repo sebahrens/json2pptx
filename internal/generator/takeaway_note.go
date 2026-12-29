@@ -14,15 +14,15 @@ import (
 )
 
 // The slide takeaway is the shared takeaway component (patterns.Takeaway*,
-// go-slide-creator-7b5o6): a flush 3pt accent1 bar the full height of the
-// band, and 14pt bold text in the theme's dk1 ink 12pt from the bar,
-// top-anchored. No fill and no stroke.
+// go-slide-creator-7b5o6): bold text in the theme's dk1 ink, flush with the
+// column and top-anchored. No bar, no fill and no stroke
+// (go-slide-creator-cpqzp).
 //
 // Its band rectangle comes from the chrome frame
 // (template.ResolveChromeFrameForTakeaway), which reserves the band the text
 // needs — one line or two — with 16pt of air above it and 12pt below it to
 // the source line or the footer. Inside that rectangle the band takes the
-// height its text needs, so the bar never runs past the words.
+// height its text needs, so it never outgrows the words.
 
 // takeawayFontSize is the takeaway font size in hundredths of a point.
 var takeawayFontSize = int(patterns.TakeawaySizePt * 100)
@@ -35,9 +35,8 @@ type takeawayStyle struct {
 	// would leave dk1 unreadable (a dark layout) and the contrast pass has
 	// already run by the time the takeaway is injected.
 	InkHex string
-	// Accent is the scheme colour of the bar: the template's primary fill,
-	// the accent every pattern's takeaway bar takes, so one deck draws one
-	// bar colour (go-slide-creator-saxwr). Empty means accent1.
+	// Accent is the scheme colour of the side panel's bullets: the template's
+	// primary fill, so one deck draws one accent (go-slide-creator-saxwr). Empty means accent1.
 	Accent string
 	// Frame is the slide's frame scale (shapegrid.FrameScaleFor): the band
 	// is set Frame times as large on a poster or an oversize canvas. 0 or 1
@@ -66,26 +65,13 @@ func takeawayBandHeight(text string, bounds pptx.RectEmu, style takeawayStyle) i
 	return min(template.TakeawayTextHeightEMUAt(lines, style.k()), bounds.CY)
 }
 
-// generateTakeawayShapesInBounds returns the band's two shapes — the accent
-// bar and the text — for the chrome takeaway rectangle bounds. firstID and
-// firstID+1 must be unique within the slide's shape tree.
+// generateTakeawayShapesInBounds returns the band's text shape for the chrome
+// takeaway rectangle bounds. firstID must be unique within the slide's shape
+// tree.
 func generateTakeawayShapesInBounds(takeawayText string, firstID uint32, bounds pptx.RectEmu, style takeawayStyle) string {
 	band := bounds
 	band.CY = takeawayBandHeight(takeawayText, bounds, style)
 	k := style.k()
-	barW := int64(patterns.TakeawayBarPt * k * types.EMUPerPoint)
-
-	bar, err := pptx.GenerateShape(pptx.ShapeOptions{
-		ID:       firstID,
-		Name:     "Takeaway Bar",
-		Bounds:   pptx.RectEmu{X: band.X, Y: band.Y, CX: barW, CY: band.CY},
-		Geometry: pptx.GeomRect,
-		Fill:     style.accentFill(),
-		Line:     pptx.NoLine(),
-	})
-	if err != nil {
-		return ""
-	}
 
 	ink := pptx.SchemeFill(patterns.TakeawayInk)
 	if style.InkHex != "" {
@@ -93,11 +79,10 @@ func generateTakeawayShapesInBounds(takeawayText string, firstID uint32, bounds 
 	}
 	pad := int64(patterns.TakeawayPadPt * k * types.EMUPerPoint)
 	text, err := pptx.GenerateShape(pptx.ShapeOptions{
-		ID:   firstID + 1,
+		ID:   firstID,
 		Name: "Takeaway",
-		// The text box spans the whole band (so the band's x is the body
-		// column, as the chrome frame and portability checks expect) and
-		// clears the bar with its left inset.
+		// The text box spans the whole band, so the band's x is the body
+		// column, as the chrome frame and portability checks expect.
 		Bounds:   band,
 		Geometry: pptx.GeomRect,
 		Fill:     pptx.NoFill(),
@@ -106,7 +91,7 @@ func generateTakeawayShapesInBounds(takeawayText string, firstID uint32, bounds 
 		Text: &pptx.TextBody{
 			Wrap:   "square",
 			Anchor: "t",
-			Insets: [4]int64{barW + int64(patterns.TakeawayTextInsetPt*k*types.EMUPerPoint), pad, 0, pad},
+			Insets: [4]int64{0, pad, 0, pad},
 			Paragraphs: []pptx.Paragraph{{
 				Align: "l",
 				Runs: []pptx.Run{{
@@ -123,14 +108,13 @@ func generateTakeawayShapesInBounds(takeawayText string, firstID uint32, bounds 
 	if err != nil {
 		return ""
 	}
-	return string(bar) + string(text)
+	return string(text)
 }
 
 // xfrmRE reads the offset and extent of a shape transform in slide XML.
 var xfrmRE = regexp.MustCompile(`<a:off x="(-?\d+)" y="(-?\d+)"\s*/>\s*<a:ext cx="(\d+)" cy="(\d+)"\s*/>`)
 
-// Beside the exhibit the takeaway is a "what it means" panel: a tinted slab
-// with the accent rule on its left edge, the lead sentence at the lead size
+// Beside the exhibit the takeaway is a "what it means" panel: a tinted slab, the lead sentence at the lead size
 // and up to three support points under it, as tall as that text needs and no
 // taller, centred on the exhibit it answers (go-slide-creator-gh5tj; the
 // layout is template.LayoutBesidePanel, which the chrome frame measures with).
@@ -172,11 +156,10 @@ func besideTakeawayBounds(slideData []byte, text string, frame template.ChromeFr
 	return pptx.RectEmu{X: panel.X, Y: y, CX: panel.CX, CY: h}
 }
 
-// generateBesideTakeawayShapes returns the panel's two shapes: the tinted text
-// panel (lead, then support points) and the flush accent bar down its left edge.
+// generateBesideTakeawayShapes returns the panel: a tinted text shape with the
+// lead, then the support points.
 func generateBesideTakeawayShapes(takeawayText string, firstID uint32, panel pptx.RectEmu, style takeawayStyle) string {
 	k := style.k()
-	barW := int64(patterns.TakeawayBarPt * k * types.EMUPerPoint)
 	pad := int64(patterns.TakeawayBesidePadPt * k * types.EMUPerPoint)
 	tint := int(patterns.TakeawaySubtleTint * 1000)
 	ink := pptx.SchemeFill(patterns.TakeawayInk)
@@ -218,25 +201,14 @@ func generateBesideTakeawayShapes(takeawayText string, firstID uint32, panel ppt
 		Text: &pptx.TextBody{
 			Wrap:       "square",
 			Anchor:     "ctr",
-			Insets:     [4]int64{barW + int64(patterns.TakeawayTextInsetPt*k*types.EMUPerPoint), pad, pad, pad},
+			Insets:     [4]int64{pad, pad, pad, pad},
 			Paragraphs: paras,
 		},
 	})
 	if err != nil {
 		return ""
 	}
-	bar, err := pptx.GenerateShape(pptx.ShapeOptions{
-		ID:       firstID + 1,
-		Name:     "Takeaway Bar",
-		Bounds:   pptx.RectEmu{X: panel.X, Y: panel.Y, CX: barW, CY: panel.CY},
-		Geometry: pptx.GeomRect,
-		Fill:     style.accentFill(),
-		Line:     pptx.NoLine(),
-	})
-	if err != nil {
-		return ""
-	}
-	return string(text) + string(bar)
+	return string(text)
 }
 
 // insertBesideTakeaway inserts the takeaway panel set beside the exhibit.

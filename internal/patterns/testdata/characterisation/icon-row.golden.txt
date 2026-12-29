@@ -225,9 +225,9 @@ overrides.style/empty-object	decode: json: cannot unmarshal object into Go struc
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field IconRowOverrides.style of type string
 overrides.style/enum-open	validate=ok expand=grid f75f93d471bdceea warnings=[]
 overrides.style/enum-tile	validate=ok expand=grid e037bcb22ca6d67d warnings=[]
-cell-expand.all[0]	validate=ok expand=grid af5d63af42110ec3 warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 2f0286d13913b62e warnings=[]
-cell-expand.all[2]	validate=ok expand=grid cd14fd991bcac3c4 warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 7d6a613608c004eb warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 557b8ac916d4317f warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 9cf875a0850bd387 warnings=[]
 cell-expand.all[3]	validate=VE {"pattern":"icon-row","path":"cell_overrides[3]","code":"out_of_range","message":"icon-row: cell_overrides key 3 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[3]"}}} src="" authored=false
 cell-expand.all[4]	validate=VE {"pattern":"icon-row","path":"cell_overrides[4]","code":"out_of_range","message":"icon-row: cell_overrides key 4 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.all[5]	validate=VE {"pattern":"icon-row","path":"cell_overrides[5]","code":"out_of_range","message":"icon-row: cell_overrides key 5 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
@@ -239,9 +239,9 @@ cell-expand.all[10]	validate=VE {"pattern":"icon-row","path":"cell_overrides[10]
 cell-expand.all[11]	validate=VE {"pattern":"icon-row","path":"cell_overrides[11]","code":"out_of_range","message":"icon-row: cell_overrides key 11 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"icon-row","path":"cell_overrides[12]","code":"out_of_range","message":"icon-row: cell_overrides key 12 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"icon-row","path":"cell_overrides[13]","code":"out_of_range","message":"icon-row: cell_overrides key 13 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid 864f7d895e4c8bea warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid 1e646b76c62d5d0e warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 4f68dc38d1bfdb38 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 804ce207b844dd89 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 5c30d426a7dc8ed0 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid c4195ddb9df67225 warnings=[]
 cell-expand.bar[3]	validate=VE {"pattern":"icon-row","path":"cell_overrides[3]","code":"out_of_range","message":"icon-row: cell_overrides key 3 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[3]"}}} src="" authored=false
 cell-expand.bar[4]	validate=VE {"pattern":"icon-row","path":"cell_overrides[4]","code":"out_of_range","message":"icon-row: cell_overrides key 4 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.bar[5]	validate=VE {"pattern":"icon-row","path":"cell_overrides[5]","code":"out_of_range","message":"icon-row: cell_overrides key 5 out of range [0,2]","fix":{"kind":"replace_value","params":{"max":2,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false

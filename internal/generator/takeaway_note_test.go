@@ -9,9 +9,8 @@ import (
 )
 
 // TestGenerateTakeawayShape verifies the slide takeaway is the shared
-// takeaway component (go-slide-creator-7b5o6): a flush 3pt accent1 bar and
-// 14pt bold dk1 text inset 12pt from it, top-anchored, with no fill and no
-// outline — not the old peach wash framed by a 1pt accent rule.
+// takeaway component (go-slide-creator-7b5o6): 14pt bold dk1 text flush with
+// the column, top-anchored, with no accent bar, no fill and no outline.
 func TestGenerateTakeawayShape(t *testing.T) {
 	bounds := pptx.RectEmu{X: 838200, Y: 5700000, CX: 10515600, CY: 514350}
 	xml := generateTakeawayShapesInBounds("Revenue doubled year over year.", 100, bounds, takeawayStyle{})
@@ -21,15 +20,12 @@ func TestGenerateTakeawayShape(t *testing.T) {
 
 	wants := []string{
 		"Revenue doubled year over year.",
-		`name="Takeaway Bar"`,
 		`name="Takeaway"`,
 		`sz="1400"`,                       // 14pt
 		`b="1"`,                           // bold
 		`<a:schemeClr val="dk1"`,          // theme ink, not a hex
-		`<a:schemeClr val="accent1"`,      // the bar
-		`<a:ext cx="38100"`,               // 3pt bar
-		`<a:off x="838200" y="5700000"/>`, // bar flush at the band's left edge
-		`lIns="190500"`,                   // bar (3pt) + 12pt to the text
+		`<a:off x="838200" y="5700000"/>`, // flush at the band's left edge
+		`lIns="0"`,                        // flush with the column
 		`anchor="t"`,                      // top-anchored
 	}
 	for _, want := range wants {
@@ -37,13 +33,13 @@ func TestGenerateTakeawayShape(t *testing.T) {
 			t.Errorf("generateTakeawayShapesInBounds() missing %q in:\n%s", want, xml)
 		}
 	}
-	for _, reject := range []string{"lumMod", "lumOff", "1F1F1F", `<a:ln w="12700"`} {
+	for _, reject := range []string{"Takeaway Bar", "accent1", "lumMod", "lumOff", "1F1F1F", `<a:ln w="12700"`} {
 		if strings.Contains(xml, reject) {
 			t.Errorf("takeaway must carry no tint, rule or hex ink; found %q in:\n%s", reject, xml)
 		}
 	}
 	// One line of text: the band shrinks to the words instead of running the
-	// bar the whole reserved rectangle.
+	// whole reserved rectangle.
 	if h := takeawayBandHeight("Revenue doubled year over year.", bounds, takeawayStyle{}); h >= bounds.CY {
 		t.Errorf("one-line band height = %d, want < reserved %d", h, bounds.CY)
 	}

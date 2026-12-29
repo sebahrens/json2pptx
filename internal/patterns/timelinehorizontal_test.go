@@ -295,21 +295,12 @@ func TestTimelineHorizontal(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Expand: %v", err)
 		}
-		// No dates: row 1 holds the stop labels, which carry the accent bar.
+		// No dates: row 1 holds the stop labels, which the override outlines.
 		labels := grid.Rows[len(grid.Rows)-1]
-		if labels.Cells[0].AccentBar != nil {
-			t.Error("cell[0] should not have accent bar")
+		if isOutlined(labels.Cells[0]) {
+			t.Error("cell[0] should not be outlined")
 		}
-		ab := labels.Cells[1].AccentBar
-		if ab == nil {
-			t.Fatal("cell[1] should have accent bar")
-		}
-		if ab.Color != "accent1" {
-			t.Errorf("accent bar color = %q, want %q", ab.Color, "accent1")
-		}
-		if ab.Position != "top" {
-			t.Errorf("accent bar position = %q, want %q", ab.Position, "top")
-		}
+		assertOutlined(t, labels.Cells[1], "accent1")
 	})
 
 	t.Run("expand_labels_only_omits_date_body", func(t *testing.T) {

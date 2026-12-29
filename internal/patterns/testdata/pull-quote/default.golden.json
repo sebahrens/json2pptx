@@ -2,8 +2,8 @@
   "col_gap": 14,
   "row_gap": 1,
   "columns": [
-    0.7,
-    99.3
+    7.8,
+    92.2
   ],
   "rows": [
     {
@@ -13,7 +13,21 @@
           "row_span": 2,
           "shape": {
             "geometry": "rect",
-            "fill": "accent1"
+            "text": {
+              "paragraphs": [
+                {
+                  "content": "“",
+                  "size": 60,
+                  "bold": true,
+                  "color": "accent1",
+                  "align": "l",
+                  "font": "+mj-lt",
+                  "figure": true
+                }
+              ],
+              "align": "l",
+              "vertical_align": "t"
+            }
           }
         },
         {
@@ -22,7 +36,7 @@
             "text": {
               "paragraphs": [
                 {
-                  "content": "“The best way to predict the future is to invent it.”",
+                  "content": "The best way to predict the future is to invent it.",
                   "size": 36,
                   "italic": true,
                   "color": "dk1",

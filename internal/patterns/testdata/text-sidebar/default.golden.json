@@ -87,11 +87,6 @@
               "align": "l",
               "vertical_align": "ctr"
             }
-          },
-          "accent_bar": {
-            "position": "top",
-            "color": "accent1",
-            "width": 4
           }
         }
       ]

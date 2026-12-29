@@ -352,8 +352,8 @@ func patternExpansionBounds(ctx patterns.ExpandContext, pct *GridBoundsInput, re
 }
 
 // appendCalloutRow appends the callout as the shared takeaway band
-// (patterns.TakeawayRows): a flush 3pt accent bar beside 14pt bold dk1 text,
-// no fill and no stroke by default, with 16pt of air above it, so the callout
+// (patterns.TakeawayRows): 14pt bold dk1 text, no
+// bar, fill or stroke by default, with 16pt of air above it, so the callout
 // is the same box as every other takeaway (go-slide-creator-7b5o6).
 // Callout cells are NOT addressable via cell_overrides (D18).
 func appendCalloutRow(grid *jsonschema.ShapeGridInput, callout *patterns.PatternCallout, ctx patterns.ExpandContext) *jsonschema.ShapeGridInput {

@@ -323,7 +323,7 @@ func (t *teamBios) Expand(ctx ExpandContext, values, overrides any, cellOverride
 				textCells[col] = buildTeamBiosTextCell(m, accent, nameSize, roleSize, bioSize)
 
 				// Cell overrides apply to the text cell (where name/role/bio live).
-				applyCellOverride(textCells[col], cellOverrides, memberIdx, accent, "left", 3)
+				applyCellOverride(textCells[col], cellOverrides, memberIdx, accent)
 			} else {
 				// Empty filler cell so the grid stays uniform when the row is short.
 				photoCells[col] = buildTeamBiosEmptyCell()

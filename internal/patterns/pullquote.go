@@ -5,10 +5,10 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"strconv"
 	"strings"
 
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
+	"github.com/sebahrens/json2pptx/svggen"
 )
 
 // ---------------------------------------------------------------------------
@@ -106,7 +106,7 @@ func (pq *pullQuote) Schema() *Schema {
 					"attribution": StringSchema(60).WithDescription("Author/speaker name"),
 					"role":        StringSchema(60).WithDescription("Optional role or title"),
 					"image":       PhotoSchema("Optional headshot of the speaker, cover-cropped into a column beside the quote; narrows the quote column, so keep a photographed quote shorter (alt defaults to the attribution and role)", pullQuoteAltMaxChars),
-					"accent_side": EnumSchema("left", "right", "none").WithDescription("Side for accent rule (default \"left\")").WithDefault("left"),
+					"accent_side": EnumSchema("left", "right", "none").WithDescription("Side of the large accent quote mark: left (default, opening mark) or right (closing mark); none drops it and sets the quote centred in inline quotation marks").WithDefault("left"),
 				},
 				[]string{"quote", "attribution"},
 			).WithAdditionalProperties(false),
@@ -184,12 +184,13 @@ const (
 	// quote ladder ends on the 18pt lead step, the size a 20pt prose quote
 	// renders at once settled onto the scale (go-slide-creator-vmdfm).
 	pullQuoteMinQuotePt = 20.0
-	// pullQuoteRulePt is the thickness of the accent rule, and
-	// pullQuoteRuleMinPct keeps it visible inside a small composed cell.
-	pullQuoteRulePt     = 6.0
-	pullQuoteRuleMinPct = 0.5
-	// pullQuoteRuleGapPt is the space between the rule and the text.
-	pullQuoteRuleGapPt = 14.0
+	// pullQuoteMarkColPt is the width of the column holding the display quote
+	// mark, and pullQuoteMarkPt the mark's size. The mark replaced a thin
+	// accent rule down the quote's edge (go-slide-creator-cpqzp).
+	pullQuoteMarkColPt = 64.0
+	pullQuoteMarkPt    = 60.0
+	// pullQuoteMarkGapPt is the space between the mark and the text.
+	pullQuoteMarkGapPt = 14.0
 	// pullQuoteRowGapPt is the gap between the quote row and the attribution
 	// row. The gap between the two texts is the cells' own bottom and top
 	// margins (the uniform shape text inset), so this stays small; the rule
@@ -235,16 +236,15 @@ func (pq *pullQuote) Expand(ctx ExpandContext, values, overrides any, cellOverri
 	if v.Role != "" {
 		attrLine += ", " + v.Role
 	}
-	quoteLine := "\u201C" + v.Quote + "\u201D"
 
 	accentSide := v.AccentSide
 	if accentSide == "" {
 		accentSide = "left"
 	}
 
-	// The quote block hangs flush off its accent rule: left-aligned beside a
-	// left rule, right-aligned beside a right one, centred only when there is
-	// no rule. A centred quote left the rule orphaned 100+px from the first
+	// The quote block hangs flush off its quote mark: left-aligned beside a
+	// left mark, right-aligned beside a right one, centred only when there is
+	// none. A centred quote left the mark orphaned 100+px from the first
 	// glyph (go-slide-creator-wd6p6).
 	align := pullQuoteTextAlign(accentSide)
 
@@ -259,78 +259,47 @@ func (pq *pullQuote) Expand(ctx ExpandContext, values, overrides any, cellOverri
 	if photoCell != nil {
 		photoCell.RowSpan = 2
 		imgPct = clampPct(ovr.ImageWidthPct, pullQuoteImageDefaultPct, pullQuoteImageMinPct, pullQuoteImageMaxPct)
-		usableW = math.Max(usableW-ctx.Gap(pullQuoteRuleGapPt), 1)
+		usableW = math.Max(usableW-ctx.Gap(pullQuoteMarkGapPt), 1)
 	}
 
-	rulePct := 0.0
-	if accentSide != "none" {
-		rulePct = math.Max(pctOf(pullQuoteRulePt, usableW), pullQuoteRuleMinPct)
-		usableW = math.Max(usableW-ctx.Gap(pullQuoteRuleGapPt), 1)
+	// A display mark beside the quote stands for its quotation marks. A quote
+	// too long to be written whole in the narrower column beside it takes the
+	// column back and sets the marks inline, as accent_side "none" does.
+	layout := func(withMark bool) pullQuoteBlock {
+		return pq.block(ctx, pullQuoteBlockSpec{
+			values: v, attrLine: attrLine, align: align, quoteSize: quoteSize, attrSize: attrSize,
+			fixedSize: ovr.QuoteSize != 0, usableW: usableW, areaH: areaH, imgPct: imgPct, withMark: withMark,
+		})
 	}
-	textW := usableW * (100 - rulePct - imgPct) / 100
-
-	// Both rows hold the written fit of their text as well as the theme-font
-	// estimate, so the writer stores neither shrunk (go-slide-creator-n1muf).
-	attrCell := pullQuoteCell([]textPara{
-		{Content: attrLine, Size: attrSize, Color: "dk1", Align: align},
-	}, "t", align)
-	attrRowPt := math.Max(sizedBlockHeightPt(ctx, []sizedPara{{text: attrLine, sizePt: attrSize}}, textW),
-		writtenFitHeightPt(ctx.themeFonts(), attrCell.Shape.Text, textW, 0))
-
-	// The quote row is capped so a long quote leaves the attribution its row.
-	// The default quote size steps down until the quote is written unshrunk
-	// in that row; a quote that overflows even at 18pt (or at an authored
-	// quote_size) is left to the renderer's autofit — but only the quote's own
-	// row shrinks, never the attribution.
-	capPt := math.Max(math.Min(areaH*pullQuoteMaxQuoteFrac, areaH-attrRowPt-pullQuoteRowGapPt), areaH*pullQuoteMinQuoteFrac)
-	steps := []float64{quoteSize}
-	if ovr.QuoteSize == 0 {
-		steps = []float64{sizeQuotePt, scaleDisplayPt, scaleLeadPt}
+	block := layout(accentSide != "none")
+	if block.markPct > 0 && !block.fits {
+		block = layout(false)
 	}
-	var quoteCell *jsonschema.GridCellInput
-	var quoteRowPt float64
-	for _, size := range steps {
-		quoteCell = pullQuoteCell([]textPara{
-			{Content: quoteLine, Size: size, Italic: true, Color: "dk1", Align: align},
-		}, "b", align)
-		quoteRowPt = math.Max(sizedBlockHeightPt(ctx, []sizedPara{{text: quoteLine, sizePt: size}}, textW),
-			writtenFitHeightPt(ctx.themeFonts(), quoteCell.Shape.Text, textW, 0))
-		if quoteRowPt <= capPt {
-			break
-		}
-	}
-	quoteRowPt = math.Min(quoteRowPt, capPt)
+	attrCell, quoteCell, attrRowPt, quoteRowPt, markPct := block.attr, block.quote, block.attrRowPt, block.quoteRowPt, block.markPct
 
-	// The accent rule and the headshot are columns spanning both rows, not
-	// per-cell bars and not a nested grid: two bars would be broken apart by
-	// the row gap, and nesting the quote hides it from the readability
-	// preflight, which walks a slide's top-level cells (go-slide-creator-hdpq).
-	var rule *jsonschema.GridCellInput
-	if accentSide != "none" {
-		rule = &jsonschema.GridCellInput{
-			RowSpan: 2,
-			Shape: &jsonschema.ShapeSpecInput{
-				Geometry: "rect",
-				Fill:     json.RawMessage(strconv.Quote(accent)),
-			},
-		}
+	// The quote mark and the headshot are columns spanning both rows, not a
+	// nested grid: nesting the quote hides it from the readability preflight,
+	// which walks a slide's top-level cells (go-slide-creator-hdpq).
+	var mark *jsonschema.GridCellInput
+	if markPct > 0 {
+		mark = pullQuoteMarkCell(ctx, accent, accentSide)
 	}
 
 	cols, quoteCells := pullQuoteColumns(pullQuoteColumnSpec{
 		photo:      photoCell,
 		imgPct:     imgPct,
 		imageSide:  ovr.ImageSide,
-		rule:       rule,
-		rulePct:    rulePct,
+		mark:       mark,
+		markPct:    markPct,
 		accentSide: accentSide,
 		quote:      quoteCell,
-		quotePct:   100 - rulePct - imgPct,
+		quotePct:   100 - markPct - imgPct,
 	})
 	colsJSON, _ := json.Marshal(cols)
 
 	grid := &jsonschema.ShapeGridInput{
 		Columns: json.RawMessage(colsJSON),
-		ColGap:  ctx.Gap(pullQuoteRuleGapPt),
+		ColGap:  ctx.Gap(pullQuoteMarkGapPt),
 		RowGap:  pullQuoteRowGapPt,
 		Rows: []jsonschema.GridRowInput{
 			{MaxHeight: quoteRowPt, Cells: quoteCells},
@@ -342,20 +311,82 @@ func (pq *pullQuote) Expand(ctx ExpandContext, values, overrides any, cellOverri
 	return grid, nil
 }
 
+// pullQuoteBlockSpec is what the quote and attribution rows are measured from.
+type pullQuoteBlockSpec struct {
+	values              *PullQuoteValues
+	attrLine, align     string
+	quoteSize, attrSize float64
+	fixedSize           bool
+	usableW, areaH      float64
+	imgPct              float64
+	withMark            bool
+}
+
+// pullQuoteBlock is the measured quote and attribution rows.
+type pullQuoteBlock struct {
+	attr, quote           *jsonschema.GridCellInput
+	attrRowPt, quoteRowPt float64
+	markPct               float64
+	fits                  bool // the quote is written unshrunk in its row
+}
+
+func (pq *pullQuote) block(ctx ExpandContext, sp pullQuoteBlockSpec) pullQuoteBlock {
+	out := pullQuoteBlock{}
+	usableW, quoteLine := sp.usableW, "\u201C"+sp.values.Quote+"\u201D"
+	if sp.withMark {
+		out.markPct = pctOf(pullQuoteMarkColPt, usableW)
+		usableW = math.Max(usableW-ctx.Gap(pullQuoteMarkGapPt), 1)
+		quoteLine = sp.values.Quote
+	}
+	textW := usableW * (100 - out.markPct - sp.imgPct) / 100
+
+	// Both rows hold the written fit of their text as well as the theme-font
+	// estimate, so the writer stores neither shrunk (go-slide-creator-n1muf).
+	out.attr = pullQuoteCell([]textPara{
+		{Content: sp.attrLine, Size: sp.attrSize, Color: "dk1", Align: sp.align},
+	}, "t", sp.align)
+	out.attrRowPt = math.Max(sizedBlockHeightPt(ctx, []sizedPara{{text: sp.attrLine, sizePt: sp.attrSize}}, textW),
+		writtenFitHeightPt(ctx.themeFonts(), out.attr.Shape.Text, textW, 0))
+
+	// The quote row is capped so a long quote leaves the attribution its row.
+	// The default quote size steps down until the quote is written unshrunk
+	// in that row; a quote that overflows even at 18pt (or at an authored
+	// quote_size) is left to the renderer's autofit — but only the quote's own
+	// row shrinks, never the attribution.
+	capPt := math.Max(math.Min(sp.areaH*pullQuoteMaxQuoteFrac, sp.areaH-out.attrRowPt-pullQuoteRowGapPt), sp.areaH*pullQuoteMinQuoteFrac)
+	steps := []float64{sp.quoteSize}
+	if !sp.fixedSize {
+		steps = []float64{sizeQuotePt, scaleDisplayPt, scaleLeadPt}
+	}
+	for _, size := range steps {
+		out.quote = pullQuoteCell([]textPara{
+			{Content: quoteLine, Size: size, Italic: true, Color: "dk1", Align: sp.align},
+		}, "b", sp.align)
+		out.quoteRowPt = math.Max(sizedBlockHeightPt(ctx, []sizedPara{{text: quoteLine, sizePt: size}}, textW),
+			writtenFitHeightPt(ctx.themeFonts(), out.quote.Shape.Text, textW, 0))
+		if out.quoteRowPt <= capPt {
+			out.fits = true
+			break
+		}
+	}
+	out.quoteRowPt = math.Min(out.quoteRowPt, capPt)
+	return out
+}
+
 // pullQuoteColumnSpec is the set of columns one pull-quote grid can hold. A nil
-// photo or rule drops that column.
+// photo or mark drops that column.
 type pullQuoteColumnSpec struct {
 	photo      *jsonschema.GridCellInput
 	imgPct     float64
 	imageSide  string
-	rule       *jsonschema.GridCellInput
-	rulePct    float64
+	mark       *jsonschema.GridCellInput
+	markPct    float64
 	accentSide string
 	quote      *jsonschema.GridCellInput
 	quotePct   float64
 }
 
-// pullQuoteColumns lays the headshot, accent rule and quote out left to right,
+// pullQuoteColumns lays the headshot, quote mark and quote out left to right,
 // each on the side it was asked for, and returns the column widths with the
 // matching first-row cells.
 func pullQuoteColumns(sp pullQuoteColumnSpec) ([]float64, []*jsonschema.GridCellInput) {
@@ -372,16 +403,31 @@ func pullQuoteColumns(sp pullQuoteColumnSpec) ([]float64, []*jsonschema.GridCell
 		add(sp.imgPct, sp.photo)
 	}
 	if sp.accentSide != "right" {
-		add(sp.rulePct, sp.rule)
+		add(sp.markPct, sp.mark)
 	}
 	add(sp.quotePct, sp.quote)
 	if sp.accentSide == "right" {
-		add(sp.rulePct, sp.rule)
+		add(sp.markPct, sp.mark)
 	}
 	if sp.imageSide == "right" {
 		add(sp.imgPct, sp.photo)
 	}
 	return widths, cells
+}
+
+// pullQuoteMarkCell is the display quote mark beside the quote: the opening
+// mark on the left, the closing mark on the right.
+func pullQuoteMarkCell(ctx ExpandContext, accent, side string) *jsonschema.GridCellInput {
+	glyph, align := "\u201C", "l"
+	if side == "right" {
+		glyph, align = "\u201D", "r"
+	}
+	ink := accentInkOnTone(ctx, accent, fillTone{Color: "lt1"}, svggen.WCAGAALarge)
+	cell := pullQuoteCell([]textPara{
+		{Content: glyph, Size: pullQuoteMarkPt, Bold: true, Color: ink, Align: align, Font: quoteClusterMarkFont, Figure: true},
+	}, "t", align)
+	cell.RowSpan = 2
+	return cell
 }
 
 // pullQuoteImageAlt describes the headshot for a reader who cannot see it: who
@@ -400,7 +446,7 @@ func pullQuoteImageAlt(v *PullQuoteValues) string {
 }
 
 // pullQuoteTextAlign is the horizontal alignment that keeps the quote block
-// attached to its accent rule.
+// attached to its quote mark.
 func pullQuoteTextAlign(accentSide string) string {
 	switch accentSide {
 	case "left":

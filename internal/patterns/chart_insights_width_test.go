@@ -105,7 +105,7 @@ func TestSparseInsightsWidenTheChart(t *testing.T) {
 				t.Fatalf("lone callout cell = %+v, want a band centred on the chart's height", grid.Rows[0].Cells[1])
 			}
 			assertTakeawayBand(t, band.Rows[len(band.Rows)-1], c.vals.SoWhat)
-			size := cellText(t, band.Rows[len(band.Rows)-1].Cells[1].Shape.Text).Paragraphs[0].Size
+			size := cellText(t, band.Rows[len(band.Rows)-1].Cells[0].Shape.Text).Paragraphs[0].Size
 			want := scaleLeadPt
 			if runeLen(c.vals.SoWhat) > 100 {
 				want = TakeawaySizePt

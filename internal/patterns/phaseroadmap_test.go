@@ -403,11 +403,9 @@ func TestPhaseRoadmap_Expand_CellOverrideAccentBar(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Expand failed: %v", err)
 	}
-	if grid.Rows[0].Cells[0].AccentBar == nil {
-		t.Error("expected cell[0] (first phase) to have an accent bar")
-	}
-	if grid.Rows[0].Cells[1].AccentBar != nil {
-		t.Error("cell[1] should not have an accent bar")
+	assertOutlined(t, grid.Rows[0].Cells[0], "")
+	if isOutlined(grid.Rows[0].Cells[1]) {
+		t.Error("cell[1] should not be outlined")
 	}
 }
 

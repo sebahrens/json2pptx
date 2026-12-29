@@ -348,16 +348,10 @@ func TestMatrix2x2(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Expand: %v", err)
 		}
-		// Cell 0 (top_left) should have accent bar — it's in row[1].Cells[1]
-		ab := grid.Rows[1].Cells[1].AccentBar
-		if ab == nil {
-			t.Fatal("cell[0] (top_left) should have accent bar")
-		}
-		if ab.Color != "accent1" {
-			t.Errorf("accent bar color = %q, want %q", ab.Color, "accent1")
-		}
+		// Cell 0 (top_left) is outlined: it is in row[1].Cells[1]
+		assertOutlined(t, grid.Rows[1].Cells[1], "accent1")
 		// Cell 1 (top_right) should not
-		if grid.Rows[1].Cells[2].AccentBar != nil {
+		if isOutlined(grid.Rows[1].Cells[2]) {
 			t.Error("cell[1] (top_right) should not have accent bar")
 		}
 	})

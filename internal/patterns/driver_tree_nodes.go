@@ -218,7 +218,7 @@ func driverTreeNodes(ctx ExpandContext, vals *DriverTreeValues, ovr *DriverTreeO
 		Line:     noLine,
 		Text:     buildDriverTreeNodeText(vals.Root.Label, vals.Root.Unit, rootSize, rootInk),
 	}}
-	applyCellOverride(rootCell, cellOverrides, 0, baseAccent, "left", 4)
+	applyCellOverride(rootCell, cellOverrides, 0, baseAccent)
 
 	groups := make([]driverTreeGroup, nBranches)
 	leafCounter, annotCounter := 0, 0
@@ -231,7 +231,7 @@ func driverTreeNodes(ctx ExpandContext, vals *DriverTreeValues, ovr *DriverTreeO
 			Line:     noLine,
 			Text:     buildDriverTreeNodeText(branch.Label, branch.Unit, branchSize, readableTextOn(ctx, tone, "dk1")),
 		}}}
-		applyCellOverride(g.branch, cellOverrides, 1+i, accent, "left", 4)
+		applyCellOverride(g.branch, cellOverrides, 1+i, accent)
 		for _, leaf := range branch.Leaves {
 			cell := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{
 				Geometry: "rect",
@@ -239,7 +239,7 @@ func driverTreeNodes(ctx ExpandContext, vals *DriverTreeValues, ovr *DriverTreeO
 				Line:     noLine,
 				Text:     labelText(pptx.ConvertMarkdownEmphasis(leaf), leafSize, false, "dk1", "l"),
 			}}
-			applyCellOverride(cell, cellOverrides, leafIdx0+leafCounter, accent, "left", 4)
+			applyCellOverride(cell, cellOverrides, leafIdx0+leafCounter, accent)
 			leafCounter++
 			g.leaves = append(g.leaves, cell)
 		}
@@ -255,7 +255,7 @@ func driverTreeNodes(ctx ExpandContext, vals *DriverTreeValues, ovr *DriverTreeO
 						driverTreeBracketWidthPt+driverTreeBracketTextGapPt, "inset_left"),
 				},
 			}
-			applyCellOverride(g.annot, cellOverrides, annotIdx0+annotCounter, accent, "left", 4)
+			applyCellOverride(g.annot, cellOverrides, annotIdx0+annotCounter, accent)
 			annotCounter++
 		}
 		groups[i] = g

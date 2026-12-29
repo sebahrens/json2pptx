@@ -112,6 +112,10 @@
           "shape": {
             "geometry": "rect",
             "fill": "none",
+            "line": {
+              "color": "accent1",
+              "width": 1.5
+            },
             "text": {
               "paragraphs": [
                 {
@@ -125,11 +129,6 @@
               "align": "l",
               "vertical_align": "ctr"
             }
-          },
-          "accent_bar": {
-            "position": "left",
-            "color": "accent1",
-            "width": 4
           }
         },
         {

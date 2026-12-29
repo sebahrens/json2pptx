@@ -98,10 +98,10 @@ func TestComposeCalloutBandSpansTheWholeGrid(t *testing.T) {
 		t.Fatal(err)
 	}
 	last := grid.Rows[len(grid.Rows)-1]
-	// The default callout is the accent bar beside unfilled text.
-	bar, text := calloutBandCells(t, last)
-	if string(bar.Shape.Fill) != `"accent1"` || string(text.Shape.Fill) != `"none"` {
-		t.Errorf("callout band = bar %s / text fill %s, want accent1 bar, no fill", bar.Shape.Fill, text.Shape.Fill)
+	// The default callout is unfilled text with no accent bar.
+	text := calloutBandCell(t, last)
+	if string(text.Shape.Fill) != `"none"` {
+		t.Errorf("callout band fill = %s, want none", text.Shape.Fill)
 	}
 	// The band row was appended after the count was taken, so it holds no
 	// more columns than the rows above it.

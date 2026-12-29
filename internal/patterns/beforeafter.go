@@ -563,7 +563,7 @@ func buildBeforeAfterCells(ctx ExpandContext, vals *BeforeAfterValues, ovr *Befo
 	}
 
 	c.chevron = beforeAfterChevronCell(baseAccent)
-	applyCellOverride(c.chevron, cellOverrides, 1, baseAccent, "left", 4)
+	applyCellOverride(c.chevron, cellOverrides, 1, baseAccent)
 
 	c.afterHeader = &jsonschema.GridCellInput{
 		Shape: &jsonschema.ShapeSpecInput{
@@ -594,10 +594,10 @@ func buildBeforeAfterCells(ctx ExpandContext, vals *BeforeAfterValues, ovr *Befo
 	if beforeAfterOpen(ovr) {
 		openBeforeAfterCells(ctx, &c, vals, ovr, headerSize, beforeAccent, afterAccent)
 	}
-	applyCellOverride(c.beforeHeader, cellOverrides, 0, beforeAccent, "left", 4)
-	applyCellOverride(c.afterHeader, cellOverrides, 2, afterAccent, "left", 4)
-	applyCellOverride(c.beforeBody, cellOverrides, 3, beforeAccent, "left", 4)
-	applyCellOverride(c.afterBody, cellOverrides, 4, afterAccent, "left", 4)
+	applyCellOverride(c.beforeHeader, cellOverrides, 0, beforeAccent)
+	applyCellOverride(c.afterHeader, cellOverrides, 2, afterAccent)
+	applyCellOverride(c.beforeBody, cellOverrides, 3, beforeAccent)
+	applyCellOverride(c.afterBody, cellOverrides, 4, afterAccent)
 	for _, cell := range []*jsonschema.GridCellInput{c.beforeHeader, c.afterHeader, c.beforeBody, c.afterBody} {
 		cell.Shape.Text = markSparseSteps(cell.Shape.Text)
 	}

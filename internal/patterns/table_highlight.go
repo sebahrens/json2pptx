@@ -74,10 +74,8 @@ const (
 	// hairline between option rows.
 	thHeaderRulePt = 1.0
 	thRowRulePt    = 0.5
-	// thHighlightBarPt is the accent bar on the highlighted row's left edge.
-	thHighlightBarPt = 3.0
-	thMinRowPt       = 38.0
-	thMinHeaderPt    = 24.0
+	thMinRowPt     = 38.0
+	thMinHeaderPt  = 24.0
 	// thLegendPt is the height reserved per legend row. It must be generous:
 	// the table's rows are scaled down proportionally when they over-fill, and
 	// at 32pt the legend cell resolved to ~18pt, leaving a 10pt nested row that
@@ -431,7 +429,7 @@ func (p *tableHighlight) Schema() *Schema {
 		"options":           ArraySchema(option, thMinOptions, thMaxOptions).WithDescription("2-6 options (rows)"),
 		"scale":             scaleEnum().WithDescription("Default cell scale (default harvey)").WithDefault(thScaleHarvey),
 		"highlight_row":     IntegerSchema(0, thMaxOptions-1).WithDescription("0-based option row to highlight (recommended option)"),
-		"highlight_rows":    ArraySchema(IntegerSchema(0, thMaxOptions-1), 0, thMaxOptions).WithDescription("0-based option rows to highlight when the recommendation combines several options; each gets the tint, the accent bar and highlight_label (added to highlight_row)"),
+		"highlight_rows":    ArraySchema(IntegerSchema(0, thMaxOptions-1), 0, thMaxOptions).WithDescription("0-based option rows to highlight when the recommendation combines several options; each gets the tint and highlight_label (added to highlight_row)"),
 		"highlight_col":     IntegerSchema(0, thMaxCriteria-1).WithDescription("0-based criterion column to highlight (decisive criterion)"),
 		"highlight_label":   StringSchema(thLabelMax).WithDescription("Tag under the highlighted option name (beside it on a tight table), e.g. \"Recommended\""),
 		"corner_label":      StringSchema(thLabelMax).WithDescription("Header of the option column (default \"Option\")"),
@@ -1210,7 +1208,7 @@ func thRuleRow(cols int, weightPt float64, tone fillTone) jsonschema.GridRowInpu
 }
 
 // thTones are the table fills. The header is unfilled; the highlighted row
-// is an accent 10% tint (plus a 3pt accent bar) and the highlighted column a
+// is an accent 10% tint  and the highlighted column a
 // "Lighter 80%" accent tint.
 type thTones struct {
 	header, hlRow, hlCol fillTone
@@ -1273,8 +1271,9 @@ func (l *thLayout) optionCells(i int, cellOverrides map[int]any) []*jsonschema.G
 	co, hasCO := cellOverrides[i].(*CellOverride)
 	// Index i is option row i; its name cell is the primary text (D15 text keys).
 	applyCellTextOverride(nameCell, co)
-	if l.hlRows[i] || (hasCO && co.AccentBar) {
-		nameCell.AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: l.accent, Width: thHighlightBarPt}
+	// A highlighted row is told apart by its tint.
+	if hasCO && co.AccentBar {
+		markOutline(nameCell, l.accent)
 	}
 	cells := []*jsonschema.GridCellInput{nameCell}
 	for j := range l.v.Criteria {
@@ -1297,7 +1296,7 @@ func (l *thLayout) nameParas(i int, nameInk string, rowTone fillTone) []textPara
 	if tagged && l.tagInline {
 		// One line, one ink: the name stays bold and the tag follows it in
 		// the regular weight (a paragraph carries one colour; the row's tint
-		// and accent bar already mark it).
+		// already marks it).
 		paras[0].Content, paras[0].Bold = "<b>"+paras[0].Content+"</b>"+thTagSep+l.v.HighlightLabel, false
 	}
 	if o.Detail != "" {

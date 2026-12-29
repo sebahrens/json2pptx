@@ -114,11 +114,11 @@ func TestKPIContainerKeptForIconsAndSemanticAccents(t *testing.T) {
 		}
 	}
 
-	// kpi-inline: an icon keeps the tinted cell under its accent rule.
+	// kpi-inline: an icon keeps the tinted cell, with no edge strip.
 	grid := expandFor(t, "kpi-inline", ctx, icons, nil)
 	for ci, c := range grid.Rows[0].Cells {
-		if isOpenKPICell(c) || c.AccentBar == nil || c.AccentBar.Position != "top" {
-			t.Errorf("kpi-inline with an icon: cell %d is not a tinted cell under a top rule (fill %s, bar %+v)", ci, c.Shape.Fill, c.AccentBar)
+		if isOpenKPICell(c) || c.AccentBar != nil {
+			t.Errorf("kpi-inline with an icon: cell %d is not a tinted cell without a strip (fill %s, bar %+v)", ci, c.Shape.Fill, c.AccentBar)
 		}
 	}
 }

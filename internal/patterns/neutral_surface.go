@@ -15,7 +15,7 @@ import (
 // which the accent's Lighter swatch is tonal_system.go's). Filled shapes carry no outline:
 // neighbours are separated by white gutters over a neutral field, or by two
 // neutral steps (4% / 8%). The only strokes a pattern draws are thin row
-// dividers (dk1 15%), a header underline, or a 2–3pt accent bar.
+// dividers (dk1 15%), a header underline.
 //
 // The percentages are ink coverage: "dk1 4%" keeps 4% of dk1's lightness
 // distance from white (lumMod 4000 + lumOff 96000 in OOXML's HSL terms), so

@@ -139,7 +139,7 @@ func TestRoadmapPhased_ItemsRenderAsOnePeriodBars(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c, _, _ := roadmapBarCell(t, marked, "Scale"); c.AccentBar == nil {
+	if c, _, _ := roadmapBarCell(t, marked, "Scale"); !isOutlined(c) {
 		t.Error("cell_overrides[6] did not reach Platform's third item")
 	}
 

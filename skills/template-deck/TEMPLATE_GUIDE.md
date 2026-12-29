@@ -509,7 +509,7 @@ Connector semantics: the chain runs left-to-right through every **visible** cell
 
 Each cell holds one of `shape`, `table`, `icon`, `image`, or `diagram` (mutually exclusive). Optional `col_span` / `row_span` for merged cells (default 1). Optional `fit` controls shape scaling: `"contain"` (fit in cell preserving 1:1 ratio), `"fit-width"` (match cell width), `"fit-height"` (match cell height), or omit for stretch (default). An empty/null cell leaves the grid position blank.
 
-Optional `accent_bar` adds a decorative bar alongside the cell:
+Optional `accent_bar` adds a rule alongside the cell. Do not put one on the left or top edge of a card (it reads as machine-made); use a whole `line` outline, a tint or a header band:
 
 | Field      | Type   | Default    | Description |
 |------------|--------|------------|-------------|

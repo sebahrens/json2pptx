@@ -665,7 +665,7 @@ var findingMetas = []FindingMeta{
 		RemediationSteps: []string{
 			"Remove the shape's line (or set it to \"none\"); pattern expanders never outline a filled shape.",
 			"Separate neighbouring filled shapes with the grid gap (4–6pt white gutters over a neutral field) or with two neutral tints ({\"color\":\"dk1\",\"lumMod\":4000,\"lumOff\":96000} and lumMod 8000 / lumOff 92000).",
-			"Keep strokes for rules only: a 0.5pt row divider, a 1pt header underline, or a 2–3pt accent_bar.",
+			"Keep strokes for rules only: a 0.5pt row divider, a 1pt header underline, or a whole outline for the one emphasised cell.",
 		},
 		ExampleBefore: `{"shape":{"geometry":"rect","fill":"lt1","line":{"color":"dk1","width":0.75}}}`,
 		ExampleAfter:  `{"shape":{"geometry":"rect","fill":{"color":"dk1","lumMod":4000,"lumOff":96000},"line":"none"}}`,

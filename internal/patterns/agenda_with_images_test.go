@@ -233,12 +233,7 @@ func TestAgendaWithImages_Expand_AppliesCellOverride(t *testing.T) {
 	}
 	// Item 1's title cell is at row index 2 (item 0 row, divider, item 1 row), cell 1.
 	titleCell := grid.Rows[2].Cells[1]
-	if titleCell.AccentBar == nil {
-		t.Fatal("expected accent bar on title cell of item 1")
-	}
-	if titleCell.AccentBar.Position != "left" {
-		t.Errorf("accent bar position = %q, want %q", titleCell.AccentBar.Position, "left")
-	}
+	assertOutlined(t, titleCell, "")
 }
 
 func TestAgendaWithImages_Expand_DividerRowsHaveFill(t *testing.T) {

@@ -418,7 +418,7 @@ func (sp *stylishPanels) Expand(ctx ExpandContext, values, overrides any, cellOv
 			},
 		}
 
-		applyCellOverride(bodyCells[i], cellOverrides, i, accent, "top", 4)
+		applyCellOverride(bodyCells[i], cellOverrides, i, accent)
 	}
 
 	// Content-sized rows (go-slide-creator-3i7c): the ribbon header is a

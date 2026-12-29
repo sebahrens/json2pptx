@@ -234,14 +234,14 @@ func TestHeroDetail(t *testing.T) {
 		}
 		ovr := &HeroDetailOverrides{Style: "minimal"}
 		grid := mustExpand(t, p, ExpandContext{}, v, ovr)
-		// Minimal style has no fill (no white box on a tinted slide) and
-		// an accent bar (go-slide-creator-19pp9).
+		// Minimal style is a neutral step (never a white box on a tinted
+		// slide, go-slide-creator-19pp9) with no edge strip.
 		fillStr := string(grid.Rows[1].Cells[0].Shape.Fill)
-		if fillStr != `"none"` {
-			t.Errorf("minimal style should have no fill, got: %s", fillStr)
+		if fillStr != neutral4JSON {
+			t.Errorf("minimal style should be the neutral 4%% step, got: %s", fillStr)
 		}
-		if grid.Rows[1].Cells[0].AccentBar == nil {
-			t.Error("minimal style should have accent bar")
+		if grid.Rows[1].Cells[0].AccentBar != nil {
+			t.Error("minimal style draws no edge strip")
 		}
 	})
 

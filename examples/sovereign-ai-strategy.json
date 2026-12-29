@@ -2115,11 +2115,6 @@
                     "inset_right": 6,
                     "inset_bottom": 8
                   }
-                },
-                "accent_bar": {
-                  "position": "top",
-                  "color": "accent1",
-                  "width": 4
                 }
               }
             ]

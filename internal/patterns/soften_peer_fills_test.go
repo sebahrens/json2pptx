@@ -35,7 +35,7 @@ func peerGrid(cells ...*jsonschema.GridCellInput) *jsonschema.ShapeGridInput {
 // template: light accents (p-style orange) and dark ones (navy) alike, so
 // accent1 at 100% is left for the slide's one emphasised element
 // (go-slide-creator-8xsj3).
-func TestSoftenPeerFills_PeersBecomeNeutralWithRule(t *testing.T) {
+func TestSoftenPeerFills_PeersBecomeNeutral(t *testing.T) {
 	for name, ctx := range map[string]ExpandContext{"light accent": lightAccentCtx(), "dark accent": themeCtx()} {
 		grid := peerGrid(peerCell(`"accent1"`), peerCell(`"accent1"`), peerCell(`"accent1"`))
 		SoftenPeerFills(ctx, "kpi-3up", grid)
@@ -43,8 +43,8 @@ func TestSoftenPeerFills_PeersBecomeNeutralWithRule(t *testing.T) {
 			if got := string(c.Shape.Fill); got != neutral4JSON {
 				t.Errorf("%s: cell %d fill = %s, want neutral 4%%", name, i, got)
 			}
-			if c.AccentBar == nil || c.AccentBar.Color != "accent1" || c.AccentBar.Position != "top" {
-				t.Errorf("%s: cell %d accent bar = %+v, want top accent1 rule", name, i, c.AccentBar)
+			if c.AccentBar != nil {
+				t.Errorf("%s: cell %d draws an edge strip: %+v", name, i, c.AccentBar)
 			}
 		}
 	}

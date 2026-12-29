@@ -242,10 +242,10 @@ overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go s
 overrides.semantic_accent/enum-positive	validate=ok expand=grid 0c2b1a566fa33832 warnings=[]
 overrides.semantic_accent/enum-negative	validate=ok expand=grid 0c2b1a566fa33832 warnings=[]
 overrides.semantic_accent/enum-neutral	validate=ok expand=grid 0c2b1a566fa33832 warnings=[]
-cell-expand.all[0]	validate=ok expand=grid 4553b5a2e18ec602 warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 2fa6b69c4943a506 warnings=[]
-cell-expand.all[2]	validate=ok expand=grid ba5127ac0b932949 warnings=[]
-cell-expand.all[3]	validate=ok expand=grid 2e126c224f19883c warnings=[]
+cell-expand.all[0]	validate=ok expand=grid 8edac6e5c62ac11f warnings=[]
+cell-expand.all[1]	validate=ok expand=grid 459c112ee8444987 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 2c675865fcbaa58b warnings=[]
+cell-expand.all[3]	validate=ok expand=grid 91d02cda1a57ccda warnings=[]
 cell-expand.all[4]	validate=VE {"pattern":"team-bios","path":"cell_overrides[4]","code":"out_of_range","message":"team-bios: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.all[5]	validate=VE {"pattern":"team-bios","path":"cell_overrides[5]","code":"out_of_range","message":"team-bios: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.all[6]	validate=VE {"pattern":"team-bios","path":"cell_overrides[6]","code":"out_of_range","message":"team-bios: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
@@ -256,10 +256,10 @@ cell-expand.all[10]	validate=VE {"pattern":"team-bios","path":"cell_overrides[10
 cell-expand.all[11]	validate=VE {"pattern":"team-bios","path":"cell_overrides[11]","code":"out_of_range","message":"team-bios: cell_overrides key 11 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"team-bios","path":"cell_overrides[12]","code":"out_of_range","message":"team-bios: cell_overrides key 12 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"team-bios","path":"cell_overrides[13]","code":"out_of_range","message":"team-bios: cell_overrides key 13 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid da0e0652d111d80d warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid 3bffff25f2d362cf warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid fa596a77110071d9 warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid 730280022b0bef16 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 74291866dbbc23d1 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid b6291d427e0b1f36 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid 62cf4c33ea99eb52 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid f5cfb0f8a312a5e7 warnings=[]
 cell-expand.bar[4]	validate=VE {"pattern":"team-bios","path":"cell_overrides[4]","code":"out_of_range","message":"team-bios: cell_overrides key 4 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[4]"}}} src="" authored=false
 cell-expand.bar[5]	validate=VE {"pattern":"team-bios","path":"cell_overrides[5]","code":"out_of_range","message":"team-bios: cell_overrides key 5 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[5]"}}} src="" authored=false
 cell-expand.bar[6]	validate=VE {"pattern":"team-bios","path":"cell_overrides[6]","code":"out_of_range","message":"team-bios: cell_overrides key 6 out of range [0,3]","fix":{"kind":"replace_value","params":{"max":3,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false

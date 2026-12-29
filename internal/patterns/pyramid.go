@@ -242,7 +242,7 @@ func (p *pyramid) Expand(ctx ExpandContext, values, overrides any, cellOverrides
 		}
 
 		// Apply cell overrides
-		applyCellOverride(cell, cellOverrides, i, accent, "left", 4)
+		applyCellOverride(cell, cellOverrides, i, accent)
 
 		// Leading empty cells advance the column cursor to the tier's
 		// first column; trailing columns are simply left unfilled.

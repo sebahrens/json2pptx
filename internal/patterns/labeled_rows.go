@@ -90,7 +90,7 @@ func labeledRowsStyle(ovr *LabeledRowsOverrides) string {
 
 func (l *labeledRows) Name() string { return "labeled-rows" }
 func (l *labeledRows) Description() string {
-	return "2-6 rows, each a keyword label on the left (a pale accent pentagon tab pointing into its row with a bold keyword + optional sublabel, a neutral-tint block under an accent rule, a solid accent block, or accent-coloured text) beside 1-4 lines of body text, rules between content-sized rows"
+	return "2-6 rows, each a keyword label on the left (a pale accent pentagon tab pointing into its row with a bold keyword + optional sublabel, a neutral-tint block, a solid accent block, or accent-coloured text) beside 1-4 lines of body text, rules between content-sized rows"
 }
 func (l *labeledRows) UseWhen() string {
 	return "2–6 parallel themes each introduced by a short keyword label (WHY / WHAT / HOW, Smarter / Faster / Leaner, Adopt / Adapt / Assemble) followed by 1–4 lines of explanation; prefer exec-summary for 3–5 numbered sentence-length conclusions, metric-list when each row leads with a number, comparison-2col for two options side by side, scqa-summary for a Situation / Complication / Questions / Answer arc"
@@ -174,7 +174,7 @@ func (l *labeledRows) Schema() *Schema {
 		map[string]*Schema{
 			"accent":           StringSchema(0).WithDescription("Accent scheme color for the label rules, keywords and filled blocks (default: the template's color_roles.primary_fill)").WithDefault("accent1"),
 			"semantic_accent":  semanticAccentSchema(),
-			"label_style":      EnumSchema(labeledRowsStyles...).WithDescription("tab (default): pale accent pentagon tab pointing into its row, bold keyword; tinted: neutral-tint block under a thin accent rule, keyword in bold accent type; filled: solid accent block with the keyword in measured-contrast text (legacy look); text: no fill, keyword in accent-coloured bold type").WithDefault(labeledRowsStyleTab),
+			"label_style":      EnumSchema(labeledRowsStyles...).WithDescription("tab (default): pale accent pentagon tab pointing into its row, bold keyword; tinted: neutral-tint block, keyword in bold accent type; filled: solid accent block with the keyword in measured-contrast text (legacy look); text: no fill, keyword in accent-coloured bold type").WithDefault(labeledRowsStyleTab),
 			"label_width_pct":  NumberSchema(labeledRowsMinLabelPct, labeledRowsMaxLabelPct).WithDescription("Width of the label column as a percentage of the pattern width (default 22)"),
 			"label_size":       NumberSchema(12, 40).WithDescription("Keyword font size in points (default 22 stepping down to 16 as content grows)"),
 			"body_size":        NumberSchema(12, 28).WithDescription("Body font size in points (default 15 stepping down to 12); the sublabel is 2pt smaller than the body, never below 12"),
@@ -423,7 +423,6 @@ func (l *labeledRows) Expand(ctx ExpandContext, values, overrides any, cellOverr
 					Line:     noFill,
 					Text:     labeledRowsLabelText(r, lay, ink, subInkOnLight),
 				},
-				AccentBar: &jsonschema.AccentBarInput{Position: "top", Color: accent, Width: peerRuleWidthPt},
 			}
 		} else if lay.filled {
 			// Ink by measured contrast at the block's smallest text: lt1 when
@@ -471,7 +470,7 @@ func (l *labeledRows) Expand(ctx ExpandContext, values, overrides any, cellOverr
 			Text:     labeledRowsBodyText(r, lay.bodySize),
 		}}
 		if co != nil && co.AccentBar {
-			bodyCell.AccentBar = &jsonschema.AccentBarInput{Position: "left", Color: accent, Width: 4}
+			markOutline(bodyCell, accent)
 		}
 		rows = append(rows, jsonschema.GridRowInput{MinHeight: lay.rowPt[i], MaxHeight: lay.rowPt[i], Cells: []*jsonschema.GridCellInput{labelCell, bodyCell}})
 	}
