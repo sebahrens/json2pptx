@@ -76,3 +76,35 @@ func TestCenterOpenRowsSharesTheInsetAcrossPanels(t *testing.T) {
 		t.Errorf("top insets = %v and %v, want one shared inset", inset(l), inset(r))
 	}
 }
+
+// A reserved blank line under a centred figure and caption moves the text up,
+// and the divider with it; a fitted figure in a narrow cell counts one line
+// (go-slide-creator-ldgb9).
+func TestOpenDividersCentreOnTheVisibleText(t *testing.T) {
+	cell := func(divider bool) Cell {
+		c := openKPICell("$4.2M", divider)
+		c.Shape.Text = json.RawMessage(`{"vertical_align":"ctr","paragraphs":[{"content":"$4.2M","size":31},{"content":"ARR","size":14},{"content":" ","size":20}]}`)
+		return c
+	}
+	const cellW, cellH = 1700000, 4000000
+	res, err := Resolve(&Grid{
+		Bounds:  pptx.RectEmu{CX: 2 * cellW, CY: cellH},
+		Columns: []float64{50, 50},
+		Rows:    []Row{{Cells: []Cell{cell(false), cell(true)}}},
+	}, pptx.NewShapeIDAllocator(nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	bar := res.AccentBars[0].Bounds
+	// The centred block is 31, 14 and the blank 20 at 1.2; the ink runs from
+	// the figure's cap height to the caption's baseline.
+	const block = (31 + 14 + 20) * 1.2
+	inkTop, inkBottom := -block/2+0.3*31, -block/2+(31+14)*1.2-0.2*14
+	want := int64(cellH/2) + PtToEMU((inkTop+inkBottom)/2)
+	if got := bar.Y + bar.CY/2; got < want-PtToEMU(2) || got > want+PtToEMU(2) {
+		t.Errorf("divider centred at %d, want %d", got, want)
+	}
+	if h := PtToEMU(inkBottom - inkTop + 2*openDividerPadPt); bar.CY > h+PtToEMU(2) {
+		t.Errorf("divider height = %d, want %d: the figure was counted as two lines", bar.CY, h)
+	}
+}
