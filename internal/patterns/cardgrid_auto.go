@@ -53,7 +53,7 @@ func (c *cardGrid) chooseShape(ctx ExpandContext, vals *CardGridValues, ovr *Car
 		if columns != defaultCols {
 			score += 0.025
 		}
-		if columns == len(vals.Cells) && cardGridOneRowWanted(len(vals.Cells)) && c.headsHoldInOneRow(ctx, vals, columns) {
+		if columns == len(vals.Cells) && cardGridOneRowWanted(len(vals.Cells)) && c.headsHoldInOneRow(ctx, vals, columns, cardGridHeadLines(height/h)) {
 			// Five items read as one row of five equal columns, not as a
 			// three-over-two grid whose second row is a different width
 			// (go-slide-creator-pctbc); taken only when it fits.
@@ -71,18 +71,33 @@ func (c *cardGrid) chooseShape(ctx ExpandContext, vals *CardGridValues, ovr *Car
 func cardGridOneRowWanted(n int) bool { return n == 5 }
 
 // cardGridRowHeadMaxLines is the most lines a heading may wrap to in a
-// one-row grid; a longer heading sends the cards to a balanced grid.
-const cardGridRowHeadMaxLines = 3
+// one-row grid; a longer heading sends the cards to a balanced grid. A row
+// that needs under cardGridRowFilledFrac of the area holds them to
+// cardGridRowShallowHeadLines: five columns of three-line headings over a
+// line or two of body are a shallow strip above a blank lower third
+// (go-slide-creator-lyura).
+const (
+	cardGridRowHeadMaxLines     = 3
+	cardGridRowShallowHeadLines = 2
+	cardGridRowFilledFrac       = 0.5
+)
+
+func cardGridHeadLines(fill float64) int {
+	if fill < cardGridRowFilledFrac {
+		return cardGridRowShallowHeadLines
+	}
+	return cardGridRowHeadMaxLines
+}
 
 // headsHoldInOneRow reports whether every heading wraps to at most
-// cardGridRowHeadMaxLines at the lead step (the middle of the open heading steps) in a column of the
+// maxLines at the lead step (the middle of the open heading steps) in a column of the
 // content width, and no word is wider than the column (it would break
 // mid-word).
-func (c *cardGrid) headsHoldInOneRow(ctx ExpandContext, vals *CardGridValues, columns int) bool {
+func (c *cardGrid) headsHoldInOneRow(ctx ExpandContext, vals *CardGridValues, columns, maxLines int) bool {
 	contentW, _ := contentAreaPt(ctx)
 	textW := (equalColumnWidthPt(contentW, columns, ctx.Gap(cardGridOpenColGapPt)) - 2*defaultShapeInsetLRPt) * (1 - cardGridOpenWrapSlack)
 	for _, cell := range vals.Cells {
-		if measuredLines(cell.Header, ctx.Theme.BodyFont, true, scaleLeadPt, textW) > cardGridRowHeadMaxLines {
+		if measuredLines(cell.Header, ctx.Theme.BodyFont, true, scaleLeadPt, textW) > maxLines {
 			return false
 		}
 		for _, word := range strings.FieldsFunc(cell.Header, func(r rune) bool { return r == ' ' || r == '-' }) {

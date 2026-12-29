@@ -319,13 +319,14 @@ func TestCardGridOpenRowsAlign(t *testing.T) {
 
 // go-slide-creator-pctbc: five items with headings that wrap in a column are
 // drawn in one row of five equal columns when each heading holds in three
-// lines, and in a balanced grid otherwise.
+// lines and the row fills half the area (two lines in a shallower row,
+// go-slide-creator-lyura), and in a balanced grid otherwise.
 func TestCardGridFiveInOneRow(t *testing.T) {
 	p := &cardGrid{}
 	heads := []string{"Customer-centric organisation", "Shared platform services", "Governance", "Talent and capability", "Incentives and performance"}
 	cells := make([]CardGridCell, len(heads))
 	for i, h := range heads {
-		cells[i] = CardGridCell{Header: h, Body: "One line of body copy"}
+		cells[i] = CardGridCell{Header: h, Body: strings.Repeat("Body copy that fills the column of this card. ", 5)}
 	}
 	grid, err := p.Expand(ExpandContext{}, &CardGridValues{Cells: cells}, &CardGridOverrides{}, nil)
 	if err != nil {
@@ -334,6 +335,9 @@ func TestCardGridFiveInOneRow(t *testing.T) {
 	if string(grid.Columns) != "5" {
 		t.Errorf("five items: columns = %s, want 5 (one row)", grid.Columns)
 	}
+	for i := range cells {
+		cells[i].Body = "One line of body copy"
+	}
 	cells[4].Header = "Performance management, incentives and the whole remuneration framework of the group"
 	grid, err = p.Expand(ExpandContext{}, &CardGridValues{Cells: cells}, &CardGridOverrides{}, nil)
 	if err != nil {
@@ -341,5 +345,15 @@ func TestCardGridFiveInOneRow(t *testing.T) {
 	}
 	if string(grid.Columns) == "5" {
 		t.Errorf("a heading past three lines in a column must fall back to a balanced grid, got columns = %s", grid.Columns)
+	}
+	for i := range cells {
+		cells[i] = CardGridCell{Header: heads[i], Body: "One line of body copy"}
+	}
+	grid, err = p.Expand(ExpandContext{}, &CardGridValues{Cells: cells}, &CardGridOverrides{}, nil)
+	if err != nil {
+		t.Fatalf("expand: %v", err)
+	}
+	if string(grid.Columns) == "5" {
+		t.Errorf("three-line headings over one line of body leave a shallow strip: want a balanced grid, got columns = %s", grid.Columns)
 	}
 }
