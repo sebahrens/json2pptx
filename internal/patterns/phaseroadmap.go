@@ -667,7 +667,7 @@ func (b phaseRoadmapBuild) panelRow(fit phaseRoadmapFit, descSize float64) (json
 		// font, so the row is held at the writer's own fit too.
 		need = math.Max(need, math.Max(math.Round(model+margin), math.Ceil(writtenNeedOrOverflowPt(ctx.Theme.BodyFont, text, colW))))
 	}
-	return jsonschema.GridRowInput{MinHeight: need, MaxHeight: need, Cells: cells}, need
+	return jsonschema.GridRowInput{MinHeight: need, MaxHeight: need, Cells: cells, Rule: shapegrid.RowRuleSides}, need
 }
 
 // dateSize is the size of a panel's date range, the bold lead over its

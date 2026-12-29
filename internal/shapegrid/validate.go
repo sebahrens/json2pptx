@@ -298,8 +298,8 @@ func validateRowWeights(r int, row Row, bad func(float64) bool) []error {
 	if bad(row.GrowMax) {
 		errs = append(errs, fmt.Errorf("shape_grid: rows[%d].grow_max is %g; grow_max must be finite and >= 0 points", r, row.GrowMax))
 	}
-	if row.Rule != "" && row.Rule != "above" && row.Rule != "below" && row.Rule != "both" {
-		errs = append(errs, fmt.Errorf("shape_grid: rows[%d].rule is %q; valid values are \"above\", \"below\" or \"both\" (omit for no rule)", r, row.Rule))
+	if row.Rule != "" && row.Rule != "above" && row.Rule != "below" && row.Rule != "both" && row.Rule != RowRuleSides {
+		errs = append(errs, fmt.Errorf("shape_grid: rows[%d].rule is %q; valid values are \"above\", \"below\", \"both\" or \"sides\" (omit for no rule)", r, row.Rule))
 	}
 	if len(row.Band) > 0 {
 		if _, err := ResolveFillInput(row.Band); err != nil {

@@ -412,6 +412,10 @@ func (vc *valueChain) expandAt(ctx ExpandContext, vals *ValueChainValues, ovr *V
 		},
 		VerticalAlign: GridVerticalAlignDefault,
 	}
+	// The panels under the arrows stand as framed columns.
+	if arrows && described {
+		grid.Rows[1].Rule = shapegrid.RowRuleSides
+	}
 
 	return grid
 }
