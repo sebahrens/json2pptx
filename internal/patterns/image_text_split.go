@@ -304,6 +304,7 @@ type itsLayout struct {
 	compactMetrics  bool    // each metric on one line ("2 clearers migrated") so the text keeps its size
 	captionPt       float64 // caption row under the image (0 = none)
 	metricsUnder    bool    // the metric row sits under the picture, so the text has the whole height
+	metricsInline   bool    // the figures are the text column's closing line
 	heightPt        float64 // whole grid
 }
 
@@ -419,6 +420,19 @@ func itsMeasureAt(ctx ExpandContext, v *ImageTextSplitValues, ovr *ImageTextSpli
 	}
 	// An area too short for text over metrics puts the metrics under the
 	// picture, which gives up their height (go-slide-creator-wuls3).
+	// Not at the price of a picture cut to a strip: then the figures close the
+	// text column as one line instead, where that fits
+	// (go-slide-creator-qcxei).
+	if column > areaH && lay.metricsPt > 0 && itsUnderPictureHeightPt(ctx, lay, areaH)*itsMaxPictureRatio < lay.imgW {
+		inline := lay
+		inline.metricsPt, inline.metricsInline = 0, true
+		inline.textPt = math.Max(sizedBlockHeightPt(ctx, itsColumnParas(v, inline), inline.textW),
+			writtenFitHeightPt(ctx.themeFonts(), itsTextJSON(ctx, v, inline, "accent1"), inline.textW, 0))
+		if inline.textPt <= areaH {
+			inline.heightPt = areaH
+			return inline, inline.textPt
+		}
+	}
 	if column > areaH && lay.textPt > 0 && lay.textPt <= areaH && lay.metricsPt > 0 {
 		lay.metricsUnder = true
 		lay.heightPt = areaH
@@ -427,6 +441,34 @@ func itsMeasureAt(ctx ExpandContext, v *ImageTextSplitValues, ovr *ImageTextSpli
 	imageColumn := itsImageColumnPt(ctx, lay)
 	lay.heightPt = math.Min(math.Max(math.Max(column, imageColumn), areaH*itsMinFillPct/100), areaH)
 	return lay, column
+}
+
+// itsMaxPictureRatio bounds the picture's width to height: wider than 3:1 it
+// is a strip, not a picture.
+const itsMaxPictureRatio = 3
+
+// itsColumnParas is the text column's paragraphs, with the result figures as
+// its closing line when they have no row of their own.
+func itsColumnParas(v *ImageTextSplitValues, lay itsLayout) []sizedPara {
+	paras := itsTextParas(v, lay.headingSize, lay.bodySize)
+	if lay.metricsInline && len(v.Metrics) > 0 {
+		figures := make([]string, len(v.Metrics))
+		for i, m := range v.Metrics {
+			figures[i] = "**" + m.Value + "** " + m.Label
+		}
+		paras = append(paras, sizedPara{text: strings.Join(figures, "   "), sizePt: lay.bodySize})
+	}
+	return paras
+}
+
+// itsUnderPictureHeightPt is the picture's height when the metric row (and
+// caption) sit under it.
+func itsUnderPictureHeightPt(ctx ExpandContext, lay itsLayout, areaH float64) float64 {
+	h := areaH - itsMetricRowPt(lay) - ctx.Gap(itsRowGapPt)
+	if lay.captionPt > 0 {
+		h -= lay.captionPt + ctx.Gap(itsRowGapPt)
+	}
+	return h
 }
 
 // itsMetricLabelLines is the line count the longest metric label wraps to in
@@ -549,7 +591,7 @@ func itsMetricRowPt(lay itsLayout) float64 {
 // itsTextJSON is the text cell's body: eyebrow, heading, body and bullets.
 func itsTextJSON(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout, accent string) json.RawMessage {
 	var paras []textPara
-	for _, sp := range itsTextParas(v, lay.headingSize, lay.bodySize) {
+	for _, sp := range itsColumnParas(v, lay) {
 		para := textPara{Content: pptx.ConvertMarkdownEmphasis(sp.text), Size: sp.sizePt, Bold: sp.bold, Color: "dk1", Align: "l", SpaceAfter: sp.spaceAfterPt, Bullet: sp.bullet}
 		switch {
 		case v.Eyebrow != "" && len(paras) == 0:

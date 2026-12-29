@@ -238,3 +238,23 @@ func TestImageTextSplit_ShortTextWidensImage(t *testing.T) {
 		t.Errorf("dense text: image share = %v, want no wider than 45", got)
 	}
 }
+
+// A short content area never cuts the picture to a strip to make room for the
+// figures: they close the text column instead (go-slide-creator-qcxei).
+func TestImageTextSplit_ShortAreaKeepsThePicture(t *testing.T) {
+	v := itsUnderPictureValues()
+	lay := itsLayout{captionPt: 40, metricsPt: 40}
+	ctx := themeCtx()
+	if h := itsUnderPictureHeightPt(ctx, lay, 200); h >= 200-80 {
+		t.Errorf("picture height %v does not give up the caption and figures", h)
+	}
+	lay.metricsInline, lay.bodySize = true, 14
+	paras := itsColumnParas(v, lay)
+	if last := paras[len(paras)-1].text; !strings.Contains(last, "**2** clearers migrated") || !strings.Contains(last, "**0** breaks") {
+		t.Errorf("figures missing from the text column: %q", last)
+	}
+}
+
+func itsUnderPictureValues() *ImageTextSplitValues {
+	return &ImageTextSplitValues{Body: "Done.", Metrics: []ImageTextSplitMetric{{Value: "2", Label: "clearers migrated"}, {Value: "0", Label: "breaks"}}}
+}

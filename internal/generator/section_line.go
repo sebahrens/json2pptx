@@ -111,8 +111,11 @@ func (ctx *singlePassContext) planSectionQuestion(shapes []shapeXML, titleIdx in
 	canvas := ctx.sectionQuestionCanvas()
 	obstacles := ctx.sectionQuestionObstacles(shapes, spec, titleIdx)
 	align := eyebrowAlignment(title, ctx.masterXMLForLayout(spec.LayoutID))
-	h := heightAt(titleRect.CX)
-	r := pptx.RectEmu{X: titleRect.X, Y: titleRect.Y + titleRect.CY - h, CX: titleRect.CX, CY: h}
+	// A numeral box that clips the title column's edge narrows the question
+	// rather than sending it elsewhere on the page.
+	width := sectionColumnWidth(titleRect, obstacles)
+	h := heightAt(width)
+	r := pptx.RectEmu{X: titleRect.X, Y: titleRect.Y + titleRect.CY - h, CX: width, CY: h}
 	switch {
 	case box.Extent.CY >= 2*(h+sectionLineGap) && sectionRectClear(canvas, r, obstacles):
 		box.Extent.CY -= h + sectionLineGap
@@ -152,6 +155,18 @@ func (ctx *singlePassContext) planSectionQuestion(shapes []shapeXML, titleIdx in
 		insetL:   sectionLineInsetH, insetR: sectionLineInsetH,
 	}}
 	return true
+}
+
+// sectionColumnWidth is the title column's width, stopped short of an
+// obstacle that only clips its right-hand part.
+func sectionColumnWidth(title pptx.RectEmu, obstacles []pptx.RectEmu) int64 {
+	width := title.CX
+	for _, o := range obstacles {
+		if o.X > title.X+title.CX*3/4 && o.X < title.X+width && o.Y < title.Y+title.CY && o.Y+o.CY > title.Y {
+			width = o.X - title.X
+		}
+	}
+	return width
 }
 
 // sectionNumberMaxRunes is the longest content text taken for a divider's
@@ -278,9 +293,22 @@ func sectionRectClear(canvas, candidate pptx.RectEmu, obstacles []pptx.RectEmu) 
 // canvas. For each span, its open vertical bands can hold a question at the
 // measured height for that width. Prefer bands nearest the divider title.
 func sectionQuestionFreeRect(canvas pptx.RectEmu, obstacles []pptx.RectEmu, title pptx.RectEmu, heightAt func(int64) int64) pptx.RectEmu {
+	// A question reads after its title: search the page from the title's top
+	// down first, and above it only when nothing below holds it
+	// (go-slide-creator-qcxei).
+	below := canvas
+	below.Y = max(canvas.Y, title.Y)
+	below.CY = canvas.Y + canvas.CY - below.Y
+	if r := sectionFreeRectIn(below, canvas.Y, obstacles, title, heightAt); !r.IsZero() {
+		return r
+	}
+	return sectionFreeRectIn(canvas, canvas.Y, obstacles, title, heightAt)
+}
+
+func sectionFreeRectIn(canvas pptx.RectEmu, margin int64, obstacles []pptx.RectEmu, title pptx.RectEmu, heightAt func(int64) int64) pptx.RectEmu {
 	// Keep the fallback inside the side margins as well as the top and bottom.
-	canvas.X += canvas.Y
-	canvas.CX -= 2 * canvas.Y
+	canvas.X += margin
+	canvas.CX -= 2 * margin
 	right, bottom := canvas.X+canvas.CX, canvas.Y+canvas.CY
 	xs := []int64{canvas.X, right}
 	for _, o := range obstacles {

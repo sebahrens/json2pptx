@@ -23,6 +23,8 @@ type SlotBox struct {
 	// YEMU is the frame's top edge; with HeightEMU it says how much of the
 	// frame a takeaway or source band takes (KindLayout.BelowBand).
 	YEMU int64
+	// XEMU is the frame's left edge (an image case's composed text column).
+	XEMU int64
 	Font string
 	// Pt is the placeholder's own type size; text may shrink to
 	// slotShrinkFloor of it, never under slotMinPt.
@@ -78,7 +80,7 @@ func NewSlotBox(ph types.PlaceholderInfo, singleLine bool) (SlotBox, bool) {
 	if ph.Bounds.Width <= 0 || ph.Bounds.Height <= 0 || ph.FontSize <= 0 {
 		return SlotBox{}, false
 	}
-	return SlotBox{WidthEMU: ph.Bounds.Width, HeightEMU: ph.Bounds.Height, YEMU: ph.Bounds.Y, Font: ph.FontFamily, Pt: float64(ph.FontSize) / 100, SingleLine: singleLine, Insets: ph.InsetsEMU}, true
+	return SlotBox{WidthEMU: ph.Bounds.Width, HeightEMU: ph.Bounds.Height, YEMU: ph.Bounds.Y, XEMU: ph.Bounds.X, Font: ph.FontFamily, Pt: float64(ph.FontSize) / 100, SingleLine: singleLine, Insets: ph.InsetsEMU}, true
 }
 
 // Fits reports whether the paragraphs fit the box at a size between the

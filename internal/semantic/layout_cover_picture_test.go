@@ -1,6 +1,7 @@
 package semantic
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -79,24 +80,50 @@ func TestCoverPictureWithoutAPictureLayoutStays(t *testing.T) {
 	}
 }
 
-// image_case on a bound picture layout with no figure slot says its metrics
-// became plain text lines (go-slide-creator-04z57).
-func TestImageCaseMetricsMergedAreReported(t *testing.T) {
-	a := coverFixture()
-	input, result := compileOne(t, KindImageCase, map[string]any{
+// image_case on a picture layout with one text box keeps its hierarchy: the
+// picture and its caption in the picture placeholder, kicker, heading and body
+// drawn in the text box's frame over the result figures
+// (go-slide-creator-qcxei). Where the frame is not known (slide size 0) the
+// metrics fold into the text and the slide says so (go-slide-creator-04z57).
+func TestImageCaseOnAPictureLayoutKeepsItsStructure(t *testing.T) {
+	body := map[string]any{
 		"title": "About the University", "body": "The pilot covered twelve stores.", "layout": "Story 50/50",
+		"eyebrow": "Case study", "heading": "Two clearers moved", "caption": "The cutover room",
 		"metrics": []any{map[string]any{"value": "67%", "label": "Point one"}, map[string]any{"value": "51%", "label": "Point two"}},
 		"image":   map[string]any{"path": "x.png", "alt": "A photo"},
-	})
+	}
+	merged := func(result *CompileResult) bool {
+		return slices.ContainsFunc(result.Diagnostics, func(d diagnostics.Diagnostic) bool {
+			return d.Severity == diagnostics.SeverityWarning && strings.HasSuffix(d.Path, ".metrics") && strings.Contains(d.Message, "plain text lines")
+		})
+	}
+	a := coverFixture()
+	input, result := compileOne(t, KindImageCase, body)
 	if BindKindLayoutsOn(result, input, KindLayoutCatalogFor(a), a) != 1 {
 		t.Fatalf("image_case not bound: %+v", result.Diagnostics)
 	}
-	for _, d := range result.Diagnostics {
-		if d.Severity == diagnostics.SeverityWarning && strings.HasSuffix(d.Path, ".metrics") && strings.Contains(d.Message, "plain text lines") {
-			return
+	slide := input.Slides[0]
+	var caption string
+	for _, c := range slide.Content {
+		if c.ImageValue != nil {
+			caption = c.ImageValue.Caption
 		}
 	}
-	t.Errorf("no warning that the metrics were merged into text: %+v", result.Diagnostics)
+	if len(slide.Content) != 2 || caption != "The cutover room" {
+		t.Errorf("want title and captioned picture, got %d items, caption %q", len(slide.Content), caption)
+	}
+	if g := slide.ShapeGrid; g == nil || g.Bounds == nil || len(g.Rows) != 2 || len(g.Rows[1].Cells) != 2 {
+		t.Fatalf("want a text column over two figures, got %+v", slide.ShapeGrid)
+	}
+	if merged(result) {
+		t.Error("figures drawn large must not be reported as merged")
+	}
+
+	a.SlideWidth = 0
+	input, result = compileOne(t, KindImageCase, body)
+	if BindKindLayoutsOn(result, input, KindLayoutCatalogFor(a), a) != 1 || !merged(result) {
+		t.Errorf("no warning that the metrics were merged into text: %+v", result.Diagnostics)
+	}
 }
 
 // A named layout with a picture slot takes the title slide and its picture

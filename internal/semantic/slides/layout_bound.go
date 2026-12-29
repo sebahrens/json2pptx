@@ -77,6 +77,9 @@ type KindLayout struct {
 	// takeaway and / or a source line: the generator cuts every content
 	// frame to it. It is nil where the layout's frames are not known.
 	BandBottom func(takeaway string, hasSource bool) (limit int64, ok bool)
+	// SlideW and SlideH are the slide size in EMU, set for derived layouts: a
+	// composed layout (an image case's text column) is placed in percent of it.
+	SlideW, SlideH int64
 	// RuleCrossesBand reports whether a rule the layout draws (a column
 	// separator) runs through the zone a takeaway band or source line takes
 	// below the content frame: the band would be drawn across it. It is nil
@@ -700,6 +703,9 @@ func BindOnLayout(kind string, in Input, cat KindLayouts, only string) BindOutco
 		}
 		bestUnused = unused
 		slide, links := bindSlide(binder, in, l, fields)
+		if composed, composedLinks, ok := composeImageCase(kind, in, l); ok {
+			slide, links, folded = composed, composedLinks, nil
+		}
 		fit = BindOutcome{Slide: slide, Links: links, LayoutID: l.LayoutID, Folded: folded, TitleNote: l.titleAdvisory.titleMisfit(in.Title), TitleBreaks: l.titleAdvisory.titleBreaksWord(in.Title)}
 	}
 	if fit.Slide != nil {

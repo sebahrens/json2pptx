@@ -129,3 +129,31 @@ func TestSectionLineBypassesLeadPlaceholderThatCannotFit(t *testing.T) {
 		t.Fatal("question should be drawn in full in a clear box outside the shallow lead placeholder")
 	}
 }
+
+// A numeral box that clips the title column must not send the question above
+// the title it follows (go-slide-creator-qcxei).
+func TestSectionLineNeverSitsAboveTheTitle(t *testing.T) {
+	slide := generateSpec(t, testutil.TemplatePath("harbor-artwork"), SlideSpec{
+		LayoutID: "slideLayout4", SectionLine: "Which commitments are on track, and which are slipping?",
+		Content: []ContentItem{
+			{PlaceholderID: "title", Type: ContentText, Value: "Where we stand"},
+			{PlaceholderID: "body", Type: ContentText, Value: "01"},
+		},
+	})
+	var s eyebrowWireSlide
+	if err := xml.Unmarshal([]byte(slide), &s); err != nil {
+		t.Fatal(err)
+	}
+	var title, question pptx.RectEmu
+	for i := range s.Shapes {
+		switch coverText(&s.Shapes[i]) {
+		case "Where we stand":
+			title = coverShapeRect(&s.Shapes[i])
+		case "Which commitments are on track, and which are slipping?":
+			question = coverShapeRect(&s.Shapes[i])
+		}
+	}
+	if question.CY == 0 || question.Y < title.Y+title.CY/2 {
+		t.Errorf("question %+v does not follow the title %+v", question, title)
+	}
+}
