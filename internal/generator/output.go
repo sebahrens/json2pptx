@@ -1121,6 +1121,10 @@ func (ctx *singlePassContext) insertBackgroundScrim(slideNum int, slideData []by
 // skipped rather than overlapping title/footer chrome; preflight reports the
 // same condition as a chrome_band_no_fit finding.
 func (ctx *singlePassContext) insertTakeawayAndSource(slideNum int, slideData []byte, linkIDs map[string]string) ([]byte, error) {
+	slideData, err := ctx.insertPictureCaptions(slideNum, slideData)
+	if err != nil {
+		return nil, fmt.Errorf("failed to insert picture caption for slide %d: %w", slideNum, err)
+	}
 	takeawayText, hasTakeaway := ctx.slideTakeaways[slideNum]
 	sourceText, hasSource := ctx.slideSources[slideNum]
 	if !hasTakeaway && !hasSource {
@@ -1131,7 +1135,6 @@ func (ctx *singlePassContext) insertTakeawayAndSource(slideNum int, slideData []
 		ctx.warnings = append(ctx.warnings, fmt.Sprintf("slide %d: takeaway/source band does not fit layout %q; band skipped (chrome_band_no_fit)", slideNum, ctx.slideContentMap[slideNum].LayoutID))
 		return slideData, nil
 	}
-	var err error
 	place := ctx.placeBands(slideNum, slideData, frame, hasTakeaway, frame.TakeawayBeside, hasSource)
 	if hasTakeaway && place.takeawayShown {
 		st := ctx.themeForSlide(slideNum)

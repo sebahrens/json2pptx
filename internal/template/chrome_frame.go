@@ -405,6 +405,20 @@ func reserveSideTitle(titleBox types.BoundingBox, titleEdge TitleEdge, gap, left
 // as a line count: 0 reserves none, 1 the one-line band, 2 or more the
 // two-line band.
 func ResolveChromeFrameLines(layout, reference *types.LayoutMetadata, slideWidth, slideHeight int64, takeawayLines int, hasSource bool) ChromeFrame {
+	// Where a decorative band splits the page, the takeaway and source stay
+	// with the exhibit above it rather than alone under the artwork
+	// (go-slide-creator-qcxei); a page too short for that keeps them below.
+	if takeawayLines > 0 || hasSource {
+		if frame := resolveChromeFrame(layout, reference, slideWidth, slideHeight, takeawayLines, hasSource, true); frame.Fits {
+			return frame
+		}
+	}
+	return resolveChromeFrame(layout, reference, slideWidth, slideHeight, takeawayLines, hasSource, false)
+}
+
+// resolveChromeFrame is ResolveChromeFrameLines; aboveBands puts the
+// takeaway and source above a tiled band in the lower half of the page.
+func resolveChromeFrame(layout, reference *types.LayoutMetadata, slideWidth, slideHeight int64, takeawayLines int, hasSource, aboveBands bool) ChromeFrame {
 	hasTakeaway := takeawayLines > 0
 	w, h := slideWidth, slideHeight
 	if w <= 0 {
@@ -459,6 +473,13 @@ func ResolveChromeFrameLines(layout, reference *types.LayoutMetadata, slideWidth
 		bottom = min(bottom, titleBox.Y-gap)
 	}
 	top, bottom = reserveDisclosureChromeBand(layout, h, gap, top, bottom)
+	if aboveBands {
+		decor := layout
+		if decor == nil {
+			decor = reference
+		}
+		_, bottom = ClearTiledBands(decor, top, bottom, w, h)
+	}
 	// The takeaway band keeps at least 12pt to the source line / footer below
 	// it and 16pt of air above it (go-slide-creator-7b5o6); the 0.7%-of-height
 	// gap left it ~4pt from the footer and touching it on some templates.

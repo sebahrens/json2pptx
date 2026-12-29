@@ -658,6 +658,9 @@ type ImageInput struct {
 	URL        string                 `json:"url,omitempty"` // HTTP/HTTPS URL to download the image from
 	Alt        string                 `json:"alt,omitempty"`
 	Fit        string                 `json:"fit,omitempty"` // "cover" (default) or "contain"
+	// Caption is a line set directly under the picture, inside the frame the
+	// picture would have filled.
+	Caption string `json:"caption,omitempty"`
 }
 
 // JSONFooter configures slide footer injection.

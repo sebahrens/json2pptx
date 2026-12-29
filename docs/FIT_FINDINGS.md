@@ -1804,6 +1804,7 @@ Emitted by `validate_input`, the CLI dry-run / `validate -fit-report`, and every
 
 - **Horizontal extent** = the union of the layout's body / content / picture / chart / table placeholders (`x .. x+cx`), narrowed around tall opaque master/layout side artwork; layouts without a content placeholder borrow the One Content layout's column.
 - **Bottom** = the top of the layout's footer chrome (min Y of the visible `dt` / `ftr` / `sldNum` placeholders, layout first, else slide master) minus a gap. Without footer placeholders the bottom margin line is used.
+- Where a band of tiled artwork crosses the lower half of the page, the source note and takeaway sit above the band, with the content, when the page has room for that; otherwise below it.
 - The source note sits at the bottom, the takeaway above it; body/chart/table placeholders on the slide are shrunk so they stop above the band.
 
 The band **does not fit** when the stack would climb into the title, or — on layouts with their own content placeholders — would leave under 20% of the slide height for content. Generation then **skips the band** (and logs a warning) rather than overlapping the title or footers. Move the slide to a roomier layout, drop the source note, or fold the takeaway into the title/body.

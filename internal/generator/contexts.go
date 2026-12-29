@@ -65,6 +65,7 @@ type SlideContext struct {
 	masterBulletsCache      map[string]map[int]template.MasterBulletLevel // masterPath -> bullet-drawing bodyStyle levels (cached)
 	slideNotes              map[int]string                                // slideNum -> speaker notes text (only for slides with notes)
 	slideSources            map[int]string                                // slideNum -> source attribution text (only for slides with source)
+	slideCaptions           map[int][]pictureCaption                      // slideNum -> picture captions to write
 	slideTakeaways          map[int]string                                // slideNum -> takeaway / "so what" headline (only for slides with takeaway)
 	tableInserts            map[int][]tableInsert                         // slideNum -> table XML inserts (replaces placeholder shapes)
 	panelShapeInserts       map[int][]panelShapeInsert                    // slideNum -> native panel shape inserts (replaces placeholder shapes)
@@ -324,6 +325,7 @@ func newSinglePassContext(outputPath string, slides []SlideSpec, allowedPaths []
 			masterBulletsCache:     make(map[string]map[int]template.MasterBulletLevel),
 			slideNotes:             make(map[int]string),
 			slideSources:           make(map[int]string),
+			slideCaptions:          make(map[int][]pictureCaption),
 			slideTakeaways:         make(map[int]string),
 			tableInserts:           make(map[int][]tableInsert),
 			panelShapeInserts:      make(map[int][]panelShapeInsert),

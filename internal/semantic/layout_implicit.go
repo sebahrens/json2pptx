@@ -1093,6 +1093,7 @@ func withBandBottom(analysis *types.TemplateAnalysis, cat slides.KindLayouts) {
 			if lm == nil || !list[i].Implicit {
 				continue
 			}
+			list[i].SlideW, list[i].SlideH = analysis.SlideWidth, analysis.SlideHeight
 			list[i].BandBottom = func(takeaway string, hasSource bool) (int64, bool) {
 				frame := template.ResolveChromeFrameForTakeaway(lm, nil, analysis.SlideWidth, analysis.SlideHeight, takeaway, hasSource)
 				return frame.Content.Bottom(), frame.Fits

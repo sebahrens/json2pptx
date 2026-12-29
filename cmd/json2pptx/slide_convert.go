@@ -866,6 +866,7 @@ func convertPresentationContent(content []ContentInput, slideNum int, slideType 
 					Alt:        img.Alt,
 					Fit:        img.Fit,
 					FocalPoint: img.FocalPoint,
+					Caption:    img.Caption,
 				}
 			} else {
 				// Legacy path: parse from Value json.RawMessage
@@ -874,6 +875,7 @@ func convertPresentationContent(content []ContentInput, slideNum int, slideType 
 					Alt        string                 `json:"alt"`
 					Fit        string                 `json:"fit,omitempty"`
 					FocalPoint *types.ImageFocalPoint `json:"focal_point,omitempty"`
+					Caption    string                 `json:"caption,omitempty"`
 				}
 				if err := json.Unmarshal(ci.Value, &img); err != nil {
 					return nil, cliSlideErrorAt(slidepath.ContentIndex(slideNum-1, j), "slide %d, content %d: invalid image value: %w", slideNum, j+1, err)
@@ -886,6 +888,7 @@ func convertPresentationContent(content []ContentInput, slideNum int, slideType 
 					Alt:        img.Alt,
 					Fit:        img.Fit,
 					FocalPoint: img.FocalPoint,
+					Caption:    img.Caption,
 				}
 			}
 

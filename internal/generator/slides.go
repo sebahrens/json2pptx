@@ -460,6 +460,7 @@ type ImageContent struct {
 	Alt        string             // Alt text for accessibility
 	Fit        string             // "cover" (default) or "contain" to retain all source evidence
 	Bounds     *types.BoundingBox // Optional bounds override
+	Caption    string             // Line set under the picture, inside its frame
 }
 
 // Generator defines the interface for PPTX generation.

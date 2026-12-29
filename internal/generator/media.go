@@ -1290,6 +1290,9 @@ func (ctx *singlePassContext) processImageContent(slideNum, contentIdx int, item
 
 	// Get placeholder bounds
 	placeholderBounds := getPlaceholderBounds(shape, bounds)
+	if imgContent.Caption != "" {
+		placeholderBounds = ctx.reservePictureCaption(slideNum, placeholderBounds, imgContent.Caption)
+	}
 
 	// An omitted fit means cover only in a real picture placeholder; a body
 	// placeholder keeps the whole image (go-slide-creator-dk5sk).
