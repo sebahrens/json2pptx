@@ -18,6 +18,8 @@ var moveGuardCodes = map[string]bool{
 	patterns.ErrCodeTitleOverflow:        true,
 	patterns.ErrCodeSiblingSizeMismatch:  true,
 	patterns.ErrCodeFitOverflow:          true,
+	// A takeaway or body the page's bands cannot hold (go-slide-creator-wuls3).
+	patterns.ErrCodeBodyTooLong: true,
 }
 
 // movedSlideCodes groups guarded findings by source slide. Generator paths

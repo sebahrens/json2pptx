@@ -75,7 +75,7 @@ func TestGenerateSWOTGroupXML_Basic(t *testing.T) {
 	}
 	bounds := types.BoundingBox{X: 100000, Y: 200000, Width: 8000000, Height: 5000000}
 
-	result := generateSWOTGroupXML(panels, bounds, 100, taxonomyPalette(nil, 4, swotDefaultTint))
+	result := generateSWOTGroupXML(panels, bounds, 100, taxonomyPalette(nil, 4, swotDefaultTint), "")
 
 	// Should produce non-empty XML
 	if result == "" {
@@ -160,7 +160,7 @@ func TestGenerateSWOTGroupXML_Wrong_Panel_Count(t *testing.T) {
 	}
 	bounds := types.BoundingBox{X: 0, Y: 0, Width: 8000000, Height: 5000000}
 
-	result := generateSWOTGroupXML(panels, bounds, 100, taxonomyPalette(nil, 4, swotDefaultTint))
+	result := generateSWOTGroupXML(panels, bounds, 100, taxonomyPalette(nil, 4, swotDefaultTint), "")
 	if result != "" {
 		t.Error("generateSWOTGroupXML should return empty for non-4 panel count")
 	}
@@ -175,7 +175,7 @@ func TestGenerateSWOTGroupXML_2x2_Layout(t *testing.T) {
 	}
 	bounds := types.BoundingBox{X: 100000, Y: 200000, Width: 8000000, Height: 6000000}
 
-	result := generateSWOTGroupXML(panels, bounds, 100, taxonomyPalette(nil, 4, swotDefaultTint))
+	result := generateSWOTGroupXML(panels, bounds, 100, taxonomyPalette(nil, 4, swotDefaultTint), "")
 
 	// Verify 2x2 layout positions
 	quadW := (bounds.Width - swotGap) / 2
@@ -227,7 +227,7 @@ func TestGenerateSWOTGroupXML_EmptyBullets(t *testing.T) {
 	}
 	bounds := types.BoundingBox{X: 0, Y: 0, Width: 8000000, Height: 5000000}
 
-	result := generateSWOTGroupXML(panels, bounds, 100, taxonomyPalette(nil, 4, swotDefaultTint))
+	result := generateSWOTGroupXML(panels, bounds, 100, taxonomyPalette(nil, 4, swotDefaultTint), "")
 
 	if result == "" {
 		t.Fatal("should generate XML even with empty bullets")

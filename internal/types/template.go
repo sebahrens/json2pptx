@@ -358,6 +358,11 @@ type LayoutMetadata struct {
 	// slide is routed to such a layout automatically (go-slide-creator-w0irx).
 	StaticGraphicFrames int `json:"-"`
 
+	// ContentAreaPt2 is the area in square points of the content frame the
+	// chrome resolver gives this layout, set by ParseLayouts; 0 means unknown
+	// (go-slide-creator-wuls3).
+	ContentAreaPt2 int64 `json:"-"`
+
 	// TitleColumnCap, when positive, is the right edge a title-only layout's
 	// drawn content must not pass: the template's One Content body shares the
 	// title's left edge and ends at the title's right edge, so the mirrored

@@ -886,6 +886,8 @@ Both follow the design review's rule language (go-slide-creator-r3gsw, go-slide-
 `next-steps` `overrides.zones: "side"` (set by the `next_steps` kind when it has both actions and decisions; `next_steps_zones.go`) replaces the stack with two nested grids side by side: decisions at 48% of the width as numbered cards (title at most `nextStepsZoneCardMaxPt` 24pt), the action table in the rest. Each zone is laid out by `layoutNextSteps` over its own narrowed context (`zoneContext`) and must hold its content with no action, decision or meta text under `nextStepsZoneMinPt` (14pt); otherwise `Expand` returns the stacked grid. (go-slide-creator-n6k8h)
 
 
+**Short content areas** (go-slide-creator-wuls3). Before giving something up or shrinking text, three patterns rearrange: an `agenda` of four or more whose rows cannot hold its subtitles runs in two columns (the subtitles are left off, with `BODY_TOO_LONG`, only when two columns cannot hold them either); `numbered-step-strip` stacked rows that do not fit become the `chevron` strip when every label and description fits it (no icons, no `recommended` step, no `cell_overrides`); `image-text-split` moves its `metrics` under the picture when text over metrics is taller than the area. A native `swot` likewise sizes rows and columns by what each quadrant holds, then drops the space between bullets; type stays at 12pt or above.
+
 ### KPI rows: `kpi-Nup` and `kpi-inline`
 
 `layoutKPIRow` (`kpi_common.go`) sizes a KPI row to its content and is the one place its type, height and fit are decided.

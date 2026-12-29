@@ -421,7 +421,7 @@ func findBestMatch(layouts []types.LayoutMetadata, rule canonicalRule, canonical
 		return "", false
 	}
 	if isDrawnContentBase(canonical) {
-		candidates = preferDeckTitleStyle(preferPlainCanvas(candidates), layouts)
+		candidates = preferDeckTitleStyle(preferRoomyCanvas(preferPlainCanvas(candidates)), layouts)
 	}
 	candidates = preferPrimaryMaster(candidates, layouts)
 	if slices.Contains(rule.requireTags, "two-column") {
@@ -443,6 +443,34 @@ func findBestMatch(layouts []types.LayoutMetadata, rule canonicalRule, canonical
 		}
 	}
 	return best.ID, true
+}
+
+// roomyCanvasPct is the share of the largest candidate's content area a
+// drawn-content base must keep: a Title Only beside broad artwork (a
+// LibreOffice "Table of Content") has a column too narrow for an exhibit.
+const roomyCanvasPct = 70
+
+// preferRoomyCanvas drops the candidates whose content frame is much smaller
+// than the roomiest one's (go-slide-creator-wuls3).
+func preferRoomyCanvas(candidates []types.LayoutMetadata) []types.LayoutMetadata {
+	var best int64
+	for i := range candidates {
+		best = max(best, candidates[i].ContentAreaPt2)
+	}
+	var roomy []types.LayoutMetadata
+	for _, c := range candidates {
+		if RoomyCanvas(&c, best) {
+			roomy = append(roomy, c)
+		}
+	}
+	return roomy
+}
+
+// RoomyCanvas reports a layout whose content frame keeps roomyCanvasPct of
+// best (the roomiest candidate's ContentAreaPt2). An unknown frame (0, a
+// synthesized layout) passes.
+func RoomyCanvas(l *types.LayoutMetadata, best int64) bool {
+	return l.ContentAreaPt2 == 0 || l.ContentAreaPt2*100 >= best*roomyCanvasPct
 }
 
 // preferTextColumnHosts keeps the candidates that are plain pairs of text

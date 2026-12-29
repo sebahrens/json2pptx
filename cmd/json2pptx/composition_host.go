@@ -90,7 +90,10 @@ func roomierCompositionHost(slide SlideInput, resolved string, layouts []types.L
 	bestArea := int64(0)
 	for i := range layouts {
 		l := &layouts[i]
-		if l.ID == resolved || !plainContentHost(l) || !gridgeom.LayoutTitleAbove(l, 0, 0) {
+		if l.ID == resolved || !plainContentHost(l) || !gridgeom.LayoutTitleAbove(l, 0, 0) ||
+			// A zone read off the title alone is wider than what side
+			// artwork leaves free (go-slide-creator-wuls3).
+			curLayout != nil && !layout.RoomyCanvas(l, curLayout.ContentAreaPt2) {
 			continue
 		}
 		z := gridgeom.ContentZoneFromLayout(l, 0, 0)

@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"slices"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/pptx"
@@ -129,6 +130,13 @@ func (ctx *singlePassContext) planSectionQuestion(shapes []shapeXML, titleIdx in
 			obstacles = append(obstacles, sectionPaddedRect(titleRect, sectionLineGap))
 			obstacles = append(obstacles, ctx.sectionSideRails(spec.LayoutID)...)
 			r = sectionQuestionFreeRect(canvas, obstacles, titleRect, heightAt)
+			if r.IsZero() && ctx.trimSectionNumber(shapes, spec, titleIdx) {
+				// The numeral's box was most of the page: ask again with the
+				// room under its one line free (go-slide-creator-wuls3).
+				obstacles = append(ctx.sectionQuestionObstacles(shapes, spec, titleIdx), sectionPaddedRect(titleRect, sectionLineGap))
+				obstacles = append(obstacles, ctx.sectionSideRails(spec.LayoutID)...)
+				r = sectionQuestionFreeRect(canvas, obstacles, titleRect, heightAt)
+			}
 			if r.IsZero() {
 				return false
 			}
@@ -144,6 +152,53 @@ func (ctx *singlePassContext) planSectionQuestion(shapes []shapeXML, titleIdx in
 		insetL:   sectionLineInsetH, insetR: sectionLineInsetH,
 	}}
 	return true
+}
+
+// sectionNumberMaxRunes is the longest content text taken for a divider's
+// numeral ("01", "IV").
+const sectionNumberMaxRunes = 4
+
+// trimSectionNumber cuts a placeholder that holds only the divider's numeral
+// down to that one line, anchored at its top: a layout that has no divider of
+// its own lends a body box covering the page. It reports whether any box was
+// cut.
+func (ctx *singlePassContext) trimSectionNumber(shapes []shapeXML, spec SlideSpec, titleIdx int) bool {
+	resolver := newPlaceholderResolver(shapes, spec.LayoutID)
+	layout, err := ctx.readLayoutFile(spec.LayoutID)
+	if err != nil {
+		return false
+	}
+	cut := false
+	for _, item := range spec.Content {
+		text, ok := item.Value.(string)
+		i, _, found := resolver.ResolveWithFallback(item.PlaceholderID)
+		if !ok || !found || i == titleIdx || shapes[i].ShapeProperties.Transform == nil ||
+			utf8.RuneCountInString(strings.TrimSpace(text)) > sectionNumberMaxRunes {
+			continue
+		}
+		s := &shapes[i]
+		size := cmp.Or(item.FontSize, extractFontSizeFromShape(s))
+		if ph := s.NonVisualProperties.NvPr.Placeholder; size <= 0 && ph != nil {
+			size = ctx.inheritedTextStylesForLayout(spec.LayoutID, layout).Level(ph.Type, ph.Index, 1).SizeHundredthsPt
+		}
+		box := *s.ShapeProperties.Transform
+		font := cmp.Or(extractFontNameFromShape(s), ctx.themeForLayout(spec.LayoutID).bodyFont)
+		h := sectionQuestionHeight(text, font, cmp.Or(size, framedHPt(3200, ctx.slideFrameScale())), box.Extent.CX, 2*sectionLineInsetH, 2*sectionLineInsetV)
+		if h <= 0 || h >= box.Extent.CY {
+			continue
+		}
+		box.Extent.CY = h
+		s.ShapeProperties.Transform = &box
+		if s.TextBody == nil {
+			s.TextBody = &textBodyXML{}
+		}
+		if s.TextBody.BodyProperties == nil {
+			s.TextBody.BodyProperties = &bodyPropertiesXML{}
+		}
+		s.TextBody.BodyProperties.Anchor = "t"
+		cut = true
+	}
+	return cut
 }
 
 func sectionQuestionHeight(text, font string, size int, width, insetH, insetV int64) int64 {

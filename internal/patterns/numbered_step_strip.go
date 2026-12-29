@@ -957,7 +957,33 @@ func (n *numberedStepStrip) expandStackedBox(ctx ExpandContext, vals *NumberedSt
 	lay := layoutNumberedStepRows(ctx, spec, sizeLabelPt, func(labelPt float64) []jsonschema.GridRowInput {
 		return n.stackedBoxRows(ctx, vals, ovr, cellOverrides, labelPt, spec.detailBeside)
 	})
+	if !lay.fits && len(cellOverrides) == 0 {
+		if grid, ok := n.chevronFallback(ctx, vals, ovr); ok {
+			return grid
+		}
+	}
 	return lay.grid(spec)
+}
+
+// chevronFallback is the horizontal strip that stands in for stacked rows the
+// content area is too short to hold (go-slide-creator-wuls3): the steps side
+// by side need the height of one. It reports false unless every label and
+// description fits the area at its written size.
+func (n *numberedStepStrip) chevronFallback(ctx ExpandContext, vals *NumberedStepStripValues, ovr *NumberedStepStripOverrides) (*jsonschema.ShapeGridInput, bool) {
+	if ctx.LayoutBounds.Width <= 0 || ctx.LayoutBounds.Height <= 0 || numberedStepsHaveIcons(vals) {
+		return nil, false
+	}
+	for _, step := range vals.Steps {
+		if step.Recommended {
+			return nil, false
+		}
+	}
+	grid := n.expandChevron(ctx, vals, ovr, nil)
+	fit := fitChevronLabels(ctx, vals, chevronStripGeometry(ctx, len(vals.Steps)), ResolveSize(ovr.HeaderSize, sizeLabelPt))
+	if len(fit.unfit) > 0 || grid.Bounds.Height >= 100 {
+		return nil, false
+	}
+	return grid, true
 }
 
 // stackedBoxGrown is the 18/14 step of the ladder for a sparse strip under a
@@ -1487,6 +1513,9 @@ func (n *numberedStepStrip) numberedStepRowsWarning(ctx ExpandContext, vals *Num
 		})
 	}
 	if lay.fits {
+		return ""
+	}
+	if _, ok := n.chevronFallback(ctx, vals, ovr); ok && style == numberedStepStripStackedBox {
 		return ""
 	}
 	return fmt.Sprintf("%s: numbered-step-strip %d %s rows need %s at 12pt with 2pt gaps but the content area holds about %.0fpt (a takeaway or source band shortens it) — drop or shorten the step bodies, use fewer steps, or drop the takeaway / source",

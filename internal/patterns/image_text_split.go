@@ -303,6 +303,7 @@ type itsLayout struct {
 	metricsPt       float64 // metric row (0 = none)
 	compactMetrics  bool    // each metric on one line ("2 clearers migrated") so the text keeps its size
 	captionPt       float64 // caption row under the image (0 = none)
+	metricsUnder    bool    // the metric row sits under the picture, so the text has the whole height
 	heightPt        float64 // whole grid
 }
 
@@ -315,7 +316,7 @@ func (p *imageTextSplit) Expand(ctx ExpandContext, values, overrides any, cellOv
 	areaW, areaH := sizingAreaPt(ctx)
 	lay := itsMeasure(ctx, v, ovr, areaW, areaH)
 
-	imageCell := itsImageColumn(ctx, v, lay)
+	imageCell := itsImageColumn(ctx, v, lay, accent)
 	textCell := itsTextColumn(ctx, v, lay, accent)
 	cells := []*jsonschema.GridCellInput{imageCell, textCell}
 	cols := []float64{lay.imgPct, lay.textPct}
@@ -416,6 +417,13 @@ func itsMeasureAt(ctx ExpandContext, v *ImageTextSplitValues, ovr *ImageTextSpli
 		lay.metricsPt = itsMetricLabelLines(ctx, v.Metrics, lay.textW-2*itsSubGridInsetPt, true)*itsMetricLabelPt*contentLineHeight + 2*defaultShapeInsetTBPt + sizingSafetyPt
 		column = lay.textPt + ctx.Gap(itsRowGapPt) + itsMetricRowPt(lay) + 2*itsSubGridInsetPt
 	}
+	// An area too short for text over metrics puts the metrics under the
+	// picture, which gives up their height (go-slide-creator-wuls3).
+	if column > areaH && lay.textPt > 0 && lay.textPt <= areaH && lay.metricsPt > 0 {
+		lay.metricsUnder = true
+		lay.heightPt = areaH
+		return lay, lay.textPt
+	}
 	imageColumn := itsImageColumnPt(ctx, lay)
 	lay.heightPt = math.Min(math.Max(math.Max(column, imageColumn), areaH*itsMinFillPct/100), areaH)
 	return lay, column
@@ -458,7 +466,7 @@ func itsTextParas(v *ImageTextSplitValues, headingSize, bodySize float64) []size
 
 // itsImageColumn builds the image (or placeholder) cell, with the caption in
 // a nested row underneath when present.
-func itsImageColumn(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout) *jsonschema.GridCellInput {
+func itsImageColumn(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout, accent string) *jsonschema.GridCellInput {
 	var picture *jsonschema.GridCellInput
 	if v.Image != nil && (v.Image.Path != "" || v.Image.URL != "") {
 		// Fit reaches the grid cell unchanged: cover (the default) for a
@@ -495,15 +503,22 @@ func itsImageColumn(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout) *
 			Text: textJSON,
 		}}
 	}
-	if lay.captionPt <= 0 {
+	if lay.captionPt <= 0 && !lay.metricsUnder {
 		return picture
 	}
-	capJSON := textBox{
-		Paragraphs:    []textPara{{Content: pptx.ConvertMarkdownEmphasis(v.Caption), Size: scaleBodyPt, Italic: true, Color: "dk1", Align: "l"}},
-		Align:         "l",
-		VerticalAlign: "t",
-	}.json()
-	caption := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: capJSON}}
+	if lay.metricsUnder {
+		rows := []jsonschema.GridRowInput{{Cells: []*jsonschema.GridCellInput{picture}}}
+		if lay.captionPt > 0 {
+			rows = append(rows, jsonschema.GridRowInput{MinHeight: lay.captionPt, MaxHeight: lay.captionPt, Cells: []*jsonschema.GridCellInput{itsCaption(v)}})
+		}
+		rows = append(rows, itsMetricRow(ctx, v, lay, accent))
+		return &jsonschema.GridCellInput{Grid: &jsonschema.ShapeGridInput{
+			Columns: json.RawMessage(`1`),
+			RowGap:  ctx.Gap(itsRowGapPt),
+			Rows:    rows,
+		}}
+	}
+	caption := itsCaption(v)
 	capPct := pctOf(lay.captionPt, lay.heightPt-ctx.Gap(itsRowGapPt))
 	return &jsonschema.GridCellInput{Grid: &jsonschema.ShapeGridInput{
 		Columns: json.RawMessage(`1`),
@@ -513,6 +528,16 @@ func itsImageColumn(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout) *
 			{Height: capPct, Cells: []*jsonschema.GridCellInput{caption}},
 		},
 	}}
+}
+
+// itsCaption is the caption cell under the picture.
+func itsCaption(v *ImageTextSplitValues) *jsonschema.GridCellInput {
+	capJSON := textBox{
+		Paragraphs:    []textPara{{Content: pptx.ConvertMarkdownEmphasis(v.Caption), Size: scaleBodyPt, Italic: true, Color: "dk1", Align: "l"}},
+		Align:         "l",
+		VerticalAlign: "t",
+	}.json()
+	return &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: capJSON}}
 }
 
 // itsMetricRowPt is the metric row height: the metric cells plus the inset
@@ -544,10 +569,23 @@ func itsTextJSON(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout, acce
 // (bottom-anchored) when metrics are present.
 func itsTextColumn(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout, accent string) *jsonschema.GridCellInput {
 	text := &jsonschema.GridCellInput{Shape: &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: noFill, Text: itsTextJSON(ctx, v, lay, accent)}}
-	if lay.metricsPt <= 0 {
+	if lay.metricsPt <= 0 || lay.metricsUnder {
 		return text
 	}
 
+	return &jsonschema.GridCellInput{Grid: &jsonschema.ShapeGridInput{
+		Columns: json.RawMessage(`1`),
+		RowGap:  ctx.Gap(itsRowGapPt),
+		Rows: []jsonschema.GridRowInput{
+			{Cells: []*jsonschema.GridCellInput{text}},
+			itsMetricRow(ctx, v, lay, accent),
+		},
+	}}
+}
+
+// itsMetricRow is the row of metric cells, pinned in points so whatever shares
+// its column takes the rest.
+func itsMetricRow(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout, accent string) jsonschema.GridRowInput {
 	valueInk := inkOnLight(ctx, accent, 3.0)
 	metricCells := make([]*jsonschema.GridCellInput, 0, len(v.Metrics))
 	for _, m := range v.Metrics {
@@ -568,18 +606,10 @@ func itsTextColumn(ctx ExpandContext, v *ImageTextSplitValues, lay itsLayout, ac
 			AccentBar: &jsonschema.AccentBarInput{Position: "top", Color: accent, Width: 2},
 		})
 	}
-	// The metric row is pinned in points and the text takes the rest.
 	metricRowPt := itsMetricRowPt(lay)
-	return &jsonschema.GridCellInput{Grid: &jsonschema.ShapeGridInput{
-		Columns: json.RawMessage(`1`),
-		RowGap:  ctx.Gap(itsRowGapPt),
-		Rows: []jsonschema.GridRowInput{
-			{Cells: []*jsonschema.GridCellInput{text}},
-			{MinHeight: metricRowPt, MaxHeight: metricRowPt, Cells: []*jsonschema.GridCellInput{{Grid: &jsonschema.ShapeGridInput{
-				Columns: json.RawMessage(fmt.Sprintf("%d", len(metricCells))),
-				ColGap:  ctx.Gap(12),
-				Rows:    []jsonschema.GridRowInput{{Cells: metricCells}},
-			}}}},
-		},
-	}}
+	return jsonschema.GridRowInput{MinHeight: metricRowPt, MaxHeight: metricRowPt, Cells: []*jsonschema.GridCellInput{{Grid: &jsonschema.ShapeGridInput{
+		Columns: json.RawMessage(fmt.Sprintf("%d", len(metricCells))),
+		ColGap:  ctx.Gap(12),
+		Rows:    []jsonschema.GridRowInput{{Cells: metricCells}},
+	}}}}
 }
