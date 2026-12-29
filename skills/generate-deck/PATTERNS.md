@@ -68,8 +68,8 @@ digits and `kpi-6up` about 9 on the narrowest templates.
 (14.7 × 8.3in) pattern text and row heights render about
 10% larger (12 → 13pt, 14 → 15pt); authored `shape_grid` sizes are kept.
 `card-grid` auto dimensions use copy and aspect; authored rows/columns stand.
-SWOT and PESTEL grids fill their region (16/14pt when it fits, else
-14/12pt); `ipo_flow` boxes hug their text (at least 58% of the frame), centred.
+SWOT bullets take the largest fit, 16–13pt, else 12; PESTEL 16/14pt or
+14/12pt; `ipo_flow` boxes hug their text (at least 58% of the frame), centred.
 
 Box patterns are content-sized: `kpi-Nup` cards, `card-grid`
 rows, `before-after` panels and `strategy-house` pillars hug their text (≤

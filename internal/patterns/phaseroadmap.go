@@ -451,6 +451,9 @@ type phaseRoadmapBuild struct {
 	// given, so the fit steps keep it.
 	headerAuthored bool
 	bodyAuthored   bool
+	// trackSize is the parallel-track bars' size when they are grown over the
+	// body size; 0 keeps the body size.
+	trackSize float64
 
 	phaseIdx0, dateIdx0, milestoneIdx0, descIdx0 int
 }
@@ -818,7 +821,7 @@ type phaseRoadmapTracks struct {
 // (go-slide-creator-x1124). It speaks the band's language: a pointed bar in
 // the tint of the phases that are not current, running the width of the
 // roadmap (go-slide-creator-dlfm6).
-func buildPhaseRoadmapTracks(ctx ExpandContext, vals *PhaseRoadmapValues, accent, labelInk string, labelTone fillTone, bodySize, headerSize float64, fit phaseRoadmapFit) *phaseRoadmapTracks {
+func buildPhaseRoadmapTracks(ctx ExpandContext, vals *PhaseRoadmapValues, accent, labelInk string, labelTone fillTone, bodySize, trackSize, headerSize float64, fit phaseRoadmapFit) *phaseRoadmapTracks {
 	k := len(vals.ParallelTracks)
 	contentW, _ := contentAreaPt(ctx)
 	tone := inactiveTintTone(accent)
@@ -826,18 +829,21 @@ func buildPhaseRoadmapTracks(ctx ExpandContext, vals *PhaseRoadmapValues, accent
 	// The pointed bar's own text rectangle stops short of its point.
 	barW := contentW*(100-phaseRoadmapTrackLabelColPct)/100 - ctx.Gap(phaseRoadmapTrackGapPt)
 	barTextW := barW - phaseRoadmapTrackPointPt - 2*defaultShapeInsetLRPt
-	barTextH, barWrittenH := shapegrid.EffectiveTextSizePt(bodySize)*contentLineHeight, 0.0
+	barTextH, barWrittenH := shapegrid.EffectiveTextSizePt(trackSize)*contentLineHeight, 0.0
 	texts := make([]json.RawMessage, k)
 	for i, t := range vals.ParallelTracks {
-		barTextH = math.Max(barTextH, sizedTextHeightPt(ctx.Theme.BodyFont, barTextW, textParagraph{text: t, size: bodySize}))
+		barTextH = math.Max(barTextH, sizedTextHeightPt(ctx.Theme.BodyFont, barTextW, textParagraph{text: t, size: trackSize}))
 		// As for the panels: the writer's fit, not only the theme-font
 		// model, sets the bar height.
-		texts[i] = withRowPad(withVerticalAlign(buildPhaseRoadmapPlainText(pptx.ConvertMarkdownEmphasis(t), bodySize, false, textColor, "l"), "ctr"), fit.barPad)
+		texts[i] = withRowPad(withVerticalAlign(buildPhaseRoadmapPlainText(pptx.ConvertMarkdownEmphasis(t), trackSize, false, textColor, "l"), "ctr"), fit.barPad)
 		barWrittenH = math.Max(barWrittenH, writtenNeedOrOverflowPt(ctx.Theme.BodyFont, texts[i], barTextW+2*defaultShapeInsetLRPt))
 	}
 	barPt := math.Max(math.Round(barTextH+2*defaultShapeInsetTBPt-rowPadTrimPt(fit.barPad)), math.Ceil(barWrittenH))
 
 	labelSize := math.Max(bodySize+1, math.Min(headerSize-2, 12))
+	if trackSize > bodySize {
+		labelSize = math.Max(labelSize, trackSize) // never smaller than its bars
+	}
 	label := &jsonschema.GridCellInput{
 		RowSpan: k,
 		Shape: &jsonschema.ShapeSpecInput{
@@ -1130,11 +1136,30 @@ type phaseRoadmapLaid struct {
 // fits reports whether the rows hold their text inside the content area.
 func (t phaseRoadmapLaid) fits() bool { return t.needPt <= t.areaPt }
 
-// layout lays the roadmap out at the first fit step that holds every row
+// layout is layoutBody with the parallel-track bars stepped up to
+// phaseRoadmapTrackLeadPt where the same fit step still holds every row with
+// them there: a short workstream name at 12pt in a slide-wide bar reads as a
+// footnote (go-slide-creator-gt2fd).
+func (b phaseRoadmapBuild) layout() phaseRoadmapLaid {
+	t := b.layoutBody()
+	if len(b.vals.ParallelTracks) == 0 || b.bodyAuthored || !b.ctx.growsType() || b.bodySize >= phaseRoadmapTrackLeadPt {
+		return t
+	}
+	b.trackSize = phaseRoadmapTrackLeadPt
+	if grown := b.layoutAt(t.fit, t.descPt); grown.fits() {
+		return grown
+	}
+	return t
+}
+
+// phaseRoadmapTrackLeadPt is the size a parallel track takes when it fits.
+const phaseRoadmapTrackLeadPt = scaleSubheadPt
+
+// layoutBody lays the roadmap out at the first fit step that holds every row
 // inside the content area, or at the tightest step when none does
 // (PostExpandWarnings then reports what to cut). A roadmap of four phases or
 // fewer first tries its descriptions at the lead size.
-func (b phaseRoadmapBuild) layout() phaseRoadmapLaid {
+func (b phaseRoadmapBuild) layoutBody() phaseRoadmapLaid {
 	steps := phaseRoadmapFitSteps(b.headerSize, b.headerAuthored)
 	if !b.bodyAuthored && b.hasPanels && b.hasDescriptions {
 		// The descriptions try the sizes the deck's type scale allows above
@@ -1201,7 +1226,7 @@ func (b phaseRoadmapBuild) layoutAt(fit phaseRoadmapFit, descSize float64) phase
 		rows = append(rows, row)
 	}
 	if n := len(b.vals.Phases); len(b.vals.ParallelTracks) > 0 {
-		tracks := buildPhaseRoadmapTracks(ctx, b.vals, b.accent, b.lightInk(), b.panelTone(), b.bodySize, b.headerSize, fit)
+		tracks := buildPhaseRoadmapTracks(ctx, b.vals, b.accent, b.lightInk(), b.panelTone(), b.bodySize, math.Max(b.bodySize, b.trackSize), b.headerSize, fit)
 		trackIdx0 := b.descIdx0 + n
 		applyCellOverride(tracks.label, b.cellOverrides, trackIdx0, b.accent)
 		for i, bar := range tracks.bars {

@@ -114,7 +114,7 @@ func TestAuthoredTaxonomyPanelsUseReadableTextAndBullets(t *testing.T) {
 		{"SWOT", func(c string) string {
 			return generateSWOTHeaderXML("Title", 0, 0, 2000000, 400000, 1, taxonomyTint{scheme: c}, swotHeaderFontSize)
 		}, func(c string) string {
-			return generateSWOTBodyXML("- Detail", 0, 0, 2000000, 1000000, 2, taxonomyTint{scheme: c}, swotBodyFontSize, false)
+			return generateSWOTBodyXML("- Detail", 0, 0, 2000000, 1000000, 2, taxonomyTint{scheme: c}, swotBodyFontSize, false, false)
 		}},
 		{"PESTEL", func(c string) string {
 			return nativeCardShapeXML("PESTEL "+"Title", pptx.RectEmu{X: 0, Y: 0, CX: 2000000, CY: 400000}, 1, &taxonomyTint{scheme: c}, pestelHeaderText("Title", taxonomyTint{scheme: c}, pptx.ShapeTextInsetEMU, ""))

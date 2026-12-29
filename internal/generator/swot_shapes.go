@@ -53,6 +53,11 @@ const (
 	swotRoomyHeaderFontSize = 1600
 	swotRoomyBodyFontSize   = 1400
 
+	// swotGrowMaxBodyFontSize and swotGrowMinBodyFontSize bound the bullet
+	// sizes a grid with room is stepped up through.
+	swotGrowMaxBodyFontSize = 1600
+	swotGrowMinBodyFontSize = 1300
+
 	// swotHeaderHeightRatio is the fraction of quadrant height used for the header area.
 	swotHeaderHeightRatio = 0.18
 
@@ -136,6 +141,9 @@ func generateSWOTGroupXML(panels []nativePanelData, bounds types.BoundingBox, sh
 	// The even grid stands unless the writer had to shrink a quadrant of it;
 	// then the first split it writes whole replaces it. When none does, the
 	// even grid stays and the readability checks report it.
+	if out, ok := swotGrownXML(panels, bounds, shapeIDBase, tints, fontName); ok {
+		return out
+	}
 	even := swotGroupXML(panels, bounds, shapeIDBase, tints, swotEvenGrid(panels, bounds))
 	if !strings.Contains(even, "fontScale=") {
 		return even
@@ -150,6 +158,55 @@ func generateSWOTGroupXML(panels []nativePanelData, bounds types.BoundingBox, sh
 		}
 	}
 	return even
+}
+
+// swotGrownXML is the grid at the largest whole bullet size, up to
+// swotGrowMaxBodyFontSize, that all four quadrants hold without a shrink: the
+// quadrants share one size, and a roomy card is not left half empty under
+// small text (go-slide-creator-gt2fd). At each size the even 2x2 is preferred
+// to rows sized by need, and the normal spacing to the compact one. It reports
+// false when not even swotGrowMinBodyFontSize fits.
+func swotGrownXML(panels []nativePanelData, bounds types.BoundingBox, shapeIDBase uint32, tints []taxonomyTint, fontName string) (string, bool) {
+	for body := swotGrowMaxBodyFontSize; body >= swotGrowMinBodyFontSize; body -= 100 {
+		for _, compact := range []bool{false, true} {
+			try := swotFitTry{share: 50, compact: compact, header: max(swotRoomyHeaderFontSize, body+200), body: body}
+			grid, ok := swotSplitGrid(panels, bounds, fontName, try)
+			if !ok {
+				continue
+			}
+			even := grid
+			half := (bounds.Height - swotGap) / 2
+			head := max(grid.headerCY[0], grid.headerCY[1])
+			even.rowH, even.headerCY = [2]int64{half, half}, [2]int64{head, head}
+			grids := []swotGrid{grid}
+			if swotRowsHold(panels, even, fontName) {
+				grids = []swotGrid{even, grid}
+			}
+			// The writer has the last word on whether a body shrinks.
+			for _, g := range grids {
+				if out := swotGroupXML(panels, bounds, shapeIDBase, tints, g); !strings.Contains(out, "fontScale=") {
+					return out, true
+				}
+			}
+		}
+	}
+	return "", false
+}
+
+// swotRowsHold reports whether every quadrant body fits under its header in
+// the grid's rows.
+func swotRowsHold(panels []nativePanelData, g swotGrid, fontName string) bool {
+	for i, p := range panels {
+		room := g.rowH[i/2] - g.headerCY[i/2]
+		need := swotBodyNeedEMU(p.body, g.colW[i%2], 4*g.rowH[i/2], g.bodySize, fontName, g.compact)
+		if g.compact && g.grown {
+			need += int64(strings.Count(p.body, "\n")) * swotGrownGapHPt / 100 * int64(types.EMUPerPoint)
+		}
+		if need > room {
+			return false
+		}
+	}
+	return true
 }
 
 // swotGroupXML writes the group for one grid geometry.
@@ -179,7 +236,7 @@ func swotGroupXML(panels []nativePanelData, bounds types.BoundingBox, shapeIDBas
 		// Body shape: the same fill, top-aligned bulleted text
 		bodyXML := generateSWOTBodyXML(
 			panel.body, pos.x, pos.y+headerCY, quadW, bodyCY,
-			bodyID, qc, bodySize, grid.compact,
+			bodyID, qc, bodySize, grid.compact, grid.grown,
 		)
 		children = append(children, []byte(bodyXML))
 	}
@@ -199,6 +256,7 @@ type swotGrid struct {
 	colW, rowH, headerCY [2]int64
 	headerSize, bodySize int
 	compact              bool // the bodies give up their spacing
+	grown                bool // compact bodies keep a thin gap between bullets
 }
 
 // swotColumnShares are the left column's share of the width tried, in order,
@@ -221,16 +279,31 @@ func swotEvenGrid(panels []nativePanelData, bounds types.BoundingBox) swotGrid {
 // size (go-slide-creator-wuls3). It reports false when the rows do not fit.
 func swotSplitGrid(panels []nativePanelData, bounds types.BoundingBox, fontName string, try swotFitTry) (swotGrid, bool) {
 	limit := 4 * bounds.Height
+	headerSize, bodySize := swotHeaderFontSize, swotBodyFontSize
+	if try.body > 0 {
+		headerSize, bodySize = try.header, try.body
+	}
 	colW := [2]int64{(bounds.Width - swotGap) * try.share / 100, 0}
 	colW[1] = bounds.Width - swotGap - colW[0]
 	var head, need [2]int64
 	for i, p := range panels {
-		probe := swotHeaderTextAt(p.title, taxonomyTint{}, swotHeaderFontSize)
+		probe := swotHeaderTextAt(p.title, taxonomyTint{}, headerSize)
 		probe.AutoFit = "normAutofit"
-		head[i/2] = max(head[i/2], nativeTextNeedEMU(probe, colW[i%2], limit))
+		h := nativeTextNeedEMU(probe, colW[i%2], limit)
+		if try.body > 0 {
+			// A grown title keeps its card's margins: the plain need is the
+			// height at which the writer has already given them up, which
+			// sets the larger title against the edge of its card.
+			line := int64(headerSize) * 12 / 10 * int64(types.EMUPerPoint) / 100
+			h = max(h, probe.Insets[1]+line+probe.Insets[3])
+		}
+		head[i/2] = max(head[i/2], h)
 	}
 	for i, p := range panels {
-		body := swotBodyNeedEMU(p.body, colW[i%2], limit, swotBodyFontSize, fontName, try.compact)
+		body := swotBodyNeedEMU(p.body, colW[i%2], limit, bodySize, fontName, try.compact)
+		if try.compact && try.body > 0 {
+			body += int64(strings.Count(p.body, "\n")) * swotGrownGapHPt / 100 * int64(types.EMUPerPoint)
+		}
 		need[i/2] = max(need[i/2], head[i/2]+body)
 	}
 	spare := bounds.Height - swotGap - need[0] - need[1]
@@ -238,11 +311,12 @@ func swotSplitGrid(panels []nativePanelData, bounds types.BoundingBox, fontName 
 		return swotGrid{}, false
 	}
 	return swotGrid{
+		grown:      try.body > 0,
 		colW:       colW,
 		rowH:       [2]int64{need[0] + spare/2, bounds.Height - swotGap - need[0] - spare/2},
 		headerCY:   head,
-		headerSize: swotHeaderFontSize,
-		bodySize:   swotBodyFontSize,
+		headerSize: headerSize,
+		bodySize:   bodySize,
 		compact:    try.compact,
 	}, true
 }
@@ -251,6 +325,8 @@ func swotSplitGrid(panels []nativePanelData, bounds types.BoundingBox, fontName 
 type swotFitTry struct {
 	share   int64
 	compact bool
+	// header and body are the type pair; zero is the 14/12pt pair.
+	header, body int
 }
 
 // swotFitTries are every column share at the normal spacing, then every share
@@ -259,7 +335,7 @@ func swotFitTries() []swotFitTry {
 	var out []swotFitTry
 	for _, compact := range []bool{false, true} {
 		for _, share := range swotColumnShares {
-			out = append(out, swotFitTry{share, compact})
+			out = append(out, swotFitTry{share: share, compact: compact})
 		}
 	}
 	return out
@@ -274,6 +350,16 @@ func swotCompact(tb *pptx.TextBody) {
 	tb.Insets[3] = min(tb.Insets[3], swotCompactInset)
 	for i := range tb.Paragraphs {
 		tb.Paragraphs[i].SpaceAfter = 0
+	}
+}
+
+// swotGrownGapHPt is the space between the bullets of a grown compact body:
+// larger text with none reads as one block.
+const swotGrownGapHPt = 300
+
+func swotThinGaps(tb *pptx.TextBody) {
+	for i := range tb.Paragraphs {
+		tb.Paragraphs[i].SpaceAfter = swotGrownGapHPt
 	}
 }
 
@@ -399,10 +485,13 @@ func swotGridHeight(panels []nativePanelData, bounds types.BoundingBox) nativeFr
 }
 
 // generateSWOTBodyXML produces the body shape of a SWOT quadrant.
-func generateSWOTBodyXML(body string, x, y, cx, cy int64, shapeID uint32, tint taxonomyTint, fontSize int, compact bool) string {
+func generateSWOTBodyXML(body string, x, y, cx, cy int64, shapeID uint32, tint taxonomyTint, fontSize int, compact, grown bool) string {
 	text := swotBodyTextAt(body, tint.scheme, fontSize)
 	if compact {
 		swotCompact(&text)
+		if grown {
+			swotThinGaps(&text)
+		}
 	}
 	return nativeShapeXML("generateSWOTBodyXML failed", pptx.ShapeOptions{
 		ID:       shapeID,
