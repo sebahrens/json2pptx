@@ -177,7 +177,7 @@ func (m *metricList) Schema() *Schema {
 	valuesSchema := ObjectSchema(
 		map[string]*Schema{
 			"items":   ArraySchema(itemSchema, metricListMinItems, metricListMaxItems).WithDescription("3-7 metrics, top to bottom"),
-			"callout": StringSchema(metricListCalloutMax).WithDescription("Optional so-what rendered as the takeaway band under the list (≤140 chars): bold dk1 text, no bar, no box; overrides.takeaway_emphasis restyles it"),
+			"callout": StringSchema(metricListCalloutMax).WithDescription("Optional so-what rendered as the takeaway band under the list (≤140 chars): bold dk1 text on a 5% tint, no bar; overrides.takeaway_emphasis restyles it"),
 		},
 		[]string{"items"},
 	).WithAdditionalProperties(false)

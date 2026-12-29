@@ -939,13 +939,19 @@ func ptToPct(pt float64, availHeightEMU int64) float64 {
 // rowRuleFill is a row rule's fill: dk1 at 30% opacity.
 var rowRuleFill = json.RawMessage(`{"color":"dk1","alpha":30}`)
 
+// sideRuleFill is a side rule's fill: the theme's second text colour, solid,
+// so the border of a panel reads against both the panel's tint and the ground
+// (go-slide-creator-kcqsd). tx2 follows the master's colour map, so it is
+// light on a dark master.
+var sideRuleFill = json.RawMessage(`"tx2"`)
+
 // resolveSideRules returns the vertical hairlines of rows whose Rule is
-// "sides": one at the left edge of the first column, one centred in each column
+// "sides": solid rules (SideRulePt, the theme's tx2) one at the left edge of the first column, one centred in each column
 // gap (neighbours share it) and one at the right edge of the last column, each
 // as tall as the row. They frame the panels under a row of chevrons as distinct
 // columns (go-slide-creator-hy3ro); like row rules they take no space.
 func resolveSideRules(grid *Grid, colX, colW []int64, colGapEMU int64, rowY, rowH []int64, alloc *pptx.ShapeIDAllocator) []ResolvedAccentBar {
-	thick := PtToEMU(RowRulePt)
+	thick := PtToEMU(SideRulePt)
 	var out []ResolvedAccentBar
 	for r, row := range grid.Rows {
 		if row.Rule != RowRuleSides || r >= len(rowH) || len(colX) == 0 || rowH[r] <= 0 {
@@ -962,7 +968,8 @@ func resolveSideRules(grid *Grid, colX, colW []int64, colGapEMU int64, rowY, row
 				Decorative: true,
 				Bounds:     pptx.RectEmu{X: x, Y: rowY[r], CX: thick, CY: rowH[r]},
 				ID:         alloc.Alloc(),
-				Spec:       &AccentBarSpec{Fill: rowRuleFill, Width: RowRulePt},
+				Spec:       &AccentBarSpec{Fill: sideRuleFill, Width: SideRulePt},
+				SideRule:   true,
 			})
 		}
 	}

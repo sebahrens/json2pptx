@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/template"
 )
 
@@ -31,50 +32,41 @@ func itoa(n int64) string {
 	return string(b)
 }
 
-// Beside the exhibit the takeaway is a "what it means" panel with the
-// template's device (a tint and an accent rule), sized to its text and centred
-// on the exhibit; it is never a half-empty tall box (go-slide-creator-gh5tj).
-func TestBesideTakeawayPanelIsContentSizedAndCentredOnTheExhibit(t *testing.T) {
+// Beside the exhibit the takeaway is the same tinted slab as under it, sized
+// to its text, its top edge on the exhibit's; it is never a half-empty tall box
+// (go-slide-creator-gh5tj, go-slide-creator-kcqsd).
+func TestBesideTakeawayPanelIsContentSizedAndTopAligned(t *testing.T) {
 	frame := besideTestFrame()
 	const text = "EMEA is now the cheapest region to serve."
 	want := template.LayoutBesidePanel(text, "", frame.Takeaway.CX, 1).HeightEMU
 
-	// A tall exhibit: the panel keeps the text's height and sits on its middle.
 	tall := besideTakeawayBounds(exhibitXML(4000000), text, frame, takeawayStyle{})
-	if tall.CY != want {
-		t.Errorf("panel height = %d on a tall exhibit, want the text's %d", tall.CY, want)
-	}
-	if mid := tall.Y + tall.CY/2; mid < 3490000 || mid > 3510000 {
-		t.Errorf("panel centre = %d, want the exhibit's 3500000", mid)
+	short := besideTakeawayBounds(exhibitXML(1200000), text, frame, takeawayStyle{})
+	for _, p := range []pptx.RectEmu{tall, short} {
+		if p.CY != want || p.Y != 1500000 {
+			t.Errorf("panel = %+v, want the text's height %d at the exhibit's top 1500000", p, want)
+		}
 	}
 	if tall.CY > frame.Content.CY/2 {
 		t.Errorf("panel height %d fills over half the content rows for one sentence", tall.CY)
 	}
-	// A short exhibit gets the same panel, centred on it.
-	short := besideTakeawayBounds(exhibitXML(1200000), text, frame, takeawayStyle{})
-	if short.CY != want {
-		t.Errorf("panel height = %d on a short exhibit, want %d", short.CY, want)
-	}
-	if mid := short.Y + short.CY/2; mid < 2090000 || mid > 2110000 {
-		t.Errorf("panel centre = %d, want the exhibit's 2100000", mid)
-	}
 
 	xml := generateBesideTakeawayShapes(text, 100, tall, takeawayStyle{})
-	for _, want := range []string{`name="Takeaway"`, `<a:alpha val="5000"/>`, `anchor="ctr"`, text, `sz="1800"`} {
+	for _, want := range []string{`name="Takeaway"`, `<a:alpha val="5000"/>`, `anchor="t"`, text, `sz="1400"`} {
 		if !strings.Contains(xml, want) {
 			t.Errorf("panel XML missing %q", want)
 		}
 	}
 }
 
-// A takeaway of several lines is a lead at the lead size and the other lines as
-// support points at the body size, and the panel grows with them.
+// A takeaway of several lines is a bold lead and the other lines as support
+// points, all at the takeaway size, and the panel grows with them.
 func TestBesideTakeawayPanelFillsWithSupportPoints(t *testing.T) {
 	frame := besideTestFrame()
 	const one = "Labour savings drive the case."
 	const many = one + "\nMaintenance adds EUR 2m a year.\nPayback comes in year four.\nThe risk is the 2027 tender."
 	xml := generateBesideTakeawayShapes(many, 100, besideTakeawayBounds(exhibitXML(3000000), many, frame, takeawayStyle{}), takeawayStyle{})
-	for _, want := range []string{`sz="1800"`, `sz="1200"`, `Maintenance adds EUR 2m a year.`, `Payback comes in year four.`, `The risk is the 2027 tender.`, `<a:buChar char="`} {
+	for _, want := range []string{`sz="1400"`, `Maintenance adds EUR 2m a year.`, `Payback comes in year four.`, `The risk is the 2027 tender.`, `<a:buChar char="`} {
 		if !strings.Contains(xml, want) {
 			t.Errorf("panel XML missing %q", want)
 		}
@@ -86,6 +78,9 @@ func TestBesideTakeawayPanelFillsWithSupportPoints(t *testing.T) {
 	manyH := besideTakeawayBounds(exhibitXML(3000000), many, frame, takeawayStyle{}).CY
 	if manyH <= oneH {
 		t.Errorf("a lead with 3 points is %d tall, not taller than the lead alone (%d)", manyH, oneH)
+	}
+	if strings.Contains(xml, `sz="1200"`) || strings.Contains(xml, `sz="1800"`) {
+		t.Errorf("the panel must use one size:\n%s", xml)
 	}
 	// The points are not the panel's emptiness: the text fills most of the panel.
 	if manyH > frame.Content.CY {

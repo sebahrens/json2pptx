@@ -9,8 +9,9 @@ import (
 )
 
 // TestGenerateTakeawayShape verifies the slide takeaway is the shared
-// takeaway component (go-slide-creator-7b5o6): 14pt bold dk1 text flush with
-// the column, top-anchored, with no accent bar, no fill and no outline.
+// takeaway component (go-slide-creator-7b5o6, go-slide-creator-kcqsd): 14pt
+// bold dk1 text on the 5% tint, top-anchored, with no accent bar and no
+// outline, the slab's edges on the column's.
 func TestGenerateTakeawayShape(t *testing.T) {
 	bounds := pptx.RectEmu{X: 838200, Y: 5700000, CX: 10515600, CY: 514350}
 	xml := generateTakeawayShapesInBounds("Revenue doubled year over year.", 100, bounds, takeawayStyle{})
@@ -24,9 +25,11 @@ func TestGenerateTakeawayShape(t *testing.T) {
 		`sz="1400"`,                       // 14pt
 		`b="1"`,                           // bold
 		`<a:schemeClr val="dk1"`,          // theme ink, not a hex
-		`<a:off x="838200" y="5700000"/>`, // flush at the band's left edge
-		`lIns="0"`,                        // flush with the column
-		`anchor="t"`,                      // top-anchored
+		`<a:off x="838200" y="5700000"/>`, // the slab starts on the column
+		`lIns="127000"`,
+		`tIns="76200"`,
+		`<a:alpha val="5000"/>`,
+		`anchor="t"`, // top-anchored
 	}
 	for _, want := range wants {
 		if !strings.Contains(xml, want) {
@@ -35,7 +38,7 @@ func TestGenerateTakeawayShape(t *testing.T) {
 	}
 	for _, reject := range []string{"Takeaway Bar", "accent1", "lumMod", "lumOff", "1F1F1F", `<a:ln w="12700"`} {
 		if strings.Contains(xml, reject) {
-			t.Errorf("takeaway must carry no tint, rule or hex ink; found %q in:\n%s", reject, xml)
+			t.Errorf("takeaway must carry no accent, rule or hex ink; found %q in:\n%s", reject, xml)
 		}
 	}
 	// One line of text: the band shrinks to the words instead of running the
@@ -71,10 +74,9 @@ func TestInsertTakeaway(t *testing.T) {
 	}
 }
 
-// A takeaway beside the exhibit is centred on what the slide draws in the
-// exhibit column, not on the content area (go-slide-creator-7m8fu): a short
-// table leaves the area half empty and the callout must not hang below it.
-func TestBesideTakeawayBoundsCentreOnTheExhibit(t *testing.T) {
+// A takeaway beside the exhibit is level with the top of what the slide draws
+// in the exhibit column (go-slide-creator-7m8fu, go-slide-creator-kcqsd).
+func TestBesideTakeawayBoundsAlignWithTheExhibit(t *testing.T) {
 	frame := template.ChromeFrame{
 		Content:        template.ChromeRect{X: 800000, Y: 1500000, CX: 7500000, CY: 4000000},
 		Takeaway:       template.ChromeRect{X: 8554000, Y: 1500000, CX: 2600000, CY: 4000000},
@@ -90,15 +92,13 @@ func TestBesideTakeawayBoundsCentreOnTheExhibit(t *testing.T) {
 	if got.CY >= frame.Takeaway.CY {
 		t.Errorf("callout height %d fills the panel; it should be the text's height", got.CY)
 	}
-	centre, want := got.Y+got.CY/2, int64(1500000+1200000/2)
-	if diff := centre - want; diff < -1 || diff > 1 {
-		t.Errorf("callout centre y = %d, want the table's centre %d", centre, want)
+	if got.Y != 1500000 {
+		t.Errorf("callout top = %d, want the table's 1500000", got.Y)
 	}
 
-	// Nothing measurable in the column: the content area's centre.
-	empty := besideTakeawayBounds(nil, text, frame, takeawayStyle{})
-	if centre, want := empty.Y+empty.CY/2, int64(1500000+4000000/2); centre < want-1 || centre > want+1 {
-		t.Errorf("with no exhibit shapes the callout centre is %d, want %d", centre, want)
+	// Nothing measurable in the column: the content area's top.
+	if empty := besideTakeawayBounds(nil, text, frame, takeawayStyle{}); empty.Y != frame.Content.Y {
+		t.Errorf("with no exhibit shapes the callout top is %d, want %d", empty.Y, frame.Content.Y)
 	}
 
 	// Never outside the content rows.

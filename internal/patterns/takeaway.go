@@ -21,38 +21,35 @@ import (
 // chevron "BOTTOM LINE" flag, a solid accent banner and a grey panel — for
 // the same job.
 //
-// The default look on every one of them (the spec of 2026-09-28):
+// One treatment on every one of them, under the content and beside it
+// (go-slide-creator-kcqsd):
 //
-//   - no stroke, and no fill;
-//   - no accent bar down the edge, no fill and no stroke;
-//   - 14pt bold text in the theme's dk1 ink, 12pt from the bar, top-anchored,
-//     budgeted to two lines;
-//   - the content width, never a full bleed;
+//   - a flat 5% neutral tint, no stroke and no accent bar down any edge;
+//   - 14pt bold text in the theme's dk1 ink, TakeawayTextInsetPt in from the
+//     sides and TakeawayPadPt from top and bottom, top-anchored, budgeted to
+//     two lines;
+//   - the content width, so its edges are the exhibit's, never a full bleed;
 //   - at least 16pt of air above it (and 12pt to the footer / source line,
 //     which the chrome frame owns for the slide band).
 //
-// emphasis "bar" names that default. "subtle" adds a 5% neutral tint behind
-// the text; "strong" makes the band a solid accent with measured-contrast
-// ink. "band" is the opt-in of go-slide-creator-3a1rm, the default in schema
-// 4.173.0 and rejected by the owner as less polished: one band filled with
-// the dark structural neutral (TakeawayBandTone), no bar, bold text in the
-// ink measured against the fill, 12pt in from each side and 8pt from top and
-// bottom, centred. The slide takeaway has no variants.
+// emphasis "bar" and "subtle" name that default. "strong" makes the band a
+// solid accent with measured-contrast ink. "band" is the opt-in of
+// go-slide-creator-3a1rm: one band filled with the dark structural neutral
+// (TakeawayBandTone), bold text in the ink measured against the fill,
+// centred. The slide takeaway has no variants.
 // ---------------------------------------------------------------------------
 
 // Takeaway geometry and type, in points. The generator's slide band reads the
 // same constants so the two renderers cannot drift.
 const (
-	TakeawayTextInsetPt  = 12.0                      // text inset on a filled band
+	TakeawayPadPt        = 6.0                       // top / bottom text inset of the tinted band and side panel
+	TakeawayTextInsetPt  = 10.0                      // left / right text inset of the tinted band and side panel
 	TakeawaySizePt       = tokens.TypeScaleSubheadPt // text size
 	TakeawayInk          = "dk1"
 	TakeawayMaxLines     = 2
 	TakeawayGapAbovePt   = 16.0 // air between the content above and the band
 	TakeawayGapBelowPt   = 12.0 // air between the band and the footer / source line
-	TakeawayPadPt        = 2.0  // top / bottom text inset on an unfilled band
-	TakeawayFilledPadPt  = 6.0  // top / bottom / right inset when the band is filled
-	TakeawaySubtleTint   = 5.0  // % opacity of the neutral tint behind "subtle"
-	TakeawayBandPadPt    = 8.0  // top / bottom text inset of the "band" variant
+	TakeawaySubtleTint   = 5.0  // % opacity of the neutral tint behind the takeaway
 	takeawaySafetyPt     = 2.0  // slack so rounding never pushes text into autofit
 	takeawayMinBandWidth = 40.0 // narrowest band the text is laid in
 )
@@ -120,32 +117,10 @@ func (s TakeawaySpec) accent(ctx ExpandContext) string {
 // band reports the "band" variant: one filled band, no bar column.
 func (s TakeawaySpec) band() bool { return s.Emphasis == TakeawayEmphasisBand }
 
-func (s TakeawaySpec) pad() float64 {
-	switch s.Emphasis {
-	case TakeawayEmphasisBand:
-		return TakeawayBandPadPt
-	case TakeawayEmphasisSubtle, TakeawayEmphasisStrong:
-		return TakeawayFilledPadPt
-	}
-	return TakeawayPadPt
-}
-
-// filled reports the variants that paint behind the text.
-func (s TakeawaySpec) filled() bool {
-	return s.Emphasis == TakeawayEmphasisSubtle || s.Emphasis == TakeawayEmphasisStrong
-}
-
 // textWidthPt is the width the band's text wraps at: the band minus its side
-// insets. The default band is unpainted and its text sits flush with the
-// column (go-slide-creator-cpqzp: no accent bar down the left edge).
+// insets.
 func (s TakeawaySpec) textWidthPt(bandWidthPt float64) float64 {
-	if s.band() {
-		return math.Max(bandWidthPt-2*TakeawayTextInsetPt, 1)
-	}
-	if s.filled() {
-		return math.Max(bandWidthPt-TakeawayTextInsetPt-TakeawayFilledPadPt, 1)
-	}
-	return math.Max(bandWidthPt, 1)
+	return math.Max(bandWidthPt-2*TakeawayTextInsetPt, 1)
 }
 
 // TakeawayLines returns how many lines the band's text wraps to in a band
@@ -160,7 +135,7 @@ func TakeawayLines(ctx ExpandContext, s TakeawaySpec, bandWidthPt float64) int {
 // text wrapped in a band bandWidthPt wide.
 func TakeawayBandHeightPt(ctx ExpandContext, s TakeawaySpec, bandWidthPt float64) float64 {
 	lines := max(TakeawayLines(ctx, s, bandWidthPt), 1)
-	return math.Ceil(float64(lines)*s.size()*contentLineHeight + 2*s.pad() + takeawaySafetyPt)
+	return math.Ceil(float64(lines)*s.size()*contentLineHeight + 2*TakeawayPadPt + takeawaySafetyPt)
 }
 
 // SubGridInsetPt is the inset the renderer applies on every side of a nested
@@ -276,31 +251,20 @@ func TakeawayGrid(ctx ExpandContext, s TakeawaySpec, bandWidthPt, spacerPt, band
 	if s.Accent == "" {
 		accent = ctx.DefaultAccent()
 	}
-	textFill := noFill
+	tone := fillTone{Color: TakeawayInk, Alpha: TakeawaySubtleTint}
 	ink := inkOnLight(ctx, TakeawayInk, 4.5)
-	left, right := 0.0, 0.0
-	if s.filled() {
-		left = TakeawayTextInsetPt
-	}
-	switch s.Emphasis {
-	case TakeawayEmphasisSubtle:
-		tone := fillTone{Color: TakeawayInk, Alpha: TakeawaySubtleTint}
-		textFill = tone.fillJSON()
-		ink = readableTextOn(ctx, tone, TakeawayInk)
-		right = TakeawayFilledPadPt
-	case TakeawayEmphasisStrong:
-		tone := fillTone{Color: accent}
-		textFill = tone.fillJSON()
+	if s.Emphasis == TakeawayEmphasisStrong {
+		tone = fillTone{Color: accent}
 		ink = readableTextOn(ctx, tone, "lt1")
-		right = TakeawayFilledPadPt
 	}
-	pad := s.pad()
+	textFill := tone.fillJSON()
+	side, pad := TakeawayTextInsetPt, TakeawayPadPt
 	text := textBox{
 		Paragraphs: []textPara{{
 			Content: strings.TrimSpace(s.Text), Size: s.size(), Bold: !s.Regular, Italic: s.Italic, Color: ink, Align: "l",
 		}},
 		Align: "l", VerticalAlign: "t",
-		InsetLeft: &left, InsetRight: &right, InsetTop: &pad, InsetBottom: &pad,
+		InsetLeft: &side, InsetRight: &side, InsetTop: &pad, InsetBottom: &pad,
 	}.json()
 
 	band := jsonschema.GridRowInput{
@@ -311,6 +275,9 @@ func TakeawayGrid(ctx ExpandContext, s TakeawaySpec, bandWidthPt, spacerPt, band
 				Fill:     textFill,
 				Line:     noFill,
 				Text:     text,
+				// One takeaway size on every slide: a sparse block's type
+				// step does not raise it (go-slide-creator-kcqsd).
+				TypeScale: peerTextTypeScale,
 			}},
 		},
 	}
@@ -359,7 +326,7 @@ func takeawayBandTone(ctx ExpandContext) fillTone {
 // height. No bar, no outline.
 func takeawayBandGrid(ctx ExpandContext, s TakeawaySpec, spacerPt, bandPt float64) *jsonschema.ShapeGridInput {
 	fill, ink := TakeawayBandTone(ctx)
-	pad, side := s.pad(), TakeawayTextInsetPt
+	pad, side := TakeawayPadPt, TakeawayTextInsetPt
 	text := textBox{
 		Paragraphs: []textPara{{
 			Content: strings.TrimSpace(s.Text), Size: s.size(), Bold: !s.Regular, Italic: s.Italic, Color: ink, Align: "l",
@@ -391,7 +358,7 @@ func takeawayBandGrid(ctx ExpandContext, s TakeawaySpec, spacerPt, bandPt float6
 // TakeawayEmphasisSchema is the overrides schema for a pattern's takeaway band.
 func TakeawayEmphasisSchema() *Schema {
 	return EnumSchema(TakeawayEmphasisBar, TakeawayEmphasisBand, TakeawayEmphasisSubtle, TakeawayEmphasisStrong).WithDescription(
-		"Takeaway style: omit for the default, which bar names (bold dk1 text flush with the column, no fill, no bar, no outline); subtle adds a 5% neutral tint to it; strong is a solid accent band; band is a dark neutral band with bold measured-ink text")
+		"Takeaway style: omit for the default, which bar names (bold dk1 text on a 5% neutral tint, no bar, no outline; subtle names it too); strong is a solid accent band; band is a dark neutral band with bold measured-ink text")
 }
 
 func validateTakeawayEmphasis(patternName, e string) error {

@@ -487,8 +487,8 @@ func TestExpandPattern_CalloutCardGrid(t *testing.T) {
 		t.Errorf("callout cell ColSpan = %d, want 2", calloutRow.Cells[0].ColSpan)
 	}
 	text := calloutBandCell(t, calloutRow)
-	if string(text.Shape.Fill) != `"none"` || string(text.Shape.Line) != `"none"` {
-		t.Errorf("callout band = text fill %s line %s, want no fill, no stroke and no bar", text.Shape.Fill, text.Shape.Line)
+	if !strings.Contains(string(text.Shape.Fill), `"alpha":5`) || string(text.Shape.Line) != `"none"` {
+		t.Errorf("callout band = text fill %s line %s, want the 5%% tint, no stroke and no bar", text.Shape.Fill, text.Shape.Line)
 	}
 }
 
@@ -522,10 +522,10 @@ func TestExpandPattern_CalloutComparison2col(t *testing.T) {
 		t.Fatalf("expected 4 rows, got %d", len(grid.Rows))
 	}
 
-	// The default band ("bar") draws no bar and no fill; the accent paints
-	// only "strong".
-	if text := calloutBandCell(t, grid.Rows[3]); string(text.Shape.Fill) != `"none"` {
-		t.Errorf("callout fill = %s, want none", text.Shape.Fill)
+	// The default band ("bar") draws no bar, only the neutral tint; the
+	// accent paints only "strong".
+	if text := calloutBandCell(t, grid.Rows[3]); !strings.Contains(string(text.Shape.Fill), `"alpha":5`) || strings.Contains(string(text.Shape.Fill), "accent") {
+		t.Errorf("callout fill = %s, want the neutral 5%% tint", text.Shape.Fill)
 	}
 }
 
@@ -817,30 +817,11 @@ func TestExpandPattern_CellOverridesUnchangedWithCallout(t *testing.T) {
 		t.Fatal("expected at least 2 rows with callout (1 content + 1 callout)")
 	}
 
-	// Compare first row (content) — cell[0] should have accent bar in both
-	abWithout := gridWithout.Rows[0].Cells[0].AccentBar
-	abWith := gridWith.Rows[0].Cells[0].AccentBar
-
-	if abWithout == nil {
-		t.Fatal("cell[0] should have accent bar without callout")
-	}
-	if abWith == nil {
-		t.Fatal("cell[0] should have accent bar with callout")
-	}
-
-	if abWithout.Color != abWith.Color {
-		t.Errorf("accent bar color mismatch: without=%q, with=%q", abWithout.Color, abWith.Color)
-	}
-	if abWithout.Position != abWith.Position {
-		t.Errorf("accent bar position mismatch: without=%q, with=%q", abWithout.Position, abWith.Position)
-	}
-
-	// Cell[1] should NOT have accent bar in either case
-	if gridWithout.Rows[0].Cells[1].AccentBar != nil {
-		t.Error("cell[1] should not have accent bar without callout")
-	}
-	if gridWith.Rows[0].Cells[1].AccentBar != nil {
-		t.Error("cell[1] should not have accent bar with callout")
+	// The override marks cell[0] with a whole outline in both
+	// (go-slide-creator-cpqzp: no edge strip), and leaves cell[1] alone.
+	line := func(g *jsonschema.ShapeGridInput, i int) string { return string(g.Rows[0].Cells[i].Shape.Line) }
+	if line(gridWithout, 0) != line(gridWith, 0) || line(gridWith, 0) == line(gridWith, 1) || line(gridWithout, 1) != line(gridWith, 1) {
+		t.Errorf("outline with callout = %s / %s, without = %s / %s", line(gridWith, 0), line(gridWith, 1), line(gridWithout, 0), line(gridWithout, 1))
 	}
 }
 

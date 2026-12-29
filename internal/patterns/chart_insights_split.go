@@ -209,7 +209,7 @@ func (cis *chartInsightsSplit) Schema() *Schema {
 				"value": StringSchema(cisHeadlineValueMax).WithDescription("Headline figure, e.g. \"+75%\""),
 				"label": StringSchema(cisHeadlineLabelMax).WithDescription("What the figure means; about 41 readable characters"),
 			}, []string{"value"}).WithAdditionalProperties(false).WithDescription("Big accent number at the top of the insights column"),
-			"so_what":     StringSchema(cisSoWhatMax).WithDescription("Implication / recommendation shown as the takeaway band under the insights (bold dk1 text, no bar, no box); alone beside a chart it is set larger and centred, and the chart takes 75% of the width"),
+			"so_what":     StringSchema(cisSoWhatMax).WithDescription("Implication / recommendation shown as the takeaway band under the insights (bold dk1 text on a 5% tint, no bar); alone beside a chart it is set larger and centred, and the chart takes 75% of the width"),
 			"chart_label": StringSchema(cisChartLabelMax).WithDescription("Caption above the chart (series + units); defaults to the single series name + unit"),
 			"unit":        StringSchema(cisUnitMax).WithDescription("Unit for the derived chart caption, e.g. \"$M\""),
 		},
@@ -617,9 +617,6 @@ const (
 	// that give the column a reason to be wide.
 	chartInsightsSparseBullets = 2
 	chartInsightsSparseRunes   = 140
-	// cisLoneCalloutMaxLines is the most lines a lone so-what beside a chart
-	// runs at the lead step before it takes the subhead step.
-	cisLoneCalloutMaxLines = 5
 )
 
 // sparseInsightsChartPct returns the default chart width for these values: the
@@ -833,15 +830,9 @@ func buildInsightsColumn(ctx ExpandContext, v *ChartInsightsSplitValues, ovr *Ch
 		bandW := cisInsightsColumnPt(ctx, v, ovr) - 2*SubGridInsetPt
 		align := "top"
 		if v.Chart != nil {
-			// Beside a chart the lone callout is the slide's one statement:
-			// set at the lead step (the subhead step when it would run past
-			// cisLoneCalloutMaxLines) and centred on the chart's height. At
-			// the label size, top-anchored, it was one small line over an
-			// empty column (go-slide-creator-e0xvy).
-			spec.SizePt = scaleLeadPt
-			if TakeawayLines(ctx, spec, bandW) > cisLoneCalloutMaxLines {
-				spec.SizePt = TakeawaySizePt
-			}
+			// Beside a chart the lone callout is centred on the chart's
+			// height, not left at the head of an empty column
+			// (go-slide-creator-e0xvy).
 			align = "center"
 		}
 		grid := TakeawayGrid(ctx, spec, bandW, 0, TakeawayBandHeightPt(ctx, spec, bandW))
@@ -925,18 +916,12 @@ func stackInsightsColumn(ctx ExpandContext, v *ChartInsightsSplitValues, ovr *Ch
 	}
 	var soWhatRows []jsonschema.GridRowInput
 	if hasSoWhat {
-		// The so-what is the shared takeaway band (go-slide-creator-7b5o6):
-		// bold dk1 text, no bar and no tinted box. Its row is
-		// floored at the band's measured height in points; the compact step
-		// sets it at 12pt beside a chart.
+		// The so-what is the shared takeaway band (go-slide-creator-7b5o6),
+		// at the takeaway's size on every step of the column
+		// (go-slide-creator-kcqsd). Its row is floored at the band's measured
+		// height in points.
 		spec := cisTakeaway(v, accent, ovr.TakeawayEmphasis)
 		lead := ovr.SoWhatLead && insights != nil
-		if lead {
-			spec.SizePt = TakeawaySizePt
-		}
-		if compact && v.Chart != nil {
-			spec.SizePt = scaleBodyPt
-		}
 		// The column is a nested grid already, so the band rides in one row.
 		h := takeawayNestedHeightPt(ctx, spec, colW, ctx.Gap(rowGapPt))
 		row := TakeawayRow(ctx, spec, 1, colW, ctx.Gap(rowGapPt))
@@ -993,16 +978,7 @@ const cisColumnTightRowGapPt = 3.0
 // column (overrides.so_what_lead), before the insights it concludes.
 const cisLeadGapPt = 6.0
 
-// cisTakeaway is the so-what as a takeaway band spec. The band sits in the
-// narrow insights column, so it steps down with a dense column the way the
-// bullets do; everything else is the shared component.
+// cisTakeaway is the so-what as a takeaway band spec: the shared component.
 func cisTakeaway(v *ChartInsightsSplitValues, accent, emphasis string) TakeawaySpec {
-	size := TakeawaySizePt
-	if v.Chart != nil {
-		size = sizeLabelPt
-		if len(v.Insights) >= 5 {
-			size = scaleBodyPt
-		}
-	}
-	return TakeawaySpec{Text: pptx.ConvertMarkdownEmphasis(v.SoWhat), Accent: accent, Emphasis: emphasis, SizePt: size}
+	return TakeawaySpec{Text: pptx.ConvertMarkdownEmphasis(v.SoWhat), Accent: accent, Emphasis: emphasis}
 }

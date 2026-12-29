@@ -67,7 +67,7 @@ func TestSparseInsightsWidenTheChart(t *testing.T) {
 			want: chartInsightsWidePct,
 		},
 		{
-			name: "a long lone so-what takes the subhead step",
+			name: "a long lone so-what",
 			vals: &ChartInsightsSplitValues{SoWhat: strings.TrimSpace(strings.Repeat("Shift the next increment to R&D now. ", 4))},
 			want: chartInsightsWidePct,
 		},
@@ -98,18 +98,14 @@ func TestSparseInsightsWidenTheChart(t *testing.T) {
 			if len(c.vals.Insights) > 0 {
 				return
 			}
-			// The lone callout is the takeaway band at a statement's size,
-			// centred beside the chart.
+			// The lone callout is the takeaway band, centred beside the chart.
 			band := grid.Rows[0].Cells[1].Grid
 			if band == nil || band.VerticalAlign != "center" {
 				t.Fatalf("lone callout cell = %+v, want a band centred on the chart's height", grid.Rows[0].Cells[1])
 			}
 			assertTakeawayBand(t, band.Rows[len(band.Rows)-1], c.vals.SoWhat)
 			size := cellText(t, band.Rows[len(band.Rows)-1].Cells[0].Shape.Text).Paragraphs[0].Size
-			want := scaleLeadPt
-			if runeLen(c.vals.SoWhat) > 100 {
-				want = TakeawaySizePt
-			}
+			want := TakeawaySizePt
 			if size != want {
 				t.Errorf("lone callout of %d characters is set at %.0fpt, want %.0fpt", runeLen(c.vals.SoWhat), size, want)
 			}

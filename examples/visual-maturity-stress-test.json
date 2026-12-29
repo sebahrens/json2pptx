@@ -704,7 +704,7 @@
         {
           "placeholder_id": "title",
           "type": "text",
-          "text_value": "Accent Bars on Numbered Findings"
+          "text_value": "Numbered Findings"
         }
       ],
       "shape_grid": {
@@ -727,11 +727,6 @@
                     "bold": true,
                     "color": "#FFFFFF"
                   }
-                },
-                "accent_bar": {
-                  "position": "left",
-                  "color": "accent2",
-                  "width": 6
                 }
               },
               {
@@ -776,11 +771,6 @@
                     "bold": true,
                     "color": "#FFFFFF"
                   }
-                },
-                "accent_bar": {
-                  "position": "left",
-                  "color": "accent2",
-                  "width": 6
                 }
               },
               {
@@ -825,11 +815,6 @@
                     "bold": true,
                     "color": "#FFFFFF"
                   }
-                },
-                "accent_bar": {
-                  "position": "left",
-                  "color": "accent2",
-                  "width": 6
                 }
               },
               {
@@ -874,11 +859,6 @@
                     "bold": true,
                     "color": "#FFFFFF"
                   }
-                },
-                "accent_bar": {
-                  "position": "left",
-                  "color": "accent2",
-                  "width": 6
                 }
               },
               {
@@ -1642,7 +1622,7 @@
         {
           "placeholder_id": "title",
           "type": "text",
-          "text_value": "Accent Bar Positions"
+          "text_value": "Card Emphasis Without Edge Strips"
         }
       ],
       "shape_grid": {
@@ -1660,7 +1640,7 @@
                   "geometry": "roundRect",
                   "fill": "lt2",
                   "text": {
-                    "content": "Left accent bar\n(default position)",
+                    "content": "Tonal card\n(lt2 fill, no edge strip)",
                     "size": 11,
                     "align": "l",
                     "vertical_align": "t",
@@ -1669,11 +1649,6 @@
                     "inset_right": 0,
                     "inset_bottom": 0
                   }
-                },
-                "accent_bar": {
-                  "position": "left",
-                  "color": "accent2",
-                  "width": 5
                 }
               },
               {
@@ -1681,7 +1656,7 @@
                   "geometry": "roundRect",
                   "fill": "lt2",
                   "text": {
-                    "content": "Top accent bar",
+                    "content": "Header band carries the accent",
                     "size": 11,
                     "align": "l",
                     "vertical_align": "t",
@@ -1690,11 +1665,6 @@
                     "inset_right": 0,
                     "inset_bottom": 0
                   }
-                },
-                "accent_bar": {
-                  "position": "top",
-                  "color": "accent1",
-                  "width": 5
                 }
               }
             ]
@@ -1707,7 +1677,7 @@
                   "geometry": "roundRect",
                   "fill": "lt2",
                   "text": {
-                    "content": "Bottom accent bar",
+                    "content": "Whole outline for emphasis",
                     "size": 11,
                     "align": "l",
                     "vertical_align": "t",
@@ -1716,11 +1686,6 @@
                     "inset_right": 0,
                     "inset_bottom": 0
                   }
-                },
-                "accent_bar": {
-                  "position": "bottom",
-                  "color": "#CC0000",
-                  "width": 5
                 }
               },
               {
@@ -1728,7 +1693,7 @@
                   "geometry": "roundRect",
                   "fill": "lt2",
                   "text": {
-                    "content": "Right accent bar",
+                    "content": "Accent figure or numeral",
                     "size": 11,
                     "align": "l",
                     "vertical_align": "t",
@@ -1737,11 +1702,6 @@
                     "inset_right": 0,
                     "inset_bottom": 0
                   }
-                },
-                "accent_bar": {
-                  "position": "right",
-                  "color": "accent3",
-                  "width": 5
                 }
               }
             ]

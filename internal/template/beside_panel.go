@@ -49,9 +49,7 @@ func besideLines(text, font string, bold bool, pt float64, widthEMU int64, k flo
 }
 
 // LayoutBesidePanel lays a takeaway out in a side panel panelCX wide, set in
-// font at frame scale k. A lead that would run past
-// patterns.TakeawayBesideLeadMaxLines at the lead size steps down to the
-// subhead size.
+// font at frame scale k, at the takeaway's one size.
 func LayoutBesidePanel(text, font string, panelCX int64, k float64) BesidePanel {
 	if k <= 0 {
 		k = 1
@@ -60,11 +58,7 @@ func LayoutBesidePanel(text, font string, panelCX int64, k float64) BesidePanel 
 	width := besideTextWidthEMU(panelCX, k)
 	leadPt := patterns.TakeawayBesideLeadPt
 	leadLines := besideLines(lead, font, true, leadPt, width, k)
-	if leadLines > patterns.TakeawayBesideLeadMaxLines {
-		leadPt = patterns.TakeawayBesideLeadSmallPt
-		leadLines = besideLines(lead, font, true, leadPt, width, k)
-	}
-	h := 2*patterns.TakeawayBesidePadPt + float64(leadLines)*leadPt*besideLineHeight
+	h := 2*patterns.TakeawayPadPt + float64(leadLines)*leadPt*besideLineHeight
 	indent := int64(patterns.TakeawayBesideIndentPt * k * types.EMUPerPoint)
 	for i, point := range support {
 		if i == 0 {

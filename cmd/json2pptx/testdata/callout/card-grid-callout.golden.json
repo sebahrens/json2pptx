@@ -134,7 +134,7 @@
     },
     {
       "auto_height": true,
-      "min_height": 41,
+      "min_height": 49,
       "cells": [
         {
           "col_span": 2,
@@ -150,13 +150,17 @@
                 ]
               },
               {
-                "min_height": 23,
-                "max_height": 23,
+                "min_height": 31,
+                "max_height": 31,
                 "cells": [
                   {
                     "shape": {
                       "geometry": "rect",
-                      "fill": "none",
+                      "type_scale": "compact",
+                      "fill": {
+                        "color": "dk1",
+                        "alpha": 5
+                      },
                       "line": "none",
                       "text": {
                         "paragraphs": [
@@ -170,10 +174,10 @@
                         ],
                         "align": "l",
                         "vertical_align": "t",
-                        "inset_left": 0,
-                        "inset_right": 0,
-                        "inset_top": 2,
-                        "inset_bottom": 2
+                        "inset_left": 10,
+                        "inset_right": 10,
+                        "inset_top": 6,
+                        "inset_bottom": 6
                       }
                     }
                   }

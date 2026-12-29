@@ -28,7 +28,7 @@ KPI `values` is a JSON **array**, one cell per metric: an object `{"big", "small
 
 Do NOT hand-roll shape grids when a named pattern exists.
 
-**Callouts.** Patterns with `supports_callout=true` accept an envelope-level `callout: {text, emphasis?, accent?}` — the takeaway band below the pattern (14pt bold dk1, no box; two lines). `emphasis`: `bold`/`bar` (default), `italic`/`bold-italic`, `subtle`, `strong` (solid accent), `band` (dark band). KPI patterns refuse callouts (`callout_unsupported`). exec-summary `bottom_line`, metric-list `callout`, chart-insights-split `so_what`, next-steps decisions are the same band.
+**Callouts.** Patterns with `supports_callout=true` accept an envelope-level `callout: {text, emphasis?, accent?}` — the takeaway band below the pattern (14pt bold dk1, tinted; two lines). `emphasis`: `bold`/`bar` (default), `italic`/`bold-italic`, `subtle`, `strong` (solid accent), `band` (dark band). KPI patterns refuse callouts (`callout_unsupported`). exec-summary `bottom_line`, metric-list `callout`, chart-insights-split `so_what`, next-steps decisions are the same band.
 
 **Accent is restrained.** At most one solid accent block per pattern (`color_roles.primary_fill`); no edge bars on cards. Corners follow `corner_style`. Content shapes are light accent tints, panels the lightest neutral; flows are interlocking arrows. Many patterns are open by default and take an `overrides.style` (`tiles`, `tinted`, `filled`, `solid`, `lines`, …): see each `show_pattern` overrides schema. A process flow spends its one solid accent on `steps[].highlight` (at most one) or its single decision.
 
