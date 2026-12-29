@@ -265,6 +265,15 @@ type agendaLayout struct {
 	numberPct             float64
 	rowPt                 []float64
 	rowGapPt              float64 // agendaListRowGapPt on the template grid
+	split                 bool    // the sections run down two columns; rowPt holds one entry per grid row
+}
+
+// cols is how many columns of sections the layout runs.
+func (l agendaLayout) cols() int {
+	if l.split {
+		return 2
+	}
+	return 1
 }
 
 func (l agendaLayout) natural() float64 {
@@ -276,12 +285,15 @@ func (l agendaLayout) natural() float64 {
 	return h + float64(2*n-2)*l.rowGapPt
 }
 
-func measureAgenda(ctx ExpandContext, v *AgendaValues, numberSize, titleSize float64, highlight int) agendaLayout {
+func measureAgenda(ctx ExpandContext, v *AgendaValues, numberSize, titleSize float64, highlight int, split bool) agendaLayout {
 	areaW, _ := sizingAreaPt(ctx)
 	// The numeral column holds "10" at the numeral size plus the text margin.
 	numberColPt := numberSize*1.3 + 2*defaultShapeInsetLRPt
 	pct := math.Min(20, math.Max(6, math.Ceil(numberColPt/areaW*100)))
-	lay := agendaLayout{numberSize: numberSize, titleSize: titleSize, numberPct: pct, rowGapPt: ctx.Gap(agendaListRowGapPt)}
+	lay := agendaLayout{numberSize: numberSize, titleSize: titleSize, numberPct: pct, rowGapPt: ctx.Gap(agendaListRowGapPt), split: split}
+	if split {
+		lay.numberPct = math.Min(30, math.Ceil(numberColPt/(areaW/2)*100))
+	}
 	numberW, titleW := lay.columnWidths(areaW)
 	numberRow := numberSize*contentLineHeight + 2*defaultShapeInsetTBPt
 	for i, title := range v.Items {
@@ -297,12 +309,22 @@ func measureAgenda(ctx ExpandContext, v *AgendaValues, numberSize, titleSize flo
 		h = math.Max(h, rowTextNeedPt(ctx.themeFonts(), agendaNumberText(i, numberSize), numberW))
 		lay.rowPt = append(lay.rowPt, math.Ceil(math.Max(numberRow, h)))
 	}
+	if split {
+		half := (len(lay.rowPt) + 1) / 2
+		for i := half; i < len(lay.rowPt); i++ {
+			lay.rowPt[i-half] = math.Max(lay.rowPt[i-half], lay.rowPt[i])
+		}
+		lay.rowPt = lay.rowPt[:half]
+	}
 	return lay
 }
 
 // columnWidths are the numeral and title column widths in an areaW-wide grid.
 func (l agendaLayout) columnWidths(areaW float64) (numberW, titleW float64) {
 	inner := areaW - agendaColGapPt
+	if l.split {
+		inner = (areaW - 3*agendaColGapPt) / 2
+	}
 	return inner * l.numberPct / 100, inner * (100 - l.numberPct) / 100
 }
 
@@ -343,20 +365,20 @@ func layoutAgenda(ctx ExpandContext, v *AgendaValues, ovr *AgendaOverrides) (age
 	// the slide to the numerals (go-slide-creator-yhzxt). Taken only when the
 	// promoted rows stay inside agendaPromoteMaxFrac of the area.
 	if ovr.TitleSize == 0 && ovr.NumberSize == 0 {
-		promoted := measureAgenda(ctx, v, agendaNumberSize, scaleLeadPt, ovr.Highlight)
+		promoted := measureAgenda(ctx, v, agendaNumberSize, scaleLeadPt, ovr.Highlight, false)
 		if promoted.natural() <= areaH*agendaPromoteMaxFrac {
 			return promoted, true
 		}
 	}
 	var lay agendaLayout
 	for _, sc := range agendaScales {
-		lay = measureAgenda(ctx, v, ResolveSize(ovr.NumberSize, sc[0]), ResolveSize(ovr.TitleSize, sc[1]), ovr.Highlight)
+		lay = measureAgenda(ctx, v, ResolveSize(ovr.NumberSize, sc[0]), ResolveSize(ovr.TitleSize, sc[1]), ovr.Highlight, false)
 		if lay.natural() <= areaH {
 			return lay, true
 		}
 	}
 	if ovr.TitleSize == 0 {
-		floor := measureAgenda(ctx, v, ResolveSize(ovr.NumberSize, agendaFloorScale[0]), agendaFloorScale[1], ovr.Highlight)
+		floor := measureAgenda(ctx, v, ResolveSize(ovr.NumberSize, agendaFloorScale[0]), agendaFloorScale[1], ovr.Highlight, false)
 		if floor.natural() <= areaH {
 			return floor, true
 		}
@@ -372,6 +394,14 @@ func agendaFitValues(ctx ExpandContext, v *AgendaValues, ovr *AgendaOverrides) (
 	lay, fits := layoutAgenda(ctx, v, ovr)
 	if fits || len(v.Subtitles) == 0 {
 		return v, lay, fits, false
+	}
+	// A short area holds the sections and their subtitles in two columns
+	// before it gives the subtitles up (go-slide-creator-wuls3).
+	if len(v.Items) >= 4 {
+		two := measureAgenda(ctx, v, ResolveSize(ovr.NumberSize, agendaFloorScale[0]), ResolveSize(ovr.TitleSize, agendaFloorScale[1]), ovr.Highlight, true)
+		if _, areaH := sizingAreaPt(ctx); two.natural() <= areaH {
+			return v, two, true, false
+		}
 	}
 	bare := &AgendaValues{Items: v.Items}
 	lay, fits = layoutAgenda(ctx, bare, ovr)
@@ -426,53 +456,66 @@ func (a *agenda) Expand(ctx ExpandContext, values, overrides any, cellOverrides 
 	ruleFill := fillTone{Color: "dk1", Alpha: 30}.fillJSON()
 	rows := make([]jsonschema.GridRowInput, 0, 2*len(v.Items))
 	var itemRow []bool
-	for i, title := range v.Items {
-		if i > 0 {
+	cols := lay.cols()
+	perCol := (len(v.Items) + cols - 1) / cols
+	for r := 0; r < perCol; r++ {
+		if r > 0 {
 			rows = append(rows, jsonschema.GridRowInput{
 				MinHeight: agendaRulePt, MaxHeight: agendaRulePt,
 				Cells: []*jsonschema.GridCellInput{{
-					ColSpan: 2,
+					ColSpan: 2 * cols,
 					Shape:   &jsonschema.ShapeSpecInput{Geometry: "rect", Fill: ruleFill, Line: noFill},
 				}},
 			})
 			itemRow = append(itemRow, false)
 		}
 
-		// A repeated agenda marks where the deck is: the current section in
-		// bold dk1, the others at 50%. Without a highlight every row is plain.
-		highlighted := ovr.Highlight > 0 && ovr.Highlight == i+1
-		dimNumber, dimTitle, dimSub := 0.0, 0.0, subMuted
-		if ovr.Highlight > 0 && !highlighted {
-			dimNumber, dimTitle, dimSub = numberDim, titleDim, titleDim
-		}
+		var cells []*jsonschema.GridCellInput
+		for c := 0; c < cols; c++ {
+			i := c*perCol + r
+			if i >= len(v.Items) {
+				cells = append(cells, &jsonschema.GridCellInput{}, &jsonschema.GridCellInput{})
+				continue
+			}
+			title := v.Items[i]
 
-		numberCell := &jsonschema.GridCellInput{
-			Shape: &jsonschema.ShapeSpecInput{
-				Geometry: "rect",
-				Fill:     noFill,
-				Line:     noFill,
-				Text: agendaText(textPara{
-					Content: fmt.Sprintf("%02d", i+1), Size: lay.numberSize,
-					Color: numberInk, Font: agendaNumberFont, Alpha: dimNumber,
-				}),
-			},
-		}
-		titleCell := &jsonschema.GridCellInput{
-			Shape: &jsonschema.ShapeSpecInput{
-				Geometry: "rect",
-				Fill:     noFill,
-				Line:     noFill,
-				Text:     agendaItemText(title, v.subtitle(i), lay.titleSize, highlighted, dimTitle, dimSub),
-			},
-		}
+			// A repeated agenda marks where the deck is: the current section in
+			// bold dk1, the others at 50%. Without a highlight every row is plain.
+			highlighted := ovr.Highlight > 0 && ovr.Highlight == i+1
+			dimNumber, dimTitle, dimSub := 0.0, 0.0, subMuted
+			if ovr.Highlight > 0 && !highlighted {
+				dimNumber, dimTitle, dimSub = numberDim, titleDim, titleDim
+			}
 
-		// Apply cell overrides
-		applyCellOverride(titleCell, cellOverrides, i, accent, "left", 4)
+			numberCell := &jsonschema.GridCellInput{
+				Shape: &jsonschema.ShapeSpecInput{
+					Geometry: "rect",
+					Fill:     noFill,
+					Line:     noFill,
+					Text: agendaText(textPara{
+						Content: fmt.Sprintf("%02d", i+1), Size: lay.numberSize,
+						Color: numberInk, Font: agendaNumberFont, Alpha: dimNumber,
+					}),
+				},
+			}
+			titleCell := &jsonschema.GridCellInput{
+				Shape: &jsonschema.ShapeSpecInput{
+					Geometry: "rect",
+					Fill:     noFill,
+					Line:     noFill,
+					Text:     agendaItemText(title, v.subtitle(i), lay.titleSize, highlighted, dimTitle, dimSub),
+				},
+			}
 
+			// Apply cell overrides
+			applyCellOverride(titleCell, cellOverrides, i, accent, "left", 4)
+
+			cells = append(cells, numberCell, titleCell)
+		}
 		rows = append(rows, jsonschema.GridRowInput{
-			MinHeight: lay.rowPt[i],
-			MaxHeight: lay.rowPt[i],
-			Cells:     []*jsonschema.GridCellInput{numberCell, titleCell},
+			MinHeight: lay.rowPt[r],
+			MaxHeight: lay.rowPt[r],
+			Cells:     cells,
 		})
 		itemRow = append(itemRow, true)
 	}
@@ -487,7 +530,12 @@ func (a *agenda) Expand(ctx ExpandContext, values, overrides any, cellOverrides 
 		}
 	}
 
-	colsJSON, _ := json.Marshal([]float64{lay.numberPct, 100 - lay.numberPct})
+	widths := []float64{lay.numberPct, 100 - lay.numberPct}
+	if lay.split {
+		n, t := lay.numberPct/2, (100-lay.numberPct)/2
+		widths = []float64{n, t, n, t}
+	}
+	colsJSON, _ := json.Marshal(widths)
 	grid := &jsonschema.ShapeGridInput{
 		Columns: json.RawMessage(colsJSON),
 		ColGap:  agendaColGapPt,

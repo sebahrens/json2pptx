@@ -151,6 +151,20 @@ func synthesizeBlankTitle(
 	// with its content placeholders removed; fall back to a bare layout.
 	xmlBytes, relsBytes := brandedBlankTitle(reader, baseLayoutID, len(baseFooterPHs)+1)
 	branded := xmlBytes != nil
+	// A base whose title sits low on the page leaves no room for anything
+	// drawn under it: the synthesized canvas sets the title at the top
+	// (go-slide-creator-wuls3).
+	if lifted, ok := liftedTitleBounds(baseTitlePH.Bounds, analysis.Layouts, baseLayoutID); ok {
+		moved := *baseTitlePH
+		moved.Bounds = lifted
+		if branded {
+			xmlBytes, branded = moveTitle(xmlBytes, lifted)
+			if !branded {
+				xmlBytes = nil
+			}
+		}
+		baseTitlePH = &moved
+	}
 	if xmlBytes == nil {
 		xmlBytes = GenerateBlankTitleLayoutXMLBytes(baseTitlePH, baseFooterPHs, layoutNum)
 		relsBytes = GenerateLayoutRelsXMLBytes(masterTarget)

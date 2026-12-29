@@ -447,8 +447,8 @@ var nativeKindBuilders = map[nativeKind]nativeKindBuilder{
 		shapeIDs: func(ins *panelShapeInsert) uint32 { return stylishPanelsEstimateShapeCount(ins.panels) },
 	},
 	nativeKindSWOT: {
-		render: func(ins *panelShapeInsert, base uint32, _ nativeDiagramEnv, _ nativeSurface) string {
-			return generateSWOTGroupXML(ins.panels, ins.bounds, base, ins.taxonomyTints)
+		render: func(ins *panelShapeInsert, base uint32, env nativeDiagramEnv, _ nativeSurface) string {
+			return generateSWOTGroupXML(ins.panels, ins.bounds, base, ins.taxonomyTints, env.fontName)
 		},
 		shapeIDs: func(ins *panelShapeInsert) uint32 { return uint32(len(ins.panels)*2 + 1) },
 	},
