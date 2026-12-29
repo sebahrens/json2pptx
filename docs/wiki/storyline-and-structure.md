@@ -123,7 +123,8 @@ reading.
 
 `meta.chrome` sets the footer: `confidentiality`, `client`, `project_code`,
 `date`, page numbers (on by default; title and closing skipped). The footer is
-one line. When a long client label plus a project code plus the date is wider
+one line, wrapping to at most three in a template's own narrow footer
+placeholder. When a long client label plus a project code plus the date is wider
 than the template's footer slot, the engine drops `project_code` first, then
 the date, on the slides that share that slot, and cuts the rest with an
 ellipsis only when it still does not fit. `CHROME_TRUNCATED` (review, at

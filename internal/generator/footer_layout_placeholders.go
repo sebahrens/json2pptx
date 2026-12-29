@@ -142,17 +142,18 @@ func (ctx *singlePassContext) footerOwnsPlaceholders(layoutID string) bool {
 // filledFooterBox is the box the footer text of a filling layout is drawn
 // into: its footer placeholder. dateless reports that the layout's date
 // placeholder carries the date, so the line is measured without it. ok is
-// false when the layout fills no footer placeholder.
-func (ctx *singlePassContext) filledFooterBox(layoutID string) (widthEMU int64, dateless, ok bool) {
+// false when the layout fills no footer placeholder. maxLines is how far the
+// line may wrap in it.
+func (ctx *singlePassContext) filledFooterBox(layoutID string) (widthEMU int64, dateless bool, maxLines int, ok bool) {
 	placement := ctx.footerPlacementForLayout(layoutID)
 	if placement.mode != footerModeFill || !placement.filled["ftr"] {
-		return 0, false, false
+		return 0, false, 0, false
 	}
 	ftr := ctx.getFooterPositionsForLayout(layoutID)["type:ftr"]
 	if ftr == nil || ftr.Extent.CX <= 0 {
-		return 0, false, false
+		return 0, false, 0, false
 	}
-	return ftr.Extent.CX, placement.filled["dt"], true
+	return ftr.Extent.CX, placement.filled["dt"], footerBoxMaxLines(ftr.Extent.CY), true
 }
 
 // leftLineWithoutDate is the footer line with the date segment removed: the
@@ -200,7 +201,11 @@ type footerTextFit func(line string) (text string, size int)
 // footerPlaceholderContent is the paragraph body of one footer placeholder, ""
 // when the slide has nothing to put there. The runs carry only the language:
 // size, colour, alignment and font are the layout's (the placeholder
-// inherits them), except over a photo: inkHex, the colour chosen against the
+// inherits them). The footer line also carries noProof: LibreOffice drops the
+// whole inherited style of a ftr run with no run property of its own and draws
+// it in Times, larger than the date and page number beside it
+// (go-slide-creator-xf18a); noProof changes nothing visible and keeps the
+// inheritance. Over a photo inkHex, the colour chosen against the
 // pixels under the footer (chromeOverPictureInk), is then written on every
 // run, as the engine-drawn footer carries it. "" keeps the inherited colour.
 func footerPlaceholderContent(typ string, cfg *FooterConfig, hasDate bool, slideIndex int, fit footerTextFit, inkHex string) string {
@@ -229,16 +234,15 @@ func footerPlaceholderContent(typ string, cfg *FooterConfig, hasDate bool, slide
 			return ""
 		}
 		if fit != nil {
-			// Last resort of the footer fit: a line the placeholder cannot
-			// hold on one line at its own size shrinks to the footer floor,
-			// then is cut.
+			// A line the placeholder cannot hold on one line at its own size
+			// shrinks to the footer floor, then wraps, then is cut.
 			text, size := fit(line)
 			if size > 0 {
-				return `<a:r>` + rPrWith(` sz="`+strconv.Itoa(size)+`"`) + `<a:t>` + escapeXMLText(text) + `</a:t></a:r>`
+				return `<a:r>` + rPrWith(` sz="`+strconv.Itoa(size)+`" noProof="1"`) + `<a:t>` + escapeXMLText(text) + `</a:t></a:r>`
 			}
 			line = text
 		}
-		return run(line)
+		return `<a:r>` + rPrWith(` noProof="1"`) + `<a:t>` + escapeXMLText(line) + `</a:t></a:r>`
 	case "dt":
 		if cfg.DateText == "" {
 			return ""
@@ -278,11 +282,84 @@ func (ctx *singlePassContext) footerTextFitFor(layoutID string) footerTextFit {
 	start := ftr.footerSize()
 	return func(line string) (string, int) {
 		text, size := fitFooterTextFrom(line, ftr.Extent.CX, font, start)
+		if text != line && ctx.footerLineWraps(layoutID, line) > 0 {
+			return line, footerMinFontSize
+		}
 		if size == start {
 			return text, 0
 		}
 		return text, size
 	}
+}
+
+// footerLineWraps is how many lines a footer line takes in the layout's footer
+// placeholder at the footer floor when it does not fit one and does fit within
+// footerBoxMaxLines; 0 otherwise.
+func (ctx *singlePassContext) footerLineWraps(layoutID, line string) int {
+	ftr := ctx.getFooterPositionsForLayout(layoutID)["type:ftr"]
+	if ftr == nil || ftr.Extent.CX <= 0 {
+		return 0
+	}
+	fits, ok := footerLineMeasure(ctx.themeForLayout(layoutID).bodyFont)
+	if !ok {
+		return 0
+	}
+	if n := wrappedFooterLines(line, ftr.Extent.CX, fits); n > 1 && n <= footerBoxMaxLines(ftr.Extent.CY) {
+		return n
+	}
+	return 0
+}
+
+// footerLineHeightEMU is one line of footer text at the floor size (1.2 line
+// spacing).
+const footerLineHeightEMU = int64(footerMinFontSize) * 127 * 12 / 10
+
+// footerMaxLines caps how far a footer line wraps.
+const footerMaxLines = 3
+
+// footerBoxMaxLines is how many lines a footer box takes at the floor size with
+// its vertical insets removed. A box that holds two may grow by one more: a
+// narrow rail slot then keeps the whole line (go-slide-creator-xf18a).
+func footerBoxMaxLines(heightEMU int64) int {
+	n := int(heightEMU / footerLineHeightEMU)
+	if n >= 2 {
+		n++
+	}
+	return max(1, min(n, footerMaxLines))
+}
+
+// wrappedFooterLines counts the lines line takes wrapped at word breaks in the
+// box at the floor size; 0 when a single word is wider than the box.
+func wrappedFooterLines(line string, widthEMU int64, fits func(string, int64, int) bool) int {
+	n, cur := 0, ""
+	for _, w := range strings.Fields(line) {
+		if !fits(w, widthEMU, footerMinFontSize) {
+			return 0
+		}
+		if cur != "" && fits(cur+" "+w, widthEMU, footerMinFontSize) {
+			cur += " " + w
+			continue
+		}
+		n, cur = n+1, w
+	}
+	return n
+}
+
+// wrapFooterShape lets a footer placeholder shape carry a wrapped line: no
+// vertical insets and, where the lines are taller than the layout's box, the
+// box grown about its centre but kept on the slide.
+func wrapFooterShape(shape string, box *transformXML, lines int, slideHeight int64) string {
+	shape = strings.Replace(shape, `<a:bodyPr/>`, `<a:bodyPr wrap="square" tIns="0" bIns="0"/>`, 1)
+	need := int64(lines) * footerLineHeightEMU
+	if need <= box.Extent.CY {
+		return shape
+	}
+	y := box.Offset.Y - (need-box.Extent.CY)/2
+	if slideHeight > 0 && y+need > slideHeight {
+		y = slideHeight - need
+	}
+	xfrm := fmt.Sprintf(`<p:spPr><a:xfrm><a:off x="%d" y="%d"/><a:ext cx="%d" cy="%d"/></a:xfrm></p:spPr>`, box.Offset.X, y, box.Extent.CX, need)
+	return strings.Replace(shape, `<p:spPr/>`, xfrm, 1)
 }
 
 // footerPlaceholderShape is the slide's own <p:sp> for a footer placeholder:
@@ -338,7 +415,17 @@ func (ctx *singlePassContext) insertFooterPlaceholders(slideNum int, slideData [
 		if content == "" {
 			continue
 		}
-		shapes = append(shapes, footerPlaceholderShape(nextID, ref, content))
+		shape := footerPlaceholderShape(nextID, ref, content)
+		if ref.typ == "ftr" {
+			text := cfg.LeftTextFor(slideIndex)
+			if hasDate {
+				text = leftLineWithoutDate(text, cfg.DateText)
+			}
+			if n := ctx.footerLineWraps(layoutID, text); n > 0 {
+				shape = wrapFooterShape(shape, ctx.getFooterPositionsForLayout(layoutID)["type:ftr"], n, ctx.slideHeight)
+			}
+		}
+		shapes = append(shapes, shape)
 		nextID++
 	}
 	if len(shapes) == 0 {

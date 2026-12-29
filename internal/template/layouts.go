@@ -102,6 +102,10 @@ func ParseLayouts(reader *Reader) ([]types.LayoutMetadata, error) {
 	slideW, slideH := ParseSlideDimensions(reader)
 	AnnotateTitleBeside(layouts, slideW, slideH)
 	InheritTwinRoles(layouts)
+	// Title-only layouts read the body column through this, so their title,
+	// takeaway and source sit on the same edges as their grid content
+	// (go-slide-creator-xf18a).
+	AnnotateBodySpan(layouts)
 	for i := range layouts {
 		c := ResolveChromeFrame(&layouts[i], nil, slideW, slideH, false, false).Content
 		layouts[i].ContentAreaPt2 = max(c.CX, 0) / int64(types.EMUPerPoint) * (max(c.CY, 0) / int64(types.EMUPerPoint))

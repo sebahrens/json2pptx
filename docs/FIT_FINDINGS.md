@@ -732,6 +732,8 @@ A line that does not fit now gives up fields by priority before anything is cut:
 2. `footer_date`;
 3. only then an ellipsis, on the slides where the remaining line is still too wide.
 
+Where the layout has its own footer placeholder and it is tall enough for two lines at 8pt, the line wraps before any field is dropped or cut: up to three lines, the box growing by at most one line about its centre (a narrow rail slot, go-slide-creator-xf18a). `max_chars` is still the one-line budget.
+
 The confidentiality marking, the client name and `footer.left_text` are never dropped. The decision is made **per footer slot**: every slide whose slot has the same width drops the same fields, so the content slides of a deck read alike even when a section crumb makes some lines longer; a layout with a narrower slot (a section divider beside its artwork) decides for itself and does not cost the other slides their project code. Each distinct outcome is one deck-level finding — usually exactly one.
 
 `path` is `/chrome` (`/meta/chrome` on a DeckSpec), or `/footer/left_text` for a legacy footer with no `chrome` block, which has nothing to drop and is reported when it is cut. `fix.params`:
