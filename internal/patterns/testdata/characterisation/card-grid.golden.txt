@@ -1,5 +1,5 @@
-exemplar	validate=ok expand=grid c16e237890dafd28 warnings=[]
-exemplar+empty-overrides	validate=ok expand=grid c16e237890dafd28 warnings=[]
+exemplar	validate=ok expand=grid c07681d302b58582 warnings=[]
+exemplar+empty-overrides	validate=ok expand=grid c07681d302b58582 warnings=[]
 zero-values	validate=VE {"pattern":"card-grid","path":"cells","code":"min_items","message":"card-grid: cells must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"cells"}}} src="" authored=false
 values-nil/validate	ERR card-grid: values must be *CardGridValues, got <nil>
 values-nil/expand	expand-err ERR card-grid: values must be *CardGridValues, got <nil>
@@ -20,13 +20,13 @@ overrides-typed-nil/expand	PANIC runtime error: invalid memory address or nil po
 overrides-map/validate	ok
 overrides-map/expand	expand-err ERR card-grid: overrides must be *CardGridOverrides, got map[string]interface {}
 cell-overrides-string/validate	ERR card-grid: cell_overrides[0]: json: cannot unmarshal string into Go value of type map[string]json.RawMessage
-cell-overrides-string/expand	grid c16e237890dafd28 warnings=[]
+cell-overrides-string/expand	grid c07681d302b58582 warnings=[]
 cell-overrides-struct/validate	VE {"pattern":"card-grid","path":"cell_overrides[0]","code":"unknown_key","message":"card-grid: cell_overrides[0] contains unknown key \"A\"; allowed keys per D15: accent_bar, align, color, emphasis, font_size, vertical_align","fix":{"kind":"remove_key","params":{"allowed":["accent_bar","align","color","emphasis","font_size","vertical_align"],"key":"A","path":"cell_overrides[0]"}}} src="" authored=false
-cell-overrides-struct/expand	grid c16e237890dafd28 warnings=[]
+cell-overrides-struct/expand	grid c07681d302b58582 warnings=[]
 cell-overrides-far-index/validate	VE {"pattern":"card-grid","path":"cell_overrides[999]","code":"out_of_range","message":"card-grid: cell_overrides key 999 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[999]"}}} src="" authored=false
-cell-overrides-far-index/expand	grid c16e237890dafd28 warnings=[]
+cell-overrides-far-index/expand	grid c07681d302b58582 warnings=[]
 cell-overrides-neg-index/validate	VE {"pattern":"card-grid","path":"cell_overrides[-1]","code":"out_of_range","message":"card-grid: cell_overrides key -1 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[-1]"}}} src="" authored=false
-cell-overrides-neg-index/expand	grid c16e237890dafd28 warnings=[]
+cell-overrides-neg-index/expand	grid c07681d302b58582 warnings=[]
 values.cells/delete	validate=VE {"pattern":"card-grid","path":"cells","code":"min_items","message":"card-grid: cells must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"cells"}}} src="" authored=false
 values.cells/null	validate=VE {"pattern":"card-grid","path":"cells","code":"min_items","message":"card-grid: cells must contain at least 1 items, got 0","fix":{"kind":"add_items","params":{"min_items":1,"path":"cells"}}} src="" authored=false
 values.cells/empty-string	decode: json: cannot unmarshal string into Go struct field CardGridValues.cells of type []patterns.CardGridCell
@@ -42,14 +42,14 @@ values.cells/empty-array	validate=VE {"pattern":"card-grid","path":"cells","code
 values.cells/empty-object	decode: json: cannot unmarshal object into Go struct field CardGridValues.cells of type []patterns.CardGridCell
 values.cells/bogus-enum	decode: json: cannot unmarshal string into Go struct field CardGridValues.cells of type []patterns.CardGridCell
 values.cells/repeat-1	validate=ok expand=grid f3bd8e76a47be895 warnings=[]
-values.cells/repeat-2	validate=ok expand=grid 9231fbfe7410a478 warnings=[]
-values.cells/repeat-3	validate=ok expand=grid 68c000f2fe9d376e warnings=[]
-values.cells/repeat-5	validate=ok expand=grid e5f0e5812dfb0c0b warnings=[]
+values.cells/repeat-2	validate=ok expand=grid 78b933c83fc618ea warnings=[]
+values.cells/repeat-3	validate=ok expand=grid 8a9124b6fca0300e warnings=[]
+values.cells/repeat-5	validate=ok expand=grid 8b667b7c542571ba warnings=[]
 values.cells/repeat-7	validate=VE {"pattern":"card-grid","path":"cells","code":"count_mismatch","message":"card-grid: cells holds 7 cards but the grid has room for 6 (columns=3 × rows=2; raise columns or rows, or omit both and the grid is arranged from the card count)","fix":{"kind":"resize_list","params":{"count":6,"path":"cells"}}} src="" authored=false
 values.cells/repeat-9	validate=VE {"pattern":"card-grid","path":"cells","code":"count_mismatch","message":"card-grid: cells holds 9 cards but the grid has room for 6 (columns=3 × rows=2; raise columns or rows, or omit both and the grid is arranged from the card count)","fix":{"kind":"resize_list","params":{"count":6,"path":"cells"}}} src="" authored=false
 values.cells/repeat-13	validate=VE {"pattern":"card-grid","path":"cells","code":"count_mismatch","message":"card-grid: cells holds 13 cards but the grid has room for 6 (columns=3 × rows=2; raise columns or rows, or omit both and the grid is arranged from the card count)","fix":{"kind":"resize_list","params":{"count":6,"path":"cells"}}} src="" authored=false
 values.cells/repeat-25	validate=VE {"pattern":"card-grid","path":"cells","code":"count_mismatch","message":"card-grid: cells holds 25 cards but the grid has room for 6 (columns=3 × rows=2; raise columns or rows, or omit both and the grid is arranged from the card count)","fix":{"kind":"resize_list","params":{"count":6,"path":"cells"}}} src="" authored=false
-values.cells[0]/delete	validate=ok expand=grid 836f61e110bdaacf warnings=[]
+values.cells[0]/delete	validate=ok expand=grid d0b0cbea58889892 warnings=[]
 values.cells[0]/null	decode: CardGridCell string must be "Header | Body" or a bare "Header", got ""
 values.cells[0]/empty-string	decode: CardGridCell string must be "Header | Body" or a bare "Header", got ""
 values.cells[0]/blank-string	decode: CardGridCell string must be "Header | Body" or a bare "Header", got "   "
@@ -91,7 +91,7 @@ values.cells[0].header/bool	decode: CardGridCell must be string "Header | Body" 
 values.cells[0].header/empty-array	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal array into Go struct field alias.header of type string
 values.cells[0].header/empty-object	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal object into Go struct field alias.header of type string
 values.cells[0].header/bogus-enum	validate=ok
-values.cells[1]/delete	validate=ok expand=grid b27c12e41797679a warnings=[]
+values.cells[1]/delete	validate=ok expand=grid 495e86c6ca6a42ab warnings=[]
 values.cells[1]/null	decode: CardGridCell string must be "Header | Body" or a bare "Header", got ""
 values.cells[1]/empty-string	decode: CardGridCell string must be "Header | Body" or a bare "Header", got ""
 values.cells[1]/blank-string	decode: CardGridCell string must be "Header | Body" or a bare "Header", got "   "
@@ -133,7 +133,7 @@ values.cells[1].header/bool	decode: CardGridCell must be string "Header | Body" 
 values.cells[1].header/empty-array	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal array into Go struct field alias.header of type string
 values.cells[1].header/empty-object	decode: CardGridCell must be string "Header | Body" or {header, body}: json: cannot unmarshal object into Go struct field alias.header of type string
 values.cells[1].header/bogus-enum	validate=ok
-values.columns/delete	validate=ok expand=grid c16e237890dafd28 warnings=[]
+values.columns/delete	validate=ok expand=grid c07681d302b58582 warnings=[]
 values.columns/null	validate=ok
 values.columns/empty-string	decode: json: cannot unmarshal string into Go struct field CardGridValues.columns of type int
 values.columns/blank-string	decode: json: cannot unmarshal string into Go struct field CardGridValues.columns of type int
@@ -147,7 +147,7 @@ values.columns/bool	decode: json: cannot unmarshal bool into Go struct field Car
 values.columns/empty-array	decode: json: cannot unmarshal array into Go struct field CardGridValues.columns of type int
 values.columns/empty-object	decode: json: cannot unmarshal object into Go struct field CardGridValues.columns of type int
 values.columns/bogus-enum	decode: json: cannot unmarshal string into Go struct field CardGridValues.columns of type int
-values.rows/delete	validate=ok expand=grid c16e237890dafd28 warnings=[]
+values.rows/delete	validate=ok expand=grid c07681d302b58582 warnings=[]
 values.rows/null	validate=ok
 values.rows/empty-string	decode: json: cannot unmarshal string into Go struct field CardGridValues.rows of type int
 values.rows/blank-string	decode: json: cannot unmarshal string into Go struct field CardGridValues.rows of type int
@@ -229,9 +229,9 @@ overrides.cell_accent_mode/false	decode: json: cannot unmarshal bool into Go str
 overrides.cell_accent_mode/empty-array	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/empty-object	decode: json: cannot unmarshal object into Go struct field CardGridOverrides.TextOverrides.cell_accent_mode of type string
 overrides.cell_accent_mode/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.TextOverrides.cell_accent_mode of type string
-overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid c16e237890dafd28 warnings=[]
-overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid c16e237890dafd28 warnings=[]
-overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid c16e237890dafd28 warnings=[]
+overrides.cell_accent_mode/enum-uniform	validate=ok expand=grid c07681d302b58582 warnings=[]
+overrides.cell_accent_mode/enum-alternate	validate=ok expand=grid c07681d302b58582 warnings=[]
+overrides.cell_accent_mode/enum-progressive	validate=ok expand=grid c07681d302b58582 warnings=[]
 overrides.header_size/bogus	decode: json: cannot unmarshal string into Go struct field CardGridOverrides.TextOverrides.header_size of type float64
 overrides.header_size/long-string	decode: json: cannot unmarshal string into Go struct field CardGridOverrides.TextOverrides.header_size of type float64
 overrides.header_size/num-neg	validate=VE {"pattern":"card-grid","path":"overrides.header_size","code":"out_of_range","message":"card-grid: overrides.header_size must be 6–120, got -1","fix":{"kind":"replace_value","params":{"max":120,"min":6,"path":"overrides.header_size"}}} src="" authored=false
@@ -258,8 +258,8 @@ overrides.last_row/false	decode: json: cannot unmarshal bool into Go struct fiel
 overrides.last_row/empty-array	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.last_row of type string
 overrides.last_row/empty-object	decode: json: cannot unmarshal object into Go struct field CardGridOverrides.last_row of type string
 overrides.last_row/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.last_row of type string
-overrides.last_row/enum-center	validate=ok expand=grid c16e237890dafd28 warnings=[]
-overrides.last_row/enum-left	validate=ok expand=grid c16e237890dafd28 warnings=[]
+overrides.last_row/enum-center	validate=ok expand=grid c07681d302b58582 warnings=[]
+overrides.last_row/enum-left	validate=ok expand=grid c07681d302b58582 warnings=[]
 overrides.line_color/bogus	validate=VE {"pattern":"card-grid","path":"overrides.line_color","code":"invalid_color","message":"card-grid: overrides.line_color must be a hex color (e.g. \"#888888\") or scheme color name; got \"bogus\""} src="" authored=false
 overrides.line_color/long-string	validate=VE {"pattern":"card-grid","path":"overrides.line_color","code":"invalid_color","message":"card-grid: overrides.line_color must be a hex color (e.g. \"#888888\") or scheme color name; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
 overrides.line_color/num-neg	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.line_color of type string
@@ -299,9 +299,9 @@ overrides.semantic_accent/false	decode: json: cannot unmarshal bool into Go stru
 overrides.semantic_accent/empty-array	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/empty-object	decode: json: cannot unmarshal object into Go struct field CardGridOverrides.TextOverrides.semantic_accent of type string
 overrides.semantic_accent/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.TextOverrides.semantic_accent of type string
-overrides.semantic_accent/enum-positive	validate=ok expand=grid c16e237890dafd28 warnings=[]
-overrides.semantic_accent/enum-negative	validate=ok expand=grid c16e237890dafd28 warnings=[]
-overrides.semantic_accent/enum-neutral	validate=ok expand=grid c16e237890dafd28 warnings=[]
+overrides.semantic_accent/enum-positive	validate=ok expand=grid c07681d302b58582 warnings=[]
+overrides.semantic_accent/enum-negative	validate=ok expand=grid c07681d302b58582 warnings=[]
+overrides.semantic_accent/enum-neutral	validate=ok expand=grid c07681d302b58582 warnings=[]
 overrides.style/bogus	validate=VE {"pattern":"card-grid","path":"overrides.style","code":"invalid_enum","message":"card-grid: overrides.style must be one of open, filled, accent-stripe, numbered-badge, icon-card, tinted, soft-card; got \"bogus\""} src="" authored=false
 overrides.style/long-string	validate=VE {"pattern":"card-grid","path":"overrides.style","code":"invalid_enum","message":"card-grid: overrides.style must be one of open, filled, accent-stripe, numbered-badge, icon-card, tinted, soft-card; got \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\""} src="" authored=false
 overrides.style/num-neg	decode: json: cannot unmarshal number into Go struct field CardGridOverrides.style of type string
@@ -315,16 +315,16 @@ overrides.style/false	decode: json: cannot unmarshal bool into Go struct field C
 overrides.style/empty-array	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.style of type string
 overrides.style/empty-object	decode: json: cannot unmarshal object into Go struct field CardGridOverrides.style of type string
 overrides.style/array-3	decode: json: cannot unmarshal array into Go struct field CardGridOverrides.style of type string
-overrides.style/enum-open	validate=ok expand=grid c16e237890dafd28 warnings=[]
+overrides.style/enum-open	validate=ok expand=grid c07681d302b58582 warnings=[]
 overrides.style/enum-filled	validate=ok expand=grid e61d84753a28a6f0 warnings=[]
 overrides.style/enum-accent-stripe	validate=ok expand=grid 34e4f032e72f1c4b warnings=[]
-overrides.style/enum-numbered-badge	validate=ok expand=grid 61e8b7c188a37f11 warnings=[]
+overrides.style/enum-numbered-badge	validate=ok expand=grid 32a4b691662fe360 warnings=[]
 overrides.style/enum-icon-card	validate=ok expand=grid d8647be893908b29 warnings=[]
 overrides.style/enum-tinted	validate=ok expand=grid 514342710a63a4b9 warnings=[]
 overrides.style/enum-soft-card	validate=ok expand=grid 281a3d96523673ec warnings=[]
-cell-expand.all[0]	validate=ok expand=grid 585dc994f223a6d0 warnings=[]
-cell-expand.all[1]	validate=ok expand=grid 834121d368a1914d warnings=[]
-cell-expand.all[2]	validate=ok expand=grid d0258d8c2191fb93 warnings=[]
+cell-expand.all[0]	validate=ok expand=grid e104a2680160e94e warnings=[]
+cell-expand.all[1]	validate=ok expand=grid f63f45c5871ab007 warnings=[]
+cell-expand.all[2]	validate=ok expand=grid 4c755332f970e10a warnings=[]
 cell-expand.all[3]	validate=ok expand=grid 421aca1e5a4ab937 warnings=[]
 cell-expand.all[4]	validate=ok expand=grid 5c9483353c03d059 warnings=[]
 cell-expand.all[5]	validate=ok expand=grid c54a1a3c6cd3041a warnings=[]
@@ -336,12 +336,12 @@ cell-expand.all[10]	validate=VE {"pattern":"card-grid","path":"cell_overrides[10
 cell-expand.all[11]	validate=VE {"pattern":"card-grid","path":"cell_overrides[11]","code":"out_of_range","message":"card-grid: cell_overrides key 11 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.all[12]	validate=VE {"pattern":"card-grid","path":"cell_overrides[12]","code":"out_of_range","message":"card-grid: cell_overrides key 12 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.all[13]	validate=VE {"pattern":"card-grid","path":"cell_overrides[13]","code":"out_of_range","message":"card-grid: cell_overrides key 13 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.bar[0]	validate=ok expand=grid 8a44e04fab69635d warnings=[]
-cell-expand.bar[1]	validate=ok expand=grid 0850a75034adc982 warnings=[]
-cell-expand.bar[2]	validate=ok expand=grid 8b7eb32561851c27 warnings=[]
-cell-expand.bar[3]	validate=ok expand=grid 6d24b9107b2e6dea warnings=[]
-cell-expand.bar[4]	validate=ok expand=grid 5c7d40280ad6e744 warnings=[]
-cell-expand.bar[5]	validate=ok expand=grid 4b0867f04125afe5 warnings=[]
+cell-expand.bar[0]	validate=ok expand=grid 8bb5771f703b1667 warnings=[]
+cell-expand.bar[1]	validate=ok expand=grid 65448e73a02a3406 warnings=[]
+cell-expand.bar[2]	validate=ok expand=grid bab94e848b167445 warnings=[]
+cell-expand.bar[3]	validate=ok expand=grid 70c144628864e9f4 warnings=[]
+cell-expand.bar[4]	validate=ok expand=grid db9097d708eca8f6 warnings=[]
+cell-expand.bar[5]	validate=ok expand=grid 19dddeac7a7457b5 warnings=[]
 cell-expand.bar[6]	validate=VE {"pattern":"card-grid","path":"cell_overrides[6]","code":"out_of_range","message":"card-grid: cell_overrides key 6 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[6]"}}} src="" authored=false
 cell-expand.bar[7]	validate=VE {"pattern":"card-grid","path":"cell_overrides[7]","code":"out_of_range","message":"card-grid: cell_overrides key 7 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[7]"}}} src="" authored=false
 cell-expand.bar[8]	validate=VE {"pattern":"card-grid","path":"cell_overrides[8]","code":"out_of_range","message":"card-grid: cell_overrides key 8 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[8]"}}} src="" authored=false
@@ -350,9 +350,9 @@ cell-expand.bar[10]	validate=VE {"pattern":"card-grid","path":"cell_overrides[10
 cell-expand.bar[11]	validate=VE {"pattern":"card-grid","path":"cell_overrides[11]","code":"out_of_range","message":"card-grid: cell_overrides key 11 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[11]"}}} src="" authored=false
 cell-expand.bar[12]	validate=VE {"pattern":"card-grid","path":"cell_overrides[12]","code":"out_of_range","message":"card-grid: cell_overrides key 12 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[12]"}}} src="" authored=false
 cell-expand.bar[13]	validate=VE {"pattern":"card-grid","path":"cell_overrides[13]","code":"out_of_range","message":"card-grid: cell_overrides key 13 out of range [0,5]","fix":{"kind":"replace_value","params":{"max":5,"min":0,"path":"cell_overrides[13]"}}} src="" authored=false
-cell-expand.text[0]	validate=ok expand=grid 890769a4c10147a9 warnings=[]
-cell-expand.text[1]	validate=ok expand=grid aebc6b594f6e2900 warnings=[]
-cell-expand.text[2]	validate=ok expand=grid b13a3916690fd430 warnings=[]
+cell-expand.text[0]	validate=ok expand=grid 890b8511e96394f1 warnings=[]
+cell-expand.text[1]	validate=ok expand=grid f68f2adee92e99e4 warnings=[]
+cell-expand.text[2]	validate=ok expand=grid 144e814cfee065fd warnings=[]
 cell-expand.text[3]	validate=ok expand=grid 5ee29e137286ef20 warnings=[]
 cell-expand.text[4]	validate=ok expand=grid 1a84470f2ef3c049 warnings=[]
 cell-expand.text[5]	validate=ok expand=grid 0615ec3651d48ce8 warnings=[]

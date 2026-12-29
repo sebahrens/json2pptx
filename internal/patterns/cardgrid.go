@@ -12,6 +12,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/jsonschema"
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/textcapacity"
+	"github.com/sebahrens/json2pptx/internal/textfit"
 	"github.com/sebahrens/json2pptx/internal/types"
 )
 
@@ -656,12 +657,34 @@ func (c *cardGrid) tileGrid(ctx ExpandContext, vals *CardGridValues, ovr *CardGr
 		row.Cells = cardGridPlaceRow(gridCells, columns, span, centred)
 		rows = append(rows, row)
 	}
+	holdCardGridSizes(rows)
 
 	return &jsonschema.ShapeGridInput{
 		Columns:       json.RawMessage(fmt.Sprintf(`%d`, columns*span)),
 		Gap:           ctx.Gap(10),
 		Rows:          rows,
 		VerticalAlign: GridVerticalAlignDefault,
+	}
+}
+
+// holdCardGridSizes keeps every card of the grid at its size when one row has
+// its heading breaks written in, so the cards of a grid stay one type size.
+func holdCardGridSizes(rows []jsonschema.GridRowInput) {
+	held := false
+	for _, row := range rows {
+		for _, gc := range row.Cells {
+			held = held || gc != nil && gc.Shape != nil && gc.Shape.TypeScale == peerTextTypeScale
+		}
+	}
+	if !held {
+		return
+	}
+	for _, row := range rows {
+		for _, gc := range row.Cells {
+			if gc != nil && gc.Shape != nil {
+				gc.Shape.TypeScale = peerTextTypeScale
+			}
+		}
 	}
 }
 
@@ -683,7 +706,7 @@ func (c *cardGrid) growTiles(ctx ExpandContext, vals *CardGridValues, ovr *CardG
 		return nil
 	}
 	switch style {
-	case "filled", "accent-stripe", "tinted", "soft-card":
+	case "filled", "accent-stripe", "numbered-badge", "tinted", "soft-card":
 	default:
 		return nil
 	}
@@ -691,6 +714,13 @@ func (c *cardGrid) growTiles(ctx ExpandContext, vals *CardGridValues, ovr *CardG
 		if cell.Icon != nil || cell.Secondary != nil {
 			return nil
 		}
+	}
+	// Cards that all carry a body have their heading breaks written in
+	// (alignCardHeaderLines), so a heading near its column edge cannot wrap
+	// further.
+	headingsBroken := len(vals.Cells) > 1
+	for _, cell := range vals.Cells {
+		headingsBroken = headingsBroken && cell.Body != ""
 	}
 	_, areaH := sizingAreaPt(ctx)
 	scales := [][2]float64{{sparseHeadPt, sparseBodyMidPt}, {stylishMidHeadPt, stylishMidBodyPt}, {scaleLeadPt, scaleSubheadPt}}
@@ -709,7 +739,7 @@ func (c *cardGrid) growTiles(ctx ExpandContext, vals *CardGridValues, ovr *CardG
 				need += grid.Gap
 			}
 		}
-		if need <= areaH*cardGridTileGrowFillFrac && cardGridWordsFit(ctx, vals, columns, sc[0], sc[1]) && !c.openLinesTight(ctx, vals, columns, sc[0], sc[1]) {
+		if need <= areaH*cardGridTileGrowFillFrac && cardGridWordsFit(ctx, vals, columns, sc[0], sc[1]) && (headingsBroken || !c.openLinesTight(ctx, vals, columns, sc[0], sc[1])) {
 			// The composition policy may still scale a sparse grid's rows
 			// (shapegrid zoom): text centred in its tile keeps a taller tile
 			// a card with its text in the middle, not a box open below.
@@ -810,9 +840,14 @@ func cardGridContentRow(ctx ExpandContext, cells []*jsonschema.GridCellInput, co
 
 // alignCardHeaderLines pads the cards in a row so every card's heading and body
 // start on the same baselines. A card with fewer paragraphs above its heading
-// (no RECOMMENDED badge) takes blank lines at the badge's size, and a shorter
-// heading takes blank lines at its own size after it — exactly the height the
-// badge or the wrapped heading would have taken.
+// (no RECOMMENDED badge) takes a blank line at the badge's size, and a shorter
+// heading takes blank lines of its own — exactly the height the badge or the
+// wrapped heading would have taken.
+//
+// The line counts hold only if the renderer breaks the headings where they were
+// counted (go-slide-creator-56991): the breaks are written into the heading,
+// with cardHeadingWrapSlack of width to spare, and the cards keep these sizes
+// (no composition type step afterwards, which wrapped the headings again).
 //
 // The header is the paragraph before the body, so this works for the plain
 // (header, body) cards and for numbered-badge's (badge, header, body) alike.
@@ -826,9 +861,10 @@ func alignCardHeaderLines(cells []*jsonschema.GridCellInput, font string, textWP
 		obj   textBox
 		cell  *jsonschema.GridCellInput
 		index int // paragraph index of the header
-		lines int
+		lines []string
 	}
 
+	wrapW := textfit.AtomicTokenWidthPt(font, textWPt) * (1 - cardHeadingWrapSlack)
 	refs := make([]headerRef, 0, len(cells))
 	maxLines, minLead, maxLead := 0, math.MaxInt, 0
 	var badge textPara
@@ -839,8 +875,8 @@ func alignCardHeaderLines(cells []*jsonschema.GridCellInput, font string, textWP
 		}
 		idx := len(obj.Paragraphs) - 2
 		header := obj.Paragraphs[idx]
-		lines := measuredLines(header.Content, font, header.Bold, header.Size, textWPt)
-		maxLines = max(maxLines, lines)
+		lines := wrapHeading(header.Content, font, header.Size, wrapW)
+		maxLines = max(maxLines, len(lines))
 		minLead = min(minLead, idx)
 		if idx > maxLead {
 			maxLead, badge = idx, obj.Paragraphs[0]
@@ -851,15 +887,27 @@ func alignCardHeaderLines(cells []*jsonschema.GridCellInput, font string, textWP
 	// heading tight on its body: the others take the badge's line, and every
 	// heading in the row keeps the same space under it.
 	badged := maxLead > minLead
-	if maxLines <= 1 && !badged {
-		return
+	// One-line headings with room to grow align as they are: the composition
+	// policy keeps its type step for them.
+	if !badged && maxLines <= 1 {
+		roomy := true
+		for _, ref := range refs {
+			h := ref.obj.Paragraphs[ref.index]
+			roomy = roomy && len(wrapHeading(h.Content, font, h.Size, wrapW*cardHeadingGrowRoom)) <= 1
+		}
+		if roomy {
+			return
+		}
 	}
 
-	// The badge and the blank that stands for it are one size, large enough
-	// that no later type step moves one without the other.
+	// The badge and the blank that stands for it are one size.
 	badge.Size = math.Max(badge.Size, cardBadgeRowPt)
 	for _, ref := range refs {
+		ref.cell.Shape.TypeScale = peerTextTypeScale
 		header := ref.obj.Paragraphs[ref.index]
+		header.Content = strings.Join(ref.lines, "\n")
+		// A no-break space keeps each padding line at the heading's size.
+		header.Content += strings.Repeat("\n\u00a0", maxLines-len(ref.lines))
 		if badged {
 			for i := 0; i < ref.index; i++ {
 				ref.obj.Paragraphs[i].Size = badge.Size
@@ -873,13 +921,45 @@ func alignCardHeaderLines(cells []*jsonschema.GridCellInput, font string, textWP
 		}
 		paras = append(paras, ref.obj.Paragraphs[:ref.index]...)
 		paras = append(paras, header)
-		for i := ref.lines; i < maxLines; i++ {
-			paras = append(paras, textPara{Size: header.Size, Color: header.Color, Align: header.Align})
-		}
 		paras = append(paras, ref.obj.Paragraphs[ref.index+1:]...)
 		ref.obj.Paragraphs = paras
 		ref.cell.Shape.Text = ref.obj.json()
 	}
+}
+
+// cardHeadingWrapSlack is the share of its width a heading line leaves free, so
+// a renderer whose face runs wider still breaks it only where it was broken.
+const cardHeadingWrapSlack = 0.06
+
+// cardHeadingGrowRoom is the share of a line a one-line heading may take and
+// still take the composition type step without wrapping.
+const cardHeadingGrowRoom = 0.75
+
+// wrapHeading breaks a heading into the lines it takes at sizePt in widthPt,
+// at spaces and after hyphens, as a renderer does. A word wider than the line
+// stands alone.
+func wrapHeading(text, font string, sizePt, widthPt float64) []string {
+	var lines []string
+	for _, word := range strings.Fields(text) {
+		for i, part := range strings.SplitAfter(word, "-") {
+			sep := " "
+			if i > 0 {
+				sep = ""
+			}
+			if part == "" {
+				continue
+			}
+			if n := len(lines); n > 0 && measuredLines(lines[n-1]+sep+part, font, true, sizePt, widthPt) <= 1 {
+				lines[n-1] += sep + part
+				continue
+			}
+			lines = append(lines, part)
+		}
+	}
+	if len(lines) == 0 {
+		return []string{text}
+	}
+	return lines
 }
 
 // cardHeadingGapPt is the space under a card heading in a row that carries a

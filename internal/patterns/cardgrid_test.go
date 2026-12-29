@@ -1223,25 +1223,19 @@ func TestCardGrid_HeadersShareABodyBaseline(t *testing.T) {
 	}
 	grid := mustExpand(t, p, ctx, vals, &CardGridOverrides{Style: "filled"})
 
-	// What must match across the row is the number of rendered LINES before
-	// the body — a wrapping header is one paragraph over two lines, a padded
-	// short header is two paragraphs over two lines.
-	contentW, _ := contentAreaPt(ctx)
-	textW := equalColumnWidthPt(contentW, 3, 10) - 2*defaultShapeInsetLRPt
+	// What must match across the row is the number of lines before the body:
+	// the header carries its own line breaks and padding lines
+	// (go-slide-creator-56991).
 	want := -1
 	for i, cell := range grid.Rows[0].Cells {
 		var obj textBox
 		if err := json.Unmarshal(cell.Shape.Text, &obj); err != nil {
 			t.Fatalf("cell %d text: %v", i, err)
 		}
-		lines := 0
-		for _, para := range obj.Paragraphs[:len(obj.Paragraphs)-1] {
-			if strings.TrimSpace(para.Content) == "" {
-				lines++ // a blank padding line
-				continue
-			}
-			lines += measuredLines(para.Content, ctx.Theme.BodyFont, para.Bold, para.Size, textW)
+		if len(obj.Paragraphs) != 2 {
+			t.Fatalf("cell %d: %d paragraphs, want header and body", i, len(obj.Paragraphs))
 		}
+		lines := strings.Count(obj.Paragraphs[0].Content, "\n") + 1
 		if want < 0 {
 			want = lines
 		}
@@ -1258,11 +1252,8 @@ func TestCardGrid_HeadersShareABodyBaseline(t *testing.T) {
 	if err := json.Unmarshal(grid.Rows[0].Cells[2].Shape.Text, &third); err != nil {
 		t.Fatalf("third cell text: %v", err)
 	}
-	if got := third.Paragraphs[0].Content; got != "C | Exit freight" {
-		t.Errorf("third card header = %q, want the authored header unchanged", got)
-	}
-	if got := strings.TrimSpace(third.Paragraphs[1].Content); got != "" {
-		t.Errorf("third card paragraph 1 = %q, want a blank padding line", got)
+	if got := strings.TrimRight(third.Paragraphs[0].Content, "\n\u00a0"); got != "C | Exit freight" {
+		t.Errorf("third card header = %q, want the authored header plus padding lines", third.Paragraphs[0].Content)
 	}
 }
 

@@ -67,6 +67,11 @@ func (c *cardGrid) expandOpenPanels(ctx ExpandContext, vals *CardGridValues, ovr
 		accentHeading(ctx, gc, accent)
 		applyCellOverride(gc, cellOverrides, i, accent)
 		cells[i] = gc
+	}
+	// The panels of the row share their heading and body lines.
+	alignCardHeaderLines(cells, font, textW)
+	for _, gc := range cells {
+		text := gc.Shape.Text
 		// Never under the written fit: a panel whose text does not fit its
 		// height would be stored with an autofit shrink.
 		textPt := math.Max(shapeTextHeightPt(font, text, textW), writtenFitHeightPt(fonts, text, cardW, 0))

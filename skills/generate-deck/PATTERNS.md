@@ -77,7 +77,7 @@ rows, `before-after` panels and `strategy-house` pillars hug their text (≤
 content area is composed: rows grow (≤1.6×) and text steps up one or two
 sizes (12→14→18pt, headings to 24pt; skipped if a short label would wrap)
 and the block sits at the optical centre; a lone open `kpi-Nup` row also
-grows its divider band to half the area. Do not add filler, spacer rows or
+grows its row to half the area. Do not add filler, spacer rows or
 `bounds` to "fill" a sparse slide. `pattern.vertical_align` (default `auto`)
 takes `top` (under the title, at the pattern's own sizes),
 `center`, `bottom` or `stretch`; an explicit value, `bounds` and

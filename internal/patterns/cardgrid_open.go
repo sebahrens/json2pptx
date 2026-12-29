@@ -226,14 +226,22 @@ func (c *cardGrid) expandOpenAt(ctx ExpandContext, vals *CardGridValues, ovr *Ca
 	ruleFill := neutralFillJSON(cardGridOpenRuleInkPct)
 
 	var rows []jsonschema.GridRowInput
+	// The heading rows are one height across the grid, so every card has the
+	// same gap to its rule (go-slide-creator-56991).
+	var (
+		gridHeads                                    []*jsonschema.GridCellInput
+		headRows                                     []int
+		gridHeadH                                    float64
+		anyIcon                                      bool
+		headMin, headMax, headTightMin, headTightMax float64
+	)
 	idx := 0
 	for r := 0; r < gridRows; r++ {
 		inRow := min(columns, len(vals.Cells)-idx)
 		heads := make([]*jsonschema.GridCellInput, inRow)
 		rules := make([]*jsonschema.GridCellInput, inRow)
 		bodies := make([]*jsonschema.GridCellInput, inRow)
-		headH, bodyH, anyIcon := 0.0, 0.0, false
-		var headMin, headMax, headTightMin, headTightMax float64
+		bodyH := 0.0
 		for col := 0; col < inRow; col++ {
 			cell := vals.Cells[idx]
 			accent := ctx.ResolveCellAccent(baseAccent, idx, ovr.CellAccentMode)
@@ -263,7 +271,7 @@ func (c *cardGrid) expandOpenAt(ctx ExpandContext, vals *CardGridValues, ovr *Ca
 			}
 			// Never under the written fit: the theme-font model alone can
 			// hand the writer a row it stores with an autofit shrink.
-			headH = math.Max(headH, math.Max(shapeTextHeightPt(font, head.Shape.Text, textW)+cardGridOpenHeadTopPt+cardGridOpenHeadBottomPt,
+			gridHeadH = math.Max(gridHeadH, math.Max(shapeTextHeightPt(font, head.Shape.Text, textW)+cardGridOpenHeadTopPt+cardGridOpenHeadBottomPt,
 				writtenFitHeightPt(fonts, head.Shape.Text, cardW, 0)))
 			bodyH = math.Max(bodyH, math.Max(shapeTextHeightPt(font, body.Shape.Text, textW)+cardGridOpenBodyTopPt+cardGridOpenBodyBottomPt,
 				writtenFitHeightPt(fonts, body.Shape.Text, cardW, 0)))
@@ -272,7 +280,7 @@ func (c *cardGrid) expandOpenAt(ctx ExpandContext, vals *CardGridValues, ovr *Ca
 			// renderer whose face runs wider cannot break the alignment.
 			wide := shapeTextHeightPt(font, head.Shape.Text, textW)
 			tight := shapeTextHeightPt(font, head.Shape.Text, textW*(1-cardGridOpenWrapSlack))
-			if col == 0 {
+			if idx == 0 {
 				headMin, headMax, headTightMin, headTightMax = wide, wide, tight, tight
 			} else {
 				headMin, headMax = math.Min(headMin, wide), math.Max(headMax, wide)
@@ -280,15 +288,7 @@ func (c *cardGrid) expandOpenAt(ctx ExpandContext, vals *CardGridValues, ovr *Ca
 			}
 			idx++
 		}
-		if headMin == headMax && headTightMin == headTightMax && headMax == headTightMax {
-			for _, head := range heads {
-				head.Shape.Text = withVerticalAlign(head.Shape.Text, "b")
-			}
-		}
-		headPt := math.Ceil(headH)
-		if anyIcon {
-			headPt += cardGridOpenIconPt
-		}
+		gridHeads = append(gridHeads, heads...)
 		bodyPt := math.Ceil(bodyH) + airPt
 		if r > 0 {
 			band := ctx.Gap(cardGridOpenBandGapPt) + airPt
@@ -297,11 +297,24 @@ func (c *cardGrid) expandOpenAt(ctx ExpandContext, vals *CardGridValues, ovr *Ca
 				MinHeight: band, MaxHeight: band,
 			})
 		}
+		headRows = append(headRows, len(rows))
 		rows = append(rows,
-			jsonschema.GridRowInput{Cells: cardGridPlaceRow(heads, columns, span, centred), MinHeight: headPt, MaxHeight: headPt},
+			jsonschema.GridRowInput{Cells: cardGridPlaceRow(heads, columns, span, centred)},
 			jsonschema.GridRowInput{Cells: cardGridPlaceRow(rules, columns, span, centred), MinHeight: cardGridOpenRulePt, MaxHeight: cardGridOpenRulePt},
 			jsonschema.GridRowInput{Cells: cardGridPlaceRow(bodies, columns, span, centred), MaxHeight: bodyPt},
 		)
+	}
+	if headMin == headMax && headTightMin == headTightMax && headMax == headTightMax {
+		for _, head := range gridHeads {
+			head.Shape.Text = withVerticalAlign(head.Shape.Text, "b")
+		}
+	}
+	headPt := math.Ceil(gridHeadH)
+	if anyIcon {
+		headPt += cardGridOpenIconPt
+	}
+	for _, r := range headRows {
+		rows[r].MinHeight, rows[r].MaxHeight = headPt, headPt
 	}
 	need := float64(len(rows)-1) * cardGridOpenRowGapPt
 	for _, row := range rows {

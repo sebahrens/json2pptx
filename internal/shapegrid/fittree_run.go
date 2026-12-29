@@ -101,6 +101,7 @@ func FitTree(root *FitNode, p FitParams) (FitResult, error) {
 	_ = run.place
 	run.centerBox(best)
 	centerOpenRows(best.tree)
+	trimTreeDividers(best.tree)
 	if err := applyFit(root, best.tree); err != nil {
 		return out, err
 	}
@@ -788,64 +789,106 @@ func insetBounds(cell pptx.RectEmu, inset int64) pptx.RectEmu {
 // column rather than at the top of an empty one. One inset serves the whole
 // row so its values keep one baseline. Painted panels are left as they are:
 // they hug their text instead (hugPanelRows).
-func centerOpenRows(n *FitNode) {
-	rows := map[int][]int{}
-	for i, c := range n.Res.Cells {
-		if _, nested := n.Children[i]; nested || c.Layer {
-			continue
+// Rows at one height across sibling grids are one visual row (two text panels
+// side by side), so they take one inset and their text starts on one line
+// (go-slide-creator-56991).
+func centerOpenRows(root *FitNode) {
+	groups := map[visualRowKey][]visualRow{}
+	var keys []visualRowKey // in tree order, for a deterministic pass
+	var walk func(n *FitNode)
+	walk = func(n *FitNode) {
+		rows := map[int][]int{}
+		for i, c := range n.Res.Cells {
+			if _, nested := n.Children[i]; nested || c.Layer {
+				continue
+			}
+			rows[c.RowIdx] = append(rows[c.RowIdx], i)
 		}
-		rows[c.RowIdx] = append(rows[c.RowIdx], i)
+		idx := make([]int, 0, len(rows))
+		for r := range rows {
+			idx = append(idx, r)
+		}
+		sort.Ints(idx)
+		for _, r := range idx {
+			b := n.Res.Cells[rows[r][0]].Bounds
+			key := visualRowKey{b.Y, b.CY}
+			if _, seen := groups[key]; !seen {
+				keys = append(keys, key)
+			}
+			groups[key] = append(groups[key], visualRow{n.Res, rows[r]})
+		}
+		for _, i := range sortedChildKeys(n.Children) {
+			walk(n.Children[i])
+		}
 	}
-	idx := make([]int, 0, len(rows))
-	for r := range rows {
-		idx = append(idx, r)
+	walk(root)
+	for _, key := range keys {
+		centerOpenRow(groups[key])
 	}
-	sort.Ints(idx)
-	for _, r := range idx {
-		centerOpenRow(n.Res, rows[r])
-	}
-	for _, i := range sortedChildKeys(n.Children) {
-		centerOpenRows(n.Children[i])
-	}
+}
+
+// visualRowKey is the vertical extent a row of cells stands at.
+type visualRowKey struct{ y, cy int64 }
+
+// visualRow is one grid's cells of a row.
+type visualRow struct {
+	res   *ResolveResult
+	cells []int
 }
 
 // openRowMinInsetPt is the least centring inset worth writing.
 const openRowMinInsetPt = 3.0
 
-func centerOpenRow(res *ResolveResult, cells []int) {
+func centerOpenRow(group []visualRow) {
+	extra := math.Inf(1)
+	var open []visualRow
+	for _, row := range group {
+		if slack, ok := openRowSlackPt(row); ok {
+			extra, open = math.Min(extra, slack), append(open, row)
+		}
+	}
+	top := math.Floor(extra / 2)
+	if len(open) == 0 || top < openRowMinInsetPt {
+		return
+	}
+	for _, row := range open {
+		for _, i := range row.cells {
+			c := &row.res.Cells[i]
+			if !hasNonEmptyText(c.ShapeSpec.Text) {
+				continue
+			}
+			if shape := withTopInset(c.ShapeSpec, top); shape != nil {
+				c.ShapeSpec = shape
+			} else {
+				c.TextInsets[1] += int64(top * types.EMUPerPoint)
+			}
+		}
+	}
+}
+
+// openRowSlackPt is the height the fullest cell of a row of open text leaves
+// free, and whether the row is one: every cell a shape, its text unpainted and
+// top-anchored.
+func openRowSlackPt(row visualRow) (float64, bool) {
 	extra, found := math.Inf(1), false
-	for _, i := range cells {
-		c := res.Cells[i]
+	for _, i := range row.cells {
+		c := row.res.Cells[i]
 		if c.Kind != CellKindShape || c.ShapeSpec == nil {
-			return
+			return 0, false
 		}
 		if !hasNonEmptyText(c.ShapeSpec.Text) {
 			continue // a divider or rule of the row
 		}
 		tb, err := ResolveTextInput(c.ShapeSpec.Text)
 		if err != nil || tb == nil || tb.Anchor != "t" || isPaintedFill(c.ShapeSpec.Fill) {
-			return
+			return 0, false
 		}
 		need, inner, ok := cellTextHeightPt(c)
 		if !ok {
-			return
+			return 0, false
 		}
 		pad := float64(c.Bounds.CY)/types.EMUPerPoint - inner
 		extra, found = math.Min(extra, inner-(need-pad)), true
 	}
-	top := math.Floor(extra / 2)
-	if !found || top < openRowMinInsetPt {
-		return
-	}
-	for _, i := range cells {
-		c := &res.Cells[i]
-		if !hasNonEmptyText(c.ShapeSpec.Text) {
-			continue
-		}
-		if shape := withTopInset(c.ShapeSpec, top); shape != nil {
-			c.ShapeSpec = shape
-		} else {
-			c.TextInsets[1] += int64(top * types.EMUPerPoint)
-		}
-	}
+	return extra, found
 }

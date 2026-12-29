@@ -37,7 +37,7 @@ func loneRowGrid(rowPt float64) *Grid {
 // A lone content-sized row marked ComposeGrow is grown into the free height:
 // to 96% of the area, at most 5x the height its content needs. The shapes
 // take the whole grown row and their text keeps the place it had (a larger
-// inset_top), so no text is stretched, the dividers span the band and the
+// inset_top), so no text is stretched, the dividers hug the text and the
 // tiles are as tall as the band (go-slide-creator-i7yju, go-slide-creator-v0q2z).
 func TestComposeGrowsALoneRow(t *testing.T) {
 	const eps = 12700 // 1pt
@@ -77,8 +77,10 @@ func TestComposeGrowsALoneRow(t *testing.T) {
 				t.Fatalf("dividers = %d, want 2", len(res.AccentBars))
 			}
 			for _, bar := range res.AccentBars {
-				if bar.Bounds.CY < bottom-top-eps {
-					t.Errorf("divider is %.0fpt tall, want the grown row's %.0fpt", float64(bar.Bounds.CY)/12700, float64(bottom-top)/12700)
+				// The dividers part the text, not the grown row
+				// (go-slide-creator-223p7).
+				if bar.Bounds.CY >= (bottom-top)/2 || bar.Bounds.Y < top || bar.Bounds.Y+bar.Bounds.CY > bottom {
+					t.Errorf("divider is %.0fpt tall in a %.0fpt row, want the text's height inside it", float64(bar.Bounds.CY)/12700, float64(bottom-top)/12700)
 				}
 			}
 			// The band is composed at the optical centre: more air below
