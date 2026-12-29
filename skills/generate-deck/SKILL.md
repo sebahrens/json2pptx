@@ -27,7 +27,7 @@ message → visual table. `score_deck` flags storyline faults
 `CLOSING_WITHOUT_NEXT_STEPS`, `DATA_WITHOUT_SOURCE`, `SLIDE_TEXT_DENSE`: [FINDINGS.md](FINDINGS.md)). A deck with topic titles is not finished. Back matter: `appendix: true`. Keep `accent_weight: "strong"` patterns
 (`list_patterns` full) to two in a row.
 
-**Takeaways are optional:** add `takeaway` for a "so what" the title lacks. An exhibit slide (table ≤4 columns, bridge ≤5, comparison, option_matrix, pillars, matrix, heat map, architecture) draws it beside the exhibit as a lead plus ≤3 support points; `takeaway_placement: band` keeps it under the content. KPI slides keep the band unless `beside`; a table or KPI takeaway over 280 characters becomes a regions slide (info `SEMANTIC_SPLIT_AVAILABLE`; `band` opts out).
+**Takeaways are optional:** add `takeaway` for a "so what" the title lacks. An exhibit slide (table ≤4 columns, bridge ≤5, comparison, option_matrix, pillars, matrix, heat map, architecture) draws it beside as a lead plus ≤3 points (under it if beside would fragment the text); `takeaway_placement: band` forces under. KPI slides keep the band unless `beside`; a table or KPI takeaway over 280 characters becomes a regions slide (info `SEMANTIC_SPLIT_AVAILABLE`; `band` opts out).
 
 **Lead and accent:** `subtitle` on a content kind is a lead line (≤140) in the layout's subtitle box, else under the title. `==phrase==` in a title, bullet or body sets it in the template accent; `**bold**` stays.
 

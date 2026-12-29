@@ -68,6 +68,7 @@ func bindSemanticAnalyzedLayouts(input *PresentationInput, cr *semantic.CompileR
 	// A bound slide replaces the drawn one applyDefaults already filled.
 	applyDeckSourceDefault(input)
 	fitRailHeadlines(input, cr, analysis, moved)
+	fitDefaultBesideTakeaways(input, cr, analysis)
 	semantic.DropAcceptedLayoutAdvisories(cr, input, analysis)
 	semantic.NoteRoleLayouts(cr, input, analysis)
 	semantic.NoteLayoutHosts(cr, input, analysis)
