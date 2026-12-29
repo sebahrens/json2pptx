@@ -507,6 +507,7 @@ func convertSinglePresentationSlide( //nolint:gocognit,gocyclo // one pass per s
 			spec.IconInserts = gridResult.IconInserts
 			spec.ImageInserts = gridResult.ImageInserts
 			annotateImageInsertSources(spec.ImageInserts, imageSources)
+			spec.PhotoScrim = heroPhotoScrim(slide, spec.ImageInserts)
 			warnings = append(warnings, gridResult.Warnings...)
 			slideFitFindings = append(slideFitFindings, gridResult.FitFindings...)
 			if err := gridTableSourceLoss(gridResult.FitFindings); err != nil {

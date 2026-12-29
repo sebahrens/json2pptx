@@ -4,7 +4,9 @@ import (
 	"encoding/json"
 	"strings"
 
+	"github.com/sebahrens/json2pptx/internal/generator"
 	"github.com/sebahrens/json2pptx/internal/patterns"
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // routeImageHeroFields keeps every whole-slide attribution and conclusion on
@@ -63,4 +65,30 @@ func routeImageHeroFields(input *PresentationInput) {
 		slide.Source = ""
 		slide.Takeaway = ""
 	}
+}
+
+// heroPhotoScrim tells the generator that an image-hero slide's picture fills
+// the page behind its native title, so the title is set on the scrim like the
+// headline. The band mirrors the pattern's own placement.
+func heroPhotoScrim(slide SlideInput, pictures []generator.ImageInsert) *generator.PhotoScrim {
+	if slide.Pattern == nil || slide.Pattern.Name != "image-hero" || len(pictures) == 0 {
+		return nil
+	}
+	var values struct {
+		Band string `json:"band"`
+	}
+	_ = json.Unmarshal(slide.Pattern.Values, &values)
+	p := pictures[0]
+	picture := types.BoundingBox{X: p.OffsetX, Y: p.OffsetY, Width: p.ExtentCX, Height: p.ExtentCY}
+	band := picture
+	switch values.Band {
+	case "left":
+		band.Width = picture.Width / 2
+	case "top":
+		band.Height = picture.Height * patterns.ImageHeroBandPct / 100
+	default:
+		band.Height = picture.Height * patterns.ImageHeroBandPct / 100
+		band.Y = picture.Y + picture.Height - band.Height
+	}
+	return &generator.PhotoScrim{Picture: picture, Band: band}
 }
