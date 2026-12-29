@@ -1,6 +1,8 @@
 package main
 
 import (
+	"maps"
+
 	"github.com/sebahrens/json2pptx/internal/patterns"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/types"
@@ -30,4 +32,15 @@ func darkPageGrid(input *ShapeGridInput, zone *shapegrid.ContentZone, slideHeigh
 	}
 	patterns.ApplyCanvasColours(ctx, input)
 	return input
+}
+
+// darkGroundColorMap is colorMap with the page slot on dk1: a grid over a dark
+// gradient under a light colour map draws its tables and diagrams in light ink.
+func darkGroundColorMap(colorMap map[string]string) map[string]string {
+	out := maps.Clone(colorMap)
+	if out == nil {
+		out = map[string]string{}
+	}
+	out["bg1"] = "dk1"
+	return out
 }

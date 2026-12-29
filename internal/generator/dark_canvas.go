@@ -35,7 +35,11 @@ func (ctx *singlePassContext) darkCanvasForLayout(layoutID string) *patterns.Dar
 		colors := ctx.themeForLayout(layoutID).colors
 		master := ctx.masterXMLForLayout(layoutID)
 		hex, _ := inheritedTemplateBackground(layoutData, master, colors, ctx.slideWidth, ctx.slideHeight)
-		if d, ok := patterns.NewDarkCanvas(colors, template.EffectiveColorMap(layoutData, master), hex, ctx.backgroundBandsForLayout(layoutID)...); ok {
+		bands := ctx.backgroundBandsForLayout(layoutID)
+		if page, ok := template.DarkBandsHex(bands); hex == "" && ok {
+			hex = page // a dark gradient under a light colour map
+		}
+		if d, ok := patterns.NewDarkCanvas(colors, template.EffectiveColorMap(layoutData, master), hex, bands...); ok {
 			dark = d
 		}
 	}
@@ -249,7 +253,7 @@ func (ctx *singlePassContext) backgroundBandsForLayout(layoutID string) []types.
 	var bands []types.BackgroundBand
 	if layoutData, err := ctx.readLayoutFile(layoutID); err == nil {
 		read := func(p string) ([]byte, error) { return utils.ReadFileFromZipIndex(ctx.templateIndex, p) }
-		bands = template.SampleBackgroundBands(layoutData, ctx.masterXMLForLayout(layoutID), ctx.masterPathForLayout(layoutID), read, ctx.themeForLayout(layoutID).colors)
+		bands = template.SampleCanvasBands(layoutData, ctx.masterXMLForLayout(layoutID), LayoutPath(layoutID), ctx.masterPathForLayout(layoutID), read, ctx.themeForLayout(layoutID).colors, ctx.slideWidth, ctx.slideHeight)
 	}
 	ctx.bgBandsCache[layoutID] = bands
 	return bands

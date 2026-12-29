@@ -99,6 +99,12 @@ func chromeBackgroundHex(layoutXML, masterXML []byte, themeColors []types.ThemeC
 // on (a band behind the footer), not the page behind it.
 func chromeTextColorOver(layoutXML, masterXML []byte, themeColors []types.ThemeColor, slideW, slideH int64, slideIndex int, inks []footerInk, slot *transformXML) chromeVerdict {
 	bgHex := chromeBackgroundHex(layoutXML, masterXML, themeColors, slideW, slideH, slot)
+	if bgHex == "" && slot != nil {
+		ground := template.NewGround(layoutXML, masterXML, "", "", nil, themeColors, slideW, slideH)
+		if tone, ok := ground.Under(slot.Offset.X, slot.Offset.Y, slot.Extent.CX, slot.Extent.CY); ok {
+			bgHex = tone.Color.Hex()
+		}
+	}
 	override := template.ParseLayoutColorMapOverride(layoutXML)
 	if len(inks) == 0 {
 		inks = []footerInk{{}}

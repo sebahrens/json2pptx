@@ -203,7 +203,11 @@ func enforceInheritedTextContrastExcept(slide *slideXML, styles *template.Inheri
 			continue
 		}
 		effectiveBG := env.bgHex
-		if ownFill := layoutPlaceholderSolidFill(styles, ph, env.theme, env.bgHex, env.override); ownFill != "" {
+		fillOf := layoutPlaceholderSolidFill
+		if env.grounded {
+			fillOf = layoutPlaceholderOwnFill
+		}
+		if ownFill := fillOf(styles, ph, env.theme, env.bgHex, env.override); ownFill != "" {
 			effectiveBG = ownFill
 		} else if layoutPlaceholderGradientFill(styles, ph) {
 			continue
@@ -258,6 +262,9 @@ func resolvedInheritedColor(st types.ResolvedLevelStyle, override map[string]str
 func inheritedLevelSwap(styles *template.InheritedTextStyles, ph *placeholderXML, level int, bg svggen.Color, env contrastEnv) (ContrastSwap, bool) {
 	st := styles.Level(ph.Type, ph.Index, level)
 	hex, source := resolvedInheritedColor(st, env.override, env.theme)
+	if hex == "" && env.grounded {
+		hex, source = resolveSchemeColorMapped("tx1", env.override, env.theme), inheritedSourceMaster
+	}
 	if hex == "" {
 		return ContrastSwap{}, false
 	}

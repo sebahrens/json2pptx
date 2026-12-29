@@ -227,7 +227,7 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 	case BackgroundUnknown:
 		layoutMeta.BackgroundRef, layoutMeta.BackgroundMods = "", types.BackgroundColorModifiers{}
 		layoutMeta.BackgroundUnknown = true
-		layoutMeta.BackgroundBands = SampleBackgroundBands(data, masterData, masterPartPath, reader.ReadFile, themeColors)
+		layoutMeta.BackgroundBands = SampleCanvasBands(data, masterData, filename, masterPartPath, reader.ReadFile, themeColors, slideW, slideH)
 	case BackgroundSolid:
 		layoutMeta.BackgroundRef, layoutMeta.BackgroundMods = canvas.Ref, canvas.Mods
 		// A picture drawn by a group of layout shapes under the title leaves
@@ -236,6 +236,14 @@ func parseLayoutFile(reader *Reader, filename string, index int, masterResolver 
 		if art.TitleOnPicture(layoutMeta.Placeholders) {
 			layoutMeta.BackgroundRef, layoutMeta.BackgroundMods = "", types.BackgroundColorModifiers{}
 			layoutMeta.BackgroundUnknown = true
+		}
+	}
+	// A gradient shape over most of a page that declares no background of its
+	// own leaves the page colour no description either (go-slide-creator-v577l).
+	if canvas := ResolveCanvas(data, masterData, slideW, slideH); canvas.Kind == BackgroundNone {
+		if bands := SampleCanvasBands(data, masterData, filename, masterPartPath, reader.ReadFile, themeColors, slideW, slideH); bands != nil {
+			layoutMeta.BackgroundRef, layoutMeta.BackgroundMods = "", types.BackgroundColorModifiers{}
+			layoutMeta.BackgroundUnknown, layoutMeta.BackgroundBands = true, bands
 		}
 	}
 	layoutMeta.BackgroundHex = ResolveBackgroundRefHexWithMods(layoutMeta.BackgroundRef, layoutMeta.BackgroundMods, themeColors)

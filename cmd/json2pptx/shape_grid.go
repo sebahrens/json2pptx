@@ -17,6 +17,7 @@ import (
 	"github.com/sebahrens/json2pptx/internal/pptx"
 	"github.com/sebahrens/json2pptx/internal/shapegrid"
 	"github.com/sebahrens/json2pptx/internal/slidepath"
+	"github.com/sebahrens/json2pptx/internal/template"
 	"github.com/sebahrens/json2pptx/internal/tokens"
 	"github.com/sebahrens/json2pptx/internal/types"
 	"github.com/sebahrens/json2pptx/internal/utils"
@@ -60,6 +61,7 @@ type GridDiagramContext struct {
 	TitleFont          string                       // Template title font for generated canvas headlines
 	ViewingMode        tokens.ViewingMode           // Deck-level readability policy for embedded SVG text
 	ThemeOverride      *types.ThemeOverride         // Deck theme_override, applied to a layout's own theme by forLayout
+	DarkGround         bool                         // The measured background under the grid is dark: diagrams take light ink
 	SlideNum           int                          // 1-based slide number for warning messages
 	// Corners is the template's box corner style, applied to the grids the
 	// engine builds (corner_style.go).
@@ -335,6 +337,9 @@ func prepareShapeGrid(input *ShapeGridInput, overrideBounds *pptx.RectEmu, zone 
 	if zone != nil {
 		input = input.WithBodyPt(zone.BodyPt)
 		input = darkPageGrid(input, zone, slideHeight, diagCtx)
+		if diagCtx != nil && slideWidth > 0 {
+			_, diagCtx.DarkGround = template.DarkBandsHex(zone.CanvasBands)
+		}
 	}
 
 	// Convert JSON DTO columns to []float64
@@ -651,7 +656,11 @@ func generateGridCell(cell shapegrid.ResolvedCell, alloc *pptx.ShapeIDAllocator,
 		if diagCtx != nil {
 			font = diagCtx.FontFamily
 		}
-		xml, findings, err := generateTableCell(font, cell, slideIdx, overlayThemeColors(diagCtx), overlayColorMap(diagCtx), resolver)
+		colorMap := overlayColorMap(diagCtx)
+		if diagCtx != nil && diagCtx.DarkGround {
+			colorMap = darkGroundColorMap(colorMap)
+		}
+		xml, findings, err := generateTableCell(font, cell, slideIdx, overlayThemeColors(diagCtx), colorMap, resolver)
 		if err != nil {
 			return out, err
 		}
@@ -929,7 +938,11 @@ func generateDiagramCellInserts(cell shapegrid.ResolvedCell, diagCtx *GridDiagra
 	// mirroring the placeholder-based diagram path in processDiagramContent.
 	var themeColors []types.ThemeColor
 	if diagCtx != nil {
-		themeColors = generator.DarkDiagramTheme(diagCtx.ThemeColors, diagCtx.ColorMap)
+		colorMap := diagCtx.ColorMap
+		if diagCtx.DarkGround {
+			colorMap = darkGroundColorMap(colorMap)
+		}
+		themeColors = generator.DarkDiagramTheme(diagCtx.ThemeColors, colorMap)
 		if len(diagramSpec.Style.Colors) == 0 && len(diagCtx.ThemeColors) > 0 {
 			diagramSpec.Style.ThemeColors = themeColors
 		}
