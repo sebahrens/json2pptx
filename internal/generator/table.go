@@ -1176,6 +1176,9 @@ func generateDataCell(cell types.TableCell, rowIdx int, colIdx int, config Table
 	authored := cell
 	authored.TextColor = authoredInk
 	config.noteAuthoredCellInk(authored, rowIdx, colIdx, tcPr)
+	if hasRatingMark(cell) {
+		tcPr = lowerCellText(tcPr, config.DefaultSize)
+	}
 	return fmt.Sprintf(`<a:tc%s>%s%s</a:tc>`,
 		attrs,
 		generateDataCellContent(cell, isTotalsRow, config, colIdx),
@@ -1252,6 +1255,24 @@ func generateCellContent(text string, isHeader bool, config TableRenderConfig, c
 	)
 }
 
+// tableRatingMark is the dot a coloured rating cell opens with.
+const tableRatingMark = "●"
+
+// hasRatingMark reports a cell whose leading dot is drawn as a mark.
+func hasRatingMark(cell types.TableCell) bool {
+	return cell.TextColor != "" && cell.Markup == "" && strings.HasPrefix(cell.Content, tableRatingMark)
+}
+
+// lowerCellText moves a centred cell's text down by margin taken from below
+// it and given above it, so the row keeps its height. A dot larger than its
+// words is centred higher than they are; this brings it back level with the
+// neighbouring cells.
+func lowerCellText(tcPr string, fontSize int) string {
+	const marginEMU = 45720 // the OOXML default top and bottom cell margin
+	shift := min(fontSize*127*22/100, marginEMU)
+	return strings.Replace(tcPr, `<a:tcPr `, fmt.Sprintf(`<a:tcPr marT="%d" marB="%d" `, marginEMU+shift, marginEMU-shift), 1)
+}
+
 // generateDataCellContent generates text body for a data cell with totals row
 // and column type awareness (bold for totals, alignment from column_types).
 func generateDataCellContent(cell types.TableCell, isTotalsRow bool, config TableRenderConfig, colIdx int) string {
@@ -1278,6 +1299,19 @@ func generateDataCellContent(cell types.TableCell, isTotalsRow bool, config Tabl
 	inheritBold := (config.templateStyle || config.Style.UseTableStyle) && bold == "0"
 	rPr := tableRunPropertiesXML(fontSize, bold, fontColorXML, inheritBold)
 	runs := cellRunsXML(rPr, cell.Content)
+	pPr := fmt.Sprintf(`<a:pPr algn="%s"/>`, algn)
+	if rest := strings.TrimPrefix(cell.Content, tableRatingMark); hasRatingMark(cell) {
+		// A coloured rating dot is a mark, not a letter: at the text's size it
+		// is far smaller than the text's capitals (go-slide-creator-73kyc).
+		// The line keeps the text's height, so the rows measure the same.
+		markSize := int(float64(fontSize)*tokens.TableMarkScale/100) * 100
+		markPr := tableRunPropertiesXML(markSize, bold, fontColorXML, inheritBold)
+		runs = `<a:r>` + markPr + `<a:t>` + tableRatingMark + `</a:t></a:r>`
+		if rest != "" {
+			runs += cellRunsXML(rPr, rest)
+		}
+		pPr = fmt.Sprintf(`<a:pPr algn="%s"><a:lnSpc><a:spcPts val="%d"/></a:lnSpc></a:pPr>`, algn, fontSize*6/5)
+	}
 	if cell.Markup != "" {
 		// Inline emphasis sets the marked span bold or italic and nothing
 		// else; the rest of the cell keeps the cell's own weight.
@@ -1300,9 +1334,9 @@ func generateDataCellContent(cell types.TableCell, isTotalsRow bool, config Tabl
 			`<a:normAutofit/>`+
 			`</a:bodyPr>`+
 			`<a:lstStyle/>`+
-			`<a:p><a:pPr algn="%s"/>%s</a:p></a:txBody>`,
+			`<a:p>%s%s</a:p></a:txBody>`,
 		cellMargin, cellMargin, cellMargin/2, cellMargin/2,
-		algn, runs,
+		pPr, runs,
 	)
 }
 

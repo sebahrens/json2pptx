@@ -25,12 +25,27 @@ func expandMatrix(t *testing.T, name, raw string) (rows int, legend, typeScale s
 	}
 	g := mustExpand(t, p, ExpandContext{Theme: types.ThemeInfo{BodyFont: "Arial"}}, values, nil)
 	if len(g.Rows) > 1 {
-		shape := g.Rows[1].Cells[0].Shape
-		var box textBox
-		if err := json.Unmarshal(shape.Text, &box); err != nil {
-			t.Fatal(err)
+		cell := g.Rows[1].Cells[0]
+		var shapes []*jsonschema.ShapeSpecInput
+		if cell.Shape != nil {
+			shapes = append(shapes, cell.Shape)
 		}
-		legend, typeScale = box.Paragraphs[0].Content, shape.TypeScale
+		// The status board's key is layered: a coloured dot, then its words.
+		for _, layer := range cell.Layers {
+			shapes = append(shapes, layer.Shape)
+		}
+		var words []string
+		for _, shape := range shapes {
+			if len(shape.Text) == 0 {
+				continue
+			}
+			var box textBox
+			if err := json.Unmarshal(shape.Text, &box); err != nil {
+				t.Fatal(err)
+			}
+			words, typeScale = append(words, box.Paragraphs[0].Content), shape.TypeScale
+		}
+		legend = strings.Join(words, "   ")
 	}
 	return len(g.Rows), legend, typeScale, g
 }

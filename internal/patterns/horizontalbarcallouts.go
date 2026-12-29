@@ -537,7 +537,12 @@ func buildHorizontalBarRowCell(ctx ExpandContext, bar HorizontalBarCalloutsBar, 
 		Geometry: "rect",
 		Fill:     tone.fillJSON(),
 	}
+	// On a grey bar the label takes the strongest ink: the first ink that only
+	// just passes reads as grey on grey (go-slide-creator-73kyc).
 	inBarInk := readableTextOn(ctx, tone, "lt1")
+	if tone == barNeutralToneFor(ctx) {
+		inBarInk = strongestReadableInk(ctx, tone, "lt1")
+	}
 	if labelInBar {
 		fillShape.Text = labelText(valueLabel, valueSize, bold, inBarInk, "r")
 	}
