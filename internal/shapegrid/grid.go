@@ -27,6 +27,7 @@ func Resolve(grid *Grid, alloc *pptx.ShapeIDAllocator) (*ResolveResult, error) {
 		if res, ok := resolveCanvas(grid, alloc); ok {
 			writeSharedShrink(res.Cells)
 			shareCapsTracking(res.Cells)
+			trimOpenDividers(res)
 			return res, nil
 		}
 	}
@@ -34,6 +35,7 @@ func Resolve(grid *Grid, alloc *pptx.ShapeIDAllocator) (*ResolveResult, error) {
 	if err == nil && res != nil {
 		writeSharedShrink(res.Cells)
 		shareCapsTracking(res.Cells)
+		trimOpenDividers(res)
 	}
 	return res, err
 }

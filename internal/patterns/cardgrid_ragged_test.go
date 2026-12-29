@@ -1,6 +1,7 @@
 package patterns
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"testing"
@@ -225,8 +226,9 @@ func TestCardGridRaggedLastRow(t *testing.T) {
 }
 
 // A short row of open cards shares the baseline without filler lines: the
-// headings are their own top-anchored row, sized to the row's tallest
-// heading, so the one-line heading stands on the same rule as the wrapped one.
+// headings are their own top-anchored row, one height in every row of the grid
+// (go-slide-creator-56991), so the one-line heading stands on the same rule as
+// the wrapped one.
 func TestCardGridRaggedOpenRowSharesHeadingBaseline(t *testing.T) {
 	cells := raggedCards(5)
 	cells[3].Header = "A header long enough to wrap onto a second line in a third-width card"
@@ -238,8 +240,8 @@ func TestCardGridRaggedOpenRowSharesHeadingBaseline(t *testing.T) {
 		t.Fatalf("rows = %d, want 7", len(grid.Rows))
 	}
 	first, last := grid.Rows[0], grid.Rows[4]
-	if last.MinHeight != last.MaxHeight || last.MinHeight <= first.MinHeight {
-		t.Errorf("the heading row holding a wrapped heading is %v..%vpt, want fixed and taller than the one-line row's %vpt",
+	if last.MinHeight != last.MaxHeight || last.MinHeight != first.MinHeight {
+		t.Errorf("the heading row holding a wrapped heading is %v..%vpt, want fixed at the other row's %vpt",
 			last.MinHeight, last.MaxHeight, first.MinHeight)
 	}
 	headings := 0
@@ -262,7 +264,8 @@ func TestCardGridRaggedOpenRowSharesHeadingBaseline(t *testing.T) {
 }
 
 // A short row of filled tiles still shares one body baseline: its headers are
-// padded to the row's tallest header at the full row's card width.
+// padded to the row's tallest header at the full row's card width, with the
+// breaks and blank lines written into the heading.
 func TestCardGridRaggedRowSharesBodyBaseline(t *testing.T) {
 	cells := raggedCards(5)
 	cells[3].Header = "A header long enough to wrap onto a second line in a third-width card"
@@ -276,10 +279,14 @@ func TestCardGridRaggedRowSharesBodyBaseline(t *testing.T) {
 		if c.Shape == nil {
 			continue
 		}
-		paras = append(paras, strings.Count(string(c.Shape.Text), `"size"`))
+		var box textBox
+		if err := json.Unmarshal(c.Shape.Text, &box); err != nil {
+			t.Fatal(err)
+		}
+		paras = append(paras, strings.Count(box.Paragraphs[0].Content, "\n"))
 	}
-	if len(paras) != 2 || paras[1] <= paras[0] {
-		t.Errorf("the one-line header beside a wrapped one must gain filler lines, got paragraph counts %v", paras)
+	if len(paras) != 2 || paras[0] < 1 || paras[1] != paras[0] {
+		t.Errorf("the one-line header beside a wrapped one must gain filler lines, got line breaks %v", paras)
 	}
 }
 
