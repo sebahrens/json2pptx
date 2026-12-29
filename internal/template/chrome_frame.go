@@ -131,7 +131,7 @@ func titleArtMarks(layout *types.LayoutMetadata, w, h int64) (marks [TitleArtSlo
 		return marks
 	}
 	n := 0
-	for _, d := range layout.DecorRegions {
+	for _, d := range WithoutTiledBands(layout.DecorRegions, w, h) {
 		if d.Width <= 0 || d.Height <= 0 || d.Width*d.Height*100 >= w*h*TitleArtMaxPct {
 			continue
 		}
@@ -493,6 +493,7 @@ func ResolveChromeFrameLines(layout, reference *types.LayoutMetadata, slideWidth
 	if decorLayout == nil {
 		decorLayout = reference
 	}
+	top, y = ClearTiledBands(decorLayout, top, y, w, h)
 	bareLeft, bareRight := left, right
 	left, right = excludeSideDecor(decorLayout, left, right, top, y, w, h)
 	left, right, top = excludeCornerArtFor(layout, reference, decorLayout, left, right, top, y, w, h)
@@ -675,9 +676,11 @@ func excludeCornerArt(layout *types.LayoutMetadata, left, right, top, bottom, sl
 	}
 	gap := min(slideWidth, slideHeight) * 26 / 1000
 	minWidth := slideWidth * minSideFrameWidthPct / 100
-	for _, d := range layout.DecorRegions {
-		// A speck, a rule, a broad panel or a tall side art are other rules'.
-		if d.Width*50 < slideWidth || d.Height*50 < slideHeight || d.Width*1000*d.Height < slideWidth*slideHeight ||
+	_, tiled := tiledBands(layout.DecorRegions, slideWidth, slideHeight)
+	for i, d := range layout.DecorRegions {
+		// A speck, a rule, a broad panel or a tall side art are other rules';
+		// a shape of a tiled band is ClearTiledBands'.
+		if tiled[i] || d.Width*50 < slideWidth || d.Height*50 < slideHeight || d.Width*1000*d.Height < slideWidth*slideHeight ||
 			d.Width*100 > slideWidth*25 || d.Height*10 > slideHeight*3 {
 			continue
 		}

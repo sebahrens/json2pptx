@@ -33,7 +33,7 @@ func (ctx *singlePassContext) layoutInk(layoutID string) []types.DecorRegion {
 // set on a panel), begins on it, or has too little room left is untouched.
 func (ctx *singlePassContext) rectClearOfInk(r pptx.RectEmu, layoutID string) pptx.RectEmu {
 	minW := ctx.slideWidth / 5
-	for _, ink := range ctx.layoutInk(layoutID) {
+	for _, ink := range template.WithoutTiledBands(ctx.layoutInk(layoutID), ctx.slideWidth, ctx.slideHeight) {
 		ox := min(r.X+r.CX, ink.X+ink.Width) - max(r.X, ink.X)
 		oy := min(r.Y+r.CY, ink.Y+ink.Height) - max(r.Y, ink.Y)
 		if ox <= chromeCrossTolerance || oy <= chromeCrossTolerance {
