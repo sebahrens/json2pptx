@@ -125,7 +125,7 @@ const (
 	// composeBandedAirFill is the share of the area a grid of ruled items in
 	// two or more bands (bandedRuledGrid) grows to for air alone: off the
 	// floating and underused findings, and no further.
-	composeBandedAirFill = 0.62
+	composeBandedAirFill = 0.68
 	// composeZoomLabelWords: under a zoom step a one-line paragraph of up to
 	// this many words stays on its line (the one-step policy holds
 	// ComposeLabelMaxWords): a sublabel or caption stepped past its box wraps
