@@ -2,8 +2,11 @@ package patterns
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 	"testing"
+
+	"github.com/sebahrens/json2pptx/internal/types"
 )
 
 // Option cards share heading and body baselines: the card without a
@@ -97,5 +100,53 @@ func TestCardGridOpenHeadingRowsShareOneHeight(t *testing.T) {
 	// Rows: heading, rule, body, band, heading, rule, body.
 	if len(grid.Rows) != 7 || grid.Rows[0].MaxHeight != grid.Rows[4].MaxHeight {
 		t.Errorf("heading rows are %v and %v high (%d rows)", grid.Rows[0].MaxHeight, grid.Rows[4].MaxHeight, len(grid.Rows))
+	}
+}
+
+// The bodies of an option row share a top edge on every shipped template: each
+// card sets the same lines, at the same sizes, above its body, and no written
+// line wraps again in the template's body face (go-slide-creator-llg26).
+func TestCardGridBodiesShareATopOnShippedTemplates(t *testing.T) {
+	values := &CardGridValues{Cells: []CardGridCell{
+		{Header: "Build in-house", Body: "Peak funding EUR 24M and 14 months to first install."},
+		{Header: "Partner with a battery manufacturer", Body: "Peak funding EUR 17M and 6 months to first install.", Recommended: true},
+		{Header: "Acquire an installer", Body: "EUR 46M and 3 months to first install."},
+	}}
+	// The shipped templates' body (minor) faces.
+	faces := map[string]string{"atlas-multimaster": "Arial", "harbor-artwork": "Poppins", "midnight-blue": "Calibri", "studio-rail": "Poppins", "warm-coral": "Calibri"}
+	for name, face := range faces {
+		t.Run(name, func(t *testing.T) {
+			ctx := ExpandContext{Theme: types.ThemeInfo{BodyFont: face}, LayoutBounds: LayoutBounds{Width: 10515600, Height: 4432300}}
+			grid, err := (&cardGrid{}).Expand(ctx, values, &CardGridOverrides{Style: "soft-card"}, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			contentW, _ := contentAreaPt(ctx)
+			width := equalColumnWidthPt(contentW, 3, ctx.Gap(contentSizedRowGapPt)) - 2*defaultShapeInsetLRPt
+			var want []float64
+			for i, cell := range grid.Rows[0].Cells {
+				var box textBox
+				if err := json.Unmarshal(cell.Shape.Text, &box); err != nil {
+					t.Fatal(err)
+				}
+				var above []float64 // size of every line above the body
+				for _, p := range box.Paragraphs[:len(box.Paragraphs)-1] {
+					for _, line := range strings.Split(p.Content, "\n") {
+						if measuredLines(line, face, p.Bold, p.Size, width) > 1 {
+							t.Errorf("card %d: %q wraps again", i, line)
+						}
+						above = append(above, p.Size)
+					}
+				}
+				if i == 0 {
+					want = above
+				} else if !slices.Equal(above, want) {
+					t.Errorf("card %d sets lines of %v above its body, card 0 %v", i, above, want)
+				}
+				if a := box.VerticalAlign; a != "t" {
+					t.Errorf("card %d is anchored %q, want top", i, a)
+				}
+			}
+		})
 	}
 }
