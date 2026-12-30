@@ -29,6 +29,9 @@ const (
 // tallest caption of the row.
 type kpiCardsLayout struct {
 	heightPt float64
+	// needPt is the height the tallest cell's text, its chip under the row's
+	// tallest caption, needs inside the uniform margins.
+	needPt float64
 	// topPt is each cell's offset of its value from the card's top.
 	topPt []float64
 	gapPt []float64
@@ -49,15 +52,18 @@ func kpiTwoRows(ctx ExpandContext, cells []KPICell, ovr *KPIOverrides, one kpiRo
 	if ovr.Style != kpiStyleCards || len(cells) != kpiTwoRowCount {
 		return one, false
 	}
-	// The sizes set for one row are its own: two rows walk the type ladder.
-	two := layoutKPIRows(ctx, cells, nil, gapPt, kpiTwoRowCount/2)
-	if !two.fits || two.valueSize < one.valueSize*kpiTwoRowGrowth {
-		return one, false
+	// The sizes set for one row are its own: two rows walk the type ladder,
+	// down to the step whose cards hold their text with its chips.
+	for _, st := range kpiNupSteps {
+		two := measureKPIRow(ctx, cells, gapPt, st[0], st[1], false, kpiTwoRowCount/2)
+		if two.valueSize < one.valueSize*kpiTwoRowGrowth {
+			break
+		}
+		if cards, ok := kpiCardsFor(ctx, cells, two); ok && two.fits && cards.needPt <= cards.heightPt {
+			return two, true
+		}
 	}
-	if _, ok := kpiCardsFor(ctx, cells, two); !ok {
-		return one, false
-	}
-	return two, true
+	return one, false
 }
 
 // kpiCardsFor lays a card row out over the measured row lay. ok is false when
@@ -88,6 +94,7 @@ func kpiCardsFor(ctx ExpandContext, cells []KPICell, lay kpiRowLayout) (out kpiC
 	}
 	tops := make([]float64, len(cells))
 	gaps := make([]float64, len(cells))
+	tallest := maxContent
 	if annotated {
 		heads, maxHead := kpiCardsHeads(ctx, cells, lay)
 		// The values share one top. A card with a chip is value, caption and
@@ -105,6 +112,7 @@ func kpiCardsFor(ctx ExpandContext, cells []KPICell, lay kpiRowLayout) (out kpiC
 			}
 			lo, hi = math.Min(lo, own), math.Max(hi, own)
 		}
+		tallest = math.Max(tallest, hi)
 		top := math.Max(insetPt, math.Min((h-(lo+hi)/2)/2, h-insetPt-hi))
 		for i := range tops {
 			tops[i] = top
@@ -116,7 +124,7 @@ func kpiCardsFor(ctx ExpandContext, cells []KPICell, lay kpiRowLayout) (out kpiC
 			tops[i] = top
 		}
 	}
-	return kpiCardsLayout{heightPt: math.Round(h), topPt: tops, gapPt: gaps}, true
+	return kpiCardsLayout{heightPt: math.Round(h), needPt: tallest + 2*insetPt + kpiRowSlackPt, topPt: tops, gapPt: gaps}, true
 }
 
 // kpiCardsHeads is, per cell, the height of its value and caption block with
