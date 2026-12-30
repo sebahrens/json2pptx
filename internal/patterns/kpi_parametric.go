@@ -167,7 +167,8 @@ func (k *kpiNup) layout(ctx ExpandContext, cells []KPICell, ovr *KPIOverrides) (
 	if open {
 		gap = ctx.Gap(kpiOpenGapPt)
 	}
-	return layoutKPIRow(ctx, cells, ovr, gap), open
+	lay, _ := kpiTwoRows(ctx, cells, ovr, layoutKPIRow(ctx, cells, ovr, gap), gap)
+	return lay, open
 }
 
 // PostExpandWarnings applies the same hard-ceiling/soft-fit distinction as
@@ -304,16 +305,15 @@ func (k *kpiNup) Expand(ctx ExpandContext, values, overrides any, cellOverrides 
 	if open {
 		gap = ctx.Gap(kpiOpenGapPt)
 	}
-	colsJSON := json.RawMessage(strconv.Itoa(n))
+	rows := make([]jsonschema.GridRowInput, 0, 2)
+	for i := 0; i < n; i += lay.perRow {
+		rows = append(rows, jsonschema.GridRowInput{Cells: gridCells[i:min(i+lay.perRow, n)], MaxHeight: math.Round(lay.rowPt)})
+	}
+	colsJSON := json.RawMessage(strconv.Itoa(lay.perRow))
 	grid := &jsonschema.ShapeGridInput{
-		Columns: colsJSON,
-		Gap:     gap,
-		Rows: []jsonschema.GridRowInput{
-			{
-				Cells:     gridCells,
-				MaxHeight: math.Round(lay.rowPt),
-			},
-		},
+		Columns:       colsJSON,
+		Gap:           gap,
+		Rows:          rows,
 		VerticalAlign: GridVerticalAlignDefault,
 	}
 

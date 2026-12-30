@@ -19,11 +19,11 @@ const (
 	// (KPIValueLineBudget measures a named template).
 	KPIValueFiveMax = 9
 	KPIValueSixMax  = 7
-	// KPICardsValueFiveMax / KPICardsValueSixMax are the same counts for a row
+	// KPICardsValueFiveMax is the five-KPI count for a row
 	// drawn as cards, what the kpi_snapshot kind compiles to: the cards sit a
-	// card gap apart, so each is narrower (KPICardsValueLineBudget).
+	// card gap apart, so each is narrower (KPICardsValueLineBudget); six cards
+	// stand three to a row.
 	KPICardsValueFiveMax = 8
-	KPICardsValueSixMax  = 6
 	KPILabelMax          = kpiNupLabelMaxChars
 	KPIDeltaMax          = kpiSubMaxChars
 	KPIComparatorMax     = kpiComparatorMaxChars

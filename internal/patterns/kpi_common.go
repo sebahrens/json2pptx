@@ -599,7 +599,18 @@ func KPIValueLineBudget(ctx ExpandContext, n int) int {
 // the open strip's hairline gap, so each is narrower and holds fewer digits at
 // five and six KPIs.
 func KPICardsValueLineBudget(ctx ExpandContext, n int) int {
-	return kpiValueLineBudgetAt(ctx, n, ctx.Gap(kpiCardGapPt))
+	gap := ctx.Gap(kpiCardGapPt)
+	if n == kpiTwoRowCount {
+		// Values too long for six columns are drawn three to a row.
+		probe := make([]KPICell, n)
+		for i := range probe {
+			probe[i] = KPICell{Big: strings.Repeat("8", kpiNupBigMaxChars), Small: "Net revenue retention"}
+		}
+		if _, ok := kpiTwoRows(ctx, probe, &KPIOverrides{Style: kpiStyleCards}, layoutKPIRow(ctx, probe, nil, gap), gap); ok {
+			n = kpiTwoRowCount / 2
+		}
+	}
+	return kpiValueLineBudgetAt(ctx, n, gap)
 }
 
 func kpiValueLineBudgetAt(ctx ExpandContext, n int, gapPt float64) int {
@@ -651,6 +662,7 @@ func kpiCardGeometryWithGap(ctx ExpandContext, n int, gapPt float64) kpiCardGeom
 
 // kpiRowLayout is a KPI row measured at one type step.
 type kpiRowLayout struct {
+	perRow             int             // cards to a row
 	geo                kpiCardGeometry // card width and the row's final height
 	iconPos            string          // default icon position
 	bigSize, smallSize float64
@@ -679,6 +691,12 @@ type kpiRowLayout struct {
 // given. A row that still does not fit gives up its vertical text margin
 // before anything else; fits is false when it is taller than the area even so.
 func layoutKPIRow(ctx ExpandContext, cells []KPICell, ovr *KPIOverrides, gapPt float64) kpiRowLayout {
+	return layoutKPIRows(ctx, cells, ovr, gapPt, len(cells))
+}
+
+// layoutKPIRows is layoutKPIRow with perRow cards to a row: every row takes
+// its share of the area's height, and all of them one type size.
+func layoutKPIRows(ctx ExpandContext, cells []KPICell, ovr *KPIOverrides, gapPt float64, perRow int) kpiRowLayout {
 	steps := kpiNupSteps
 	authored := ovr != nil && (ovr.BigSize > 0 || ovr.SmallSize > 0)
 	if authored {
@@ -686,28 +704,32 @@ func layoutKPIRow(ctx ExpandContext, cells []KPICell, ovr *KPIOverrides, gapPt f
 	}
 	var lay kpiRowLayout
 	for _, st := range steps {
-		lay = measureKPIRow(ctx, cells, gapPt, st[0], st[1], false)
+		lay = measureKPIRow(ctx, cells, gapPt, st[0], st[1], false, perRow)
 		if lay.fits {
 			break
 		}
 	}
 	if !lay.fits {
 		last := steps[len(steps)-1]
-		lay = measureKPIRow(ctx, cells, gapPt, last[0], last[1], true)
+		lay = measureKPIRow(ctx, cells, gapPt, last[0], last[1], true, perRow)
 	}
 	lay.authored = authored
 	return lay
 }
 
 // measureKPIRow measures the row at one value / caption size.
-func measureKPIRow(ctx ExpandContext, cells []KPICell, gapPt, bigSize, smallSize float64, tight bool) kpiRowLayout {
+func measureKPIRow(ctx ExpandContext, cells []KPICell, gapPt, bigSize, smallSize float64, tight bool, perRow int) kpiRowLayout {
 	insetPt, slackPt := defaultShapeInsetTBPt, kpiRowSlackPt
 	if tight {
 		insetPt, slackPt = kpiTightInsetPt, kpiTightSlackPt
 	}
 	_, availPt := contentAreaPt(ctx)
-	est := kpiCardGeometryWithGap(ctx, len(cells), gapPt)
+	if rows := (len(cells) + perRow - 1) / max(perRow, 1); rows > 1 {
+		availPt = (availPt - float64(rows-1)*gapPt) / float64(rows)
+	}
+	est := kpiCardGeometryWithGap(ctx, perRow, gapPt)
 	lay := kpiRowLayout{
+		perRow:     perRow,
 		iconPos:    est.iconPosition(),
 		smallSize:  smallSize,
 		availPt:    availPt,

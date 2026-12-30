@@ -581,16 +581,23 @@ func layoutNextSteps(ctx ExpandContext, vals *NextStepsValues, ovr *NextStepsOve
 			}
 		}
 	}
-	// Nothing fits: the smallest scale at the tightest margin, for the
-	// refusal to measure.
-	return measureNextSteps(ctx, vals, ovr, scales[len(scales)-1], rowPadStepsPt[len(rowPadStepsPt)-1], ctx.Gap(nextStepsMinBandGapPt))
+	return tightestNextSteps(ctx, vals, ovr, scales[len(scales)-1])
+}
+
+// tightestNextSteps is the least the list gives way to: the smallest scale at
+// the tightest margin, its rows touching at their rules. What does not fit
+// here is refused.
+func tightestNextSteps(ctx ExpandContext, vals *NextStepsValues, ovr *NextStepsOverrides, sc nextStepsScale) nextStepsLayout {
+	lay := measureNextSteps(ctx, vals, ovr, sc, rowPadStepsPt[len(rowPadStepsPt)-1], ctx.Gap(nextStepsMinBandGapPt))
+	lay.rowGapPt = 0.1 // 0 would read as the default gap
+	return lay
 }
 
 // nextStepsLeastHeightPt is the height the list needs at its smallest type
 // and tightest rows: what a refusal reports.
 func nextStepsLeastHeightPt(ctx ExpandContext, vals *NextStepsValues, ovr *NextStepsOverrides) float64 {
 	scales := nextStepsScalesFor(ctx, vals, ovr)
-	return measureNextSteps(ctx, vals, ovr, scales[len(scales)-1], rowPadStepsPt[len(rowPadStepsPt)-1], ctx.Gap(nextStepsMinBandGapPt)).natural()
+	return tightestNextSteps(ctx, vals, ovr, scales[len(scales)-1]).natural()
 }
 
 // nextStepsCardCells builds a decision card's two cells: the numeral and the
@@ -947,7 +954,7 @@ func (b *nextStepsBuild) grid() *jsonschema.ShapeGridInput {
 	grid := &jsonschema.ShapeGridInput{
 		Columns:       json.RawMessage(colsJSON),
 		ColGap:        0.1,
-		RowGap:        b.ctx.Gap(nextStepsRowGapPt),
+		RowGap:        b.lay.rowGapPt,
 		Rows:          b.rows,
 		VerticalAlign: GridVerticalAlignDefault,
 	}

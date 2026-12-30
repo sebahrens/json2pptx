@@ -111,7 +111,7 @@ func TestListSlideKindsBudgetsAreOptIn(t *testing.T) {
 	// five and six KPIs are the tightest shipped template's (go-slide-creator-6xgxm).
 	// (five KPIs hold the full maximum on every shipped template since the
 	// canonical blank-title measure, so only six is stated as tighter.)
-	wantNote := fmt.Sprintf("%d with 6 KPIs", patterns.KPICardsValueSixMax)
+	wantNote := fmt.Sprintf("%d with 5 KPIs", patterns.KPICardsValueFiveMax)
 	if got := tightest.budget(t, "kpi_snapshot", "kpis[].value"); got.Basis != "measured" || got.MaxChars != patterns.KPIValueMax || !strings.Contains(got.Note, wantNote) {
 		t.Errorf("kpis[].value across the shipped templates = %+v, want %d and %q", got, patterns.KPIValueMax, wantNote)
 	}

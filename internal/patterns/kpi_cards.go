@@ -34,6 +34,32 @@ type kpiCardsLayout struct {
 	gapPt []float64
 }
 
+const (
+	// kpiTwoRowCount is the KPI count that may stand as two rows of three.
+	kpiTwoRowCount = 6
+	// kpiTwoRowGrowth is how much larger the values of two rows must be than
+	// one row's before the cards bend.
+	kpiTwoRowGrowth = 1.3
+)
+
+// kpiTwoRows is the layout of six cards as two rows of three, taken where that
+// sets clearly larger values than one row does: six narrow columns leave small
+// figures in a band across an empty page.
+func kpiTwoRows(ctx ExpandContext, cells []KPICell, ovr *KPIOverrides, one kpiRowLayout, gapPt float64) (kpiRowLayout, bool) {
+	if ovr.Style != kpiStyleCards || len(cells) != kpiTwoRowCount {
+		return one, false
+	}
+	// The sizes set for one row are its own: two rows walk the type ladder.
+	two := layoutKPIRows(ctx, cells, nil, gapPt, kpiTwoRowCount/2)
+	if !two.fits || two.valueSize < one.valueSize*kpiTwoRowGrowth {
+		return one, false
+	}
+	if _, ok := kpiCardsFor(ctx, cells, two); !ok {
+		return one, false
+	}
+	return two, true
+}
+
 // kpiCardsFor lays a card row out over the measured row lay. ok is false when
 // the row cannot be drawn as cards (an icon cell, or no room): the row then
 // keeps its hugging tiles.

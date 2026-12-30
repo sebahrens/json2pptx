@@ -389,7 +389,7 @@ func layoutBreadthDiagnostic(ir *DeckIR, bodySlides int, used map[string]bool, u
 	parts := make([]string, 0, len(named))
 	for _, p := range named {
 		path := dottedToPointer(ir.slidePath(p.index))
-		entry := map[string]any{"path": path, "slide_number": p.index + 1, "layout": p.layout, "field": path + "/layout"}
+		entry := map[string]any{"path": path, "slide_number": p.index + 1, "layout": p.layout, "missing_path": path + "/layout"}
 		slides = append(slides, entry)
 		now := "another layout"
 		if p.index < len(current) && current[p.index] != "" {

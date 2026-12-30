@@ -178,7 +178,7 @@ values.decisions/bogus-enum	decode: json: cannot unmarshal string into Go struct
 values.decisions/repeat-1	validate=ok expand=grid af93e74b94b907b4 warnings=[]
 values.decisions/repeat-2	validate=ok expand=grid 598f59f02059a1f2 warnings=[]
 values.decisions/repeat-3	validate=ok expand=grid 6fc01c98b3efb7e6 warnings=[]
-values.decisions/repeat-5	validate=ok expand=grid 8b434317a17d1859 warnings=["BODY_TOO_LONG: next-steps needs 396pt at the smallest type scale and its tightest rows but the content area holds about 370pt — shorten the actions to one line each, drop to the decisions that block the first action, or use fewer actions"]
+values.decisions/repeat-5	validate=ok expand=grid 7986f3ff38357246 warnings=[]
 values.decisions/repeat-7	validate=VE {"pattern":"next-steps","path":"decisions","code":"max_items","message":"next-steps: decisions must contain at most 5 items, got 7 (hint: ask for the decisions that block the first action)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"decisions"}}} src="" authored=false
 values.decisions/repeat-9	validate=VE {"pattern":"next-steps","path":"decisions","code":"max_items","message":"next-steps: decisions must contain at most 5 items, got 9 (hint: ask for the decisions that block the first action)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"decisions"}}} src="" authored=false
 values.decisions/repeat-13	validate=VE {"pattern":"next-steps","path":"decisions","code":"max_items","message":"next-steps: decisions must contain at most 5 items, got 13 (hint: ask for the decisions that block the first action)","fix":{"kind":"reduce_items","params":{"max_items":5,"path":"decisions"}}} src="" authored=false

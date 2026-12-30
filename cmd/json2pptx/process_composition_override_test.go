@@ -7,21 +7,22 @@ import (
 )
 
 // disputeTemplate is a shipped template whose process slide is too narrow for
-// the numbered strip's four described points.
-const disputeTemplate = "midnight-blue"
+// the numbered strip's five described points.
+const disputeTemplate = "studio-rail"
 
 // disputeProcessSlide is the consulting benchmark's process slide
-// (go-slide-creator-vj549): four described control points whose default
+// (go-slide-creator-vj549): five described control points whose default
 // numbered strip renders below the readable floor on the template named by disputeTemplate.
 func disputeProcessSlide(override map[string]any) map[string]any {
 	slide := map[string]any{
 		"kind":  "process",
-		"title": "Four control points give each dispute one owner and an auditable path to closure",
+		"title": "Five control points give each dispute one owner and an auditable path to closure",
 		"steps": []any{
 			map[string]any{"label": "Capture", "description": disputeDescriptions[0]},
 			map[string]any{"label": "Assign", "description": disputeDescriptions[1]},
 			map[string]any{"label": "Resolve", "description": disputeDescriptions[2]},
 			map[string]any{"label": "Close", "description": disputeDescriptions[3]},
+			map[string]any{"label": "Learn", "description": disputeDescriptions[4]},
 		},
 		"takeaway": "Automate routing and evidence capture; retain human approval for commercial exceptions.",
 		"source":   "Illustrative Helios case; management assumptions, Oct 2026",
@@ -41,6 +42,7 @@ var disputeDescriptions = []string{
 	"The market lead names a resolver within one working day and confirms the due date; cases without an owner escalate to the regional controller after 24 hours.",
 	"The resolver agrees the action with the customer in writing; credits above EUR25k require a second approval from finance and a note on the case record.",
 	"Finance verifies cash or credit against the ledger, closes the case and updates the recurring-cause rules and the reason-code list for the next cycle.",
+	"The process owner reviews ageing, credits and recurring causes each month with the market leads, and agrees one preventive change per region with a named owner.",
 }
 
 func renderDisputeProcess(t *testing.T, mc *mcpConfig, override map[string]any) renderDeckSpecResponse {
@@ -59,7 +61,7 @@ func renderDisputeProcess(t *testing.T, mc *mcpConfig, override map[string]any) 
 }
 
 // The default strip fails on disputeTemplate; the advertised layout:content alternative
-// then renders as native bullets with no pattern, keeps all four descriptions,
+// then renders as native bullets with no pattern, keeps all five descriptions,
 // and the explanation says exactly that. Before the fix the explanation said
 // layout content while the render was still the refused strip.
 func TestProcessContentOverrideRendersWhatItReports(t *testing.T) {
